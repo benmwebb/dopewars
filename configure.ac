@@ -250,7 +250,7 @@ else
        ORIG_CPPFLAGS="$CPPFLAGS"
        ORIG_LDFLAGS="$LDFLAGS"
        CPPFLAGS="$ORIG_CPPFLAGS $SDL_CFLAGS"
-       LDLAGS="$ORIG_LDFLAGS $SDL_LIBS"
+       LDFLAGS="$ORIG_LDFLAGS $SDL_LIBS"
        AC_CHECK_HEADER(SDL_mixer.h, headers=yes)
        if test "$SDL2" = "yes"; then
          AC_CHECK_LIB(SDL2_mixer, Mix_OpenAudio, libs=yes)
