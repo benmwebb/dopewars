@@ -61,10 +61,6 @@ AC_ARG_ENABLE(gtk3,
                           --disable-gtk4 if GTK 4 is installed)],
 [ USE_GTK3="$enableval" ],[ USE_GTK3="yes" ])
 
-AC_ARG_WITH(esd,
-[  --without-esd           do not support ESD sound output],
-[ USE_ESD="$withval" ], [ USE_ESD="probe" ])
-
 AC_ARG_WITH(pulse,
 [  --without-pulse         do not support PulseAudio (or PipeWire) sound
                           output (on Mac, use --with-pulse to build it)],
@@ -94,7 +90,6 @@ AC_ARG_WITH(cocoa,
 [  --without-cocoa         do not support Cocoa (Mac) sound output],
 [ USE_COCOA="$withval" ], [ USE_COCOA="${default_cocoa}" ])
 
-ESD=no
 PULSE=no
 SDL=no
 COCOA=no
@@ -220,20 +215,6 @@ else
    dnl 7.17.0 or later is needed as prior versions did not copy input strings
    LIBCURL_CHECK_CONFIG(7.17.0)
 
-   dnl Add esound support if available
-   if test "$USE_ESD" != "no"; then
-     AM_PATH_ESD(0.0.20, ESD=yes)
-     if test "$ESD" = "yes"; then
-       SOUND_CFLAGS="$SOUND_CFLAGS $ESD_CFLAGS"
-       SOUND_LIBS="$SOUND_LIBS $ESD_LIBS"
-       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/sound_esd.o"
-       AC_SUBST(ESD_LIBS)
-       AC_DEFINE(HAVE_ESD, 1, [Do we have the ESD sound library?])
-     elif test "$USE_ESD" = "yes"; then
-       AC_MSG_ERROR(Cannot find ESD library)
-     fi
-   fi
-
    dnl Add PulseAudio support if available; this also works with
    dnl PipeWire, via its PulseAudio compatibility
    if test "$USE_PULSE" != "no"; then
@@ -331,7 +312,6 @@ else
                   [AC_MSG_RESULT([no])])
 fi
 
-AM_CONDITIONAL(ESD, test "$ESD" = "yes")
 AM_CONDITIONAL(PULSE, test "$PULSE" = "yes")
 AM_CONDITIONAL(SDL, test "$SDL" = "yes")
 AM_CONDITIONAL(COCOA, test "$COCOA" = "yes")

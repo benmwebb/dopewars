@@ -1,7 +1,4 @@
 noinst_LTLIBRARIES = libsound_winmm.la
-if ESD
-noinst_LTLIBRARIES += libsound_esd.la
-endif
 if PULSE
 noinst_LTLIBRARIES += libsound_pulse.la
 endif
@@ -11,8 +8,6 @@ endif
 if COCOA
 noinst_LTLIBRARIES += libsound_cocoa.la
 endif
-libsound_esd_la_SOURCES = sound_esd.c sound_esd.h
-libsound_esd_la_LDFLAGS = @ESD_LIBS@
 libsound_pulse_la_SOURCES = sound_pulse.c sound_pulse.h wavfile.c wavfile.h
 libsound_pulse_la_LDFLAGS = @PULSE_LIBS@ @PULSE_MODULE@
 libsound_sdl_la_SOURCES = sound_sdl.c sound_sdl.h
@@ -26,9 +21,6 @@ LINKNOO = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS)
 
 if PLUGINS
 PLUGINDIR = ${DESTDIR}${plugindir}
-if ESD
-ESD_SO = .libs/libsound_esd.so
-endif
 if PULSE
 PULSE_SO = .libs/libsound_pulse.so
 endif
@@ -38,12 +30,9 @@ endif
 if COCOA
 COCOA_SO = .libs/libsound_cocoa.so
 endif
-PLUGINS   = $(ESD_SO) $(PULSE_SO) $(SDL_SO) $(COCOA_SO)
+PLUGINS   = $(PULSE_SO) $(SDL_SO) $(COCOA_SO)
 
 all-local: ${PLUGINS}
-
-.libs/libsound_esd.so: $(libsound_esd_la_OBJECTS)
-	$(LINKNOO) -o libsound_esd.la -rpath $(libdir) $(libsound_esd_la_LDFLAGS) $(libsound_esd_la_OBJECTS) $(libsound_esd_la_LIBADD) $(LIBS)
 
 .libs/libsound_pulse.so: $(libsound_pulse_la_OBJECTS)
 	$(LINKNOO) -o libsound_pulse.la -rpath $(libdir) $(libsound_pulse_la_LDFLAGS) $(libsound_pulse_la_OBJECTS) $(libsound_pulse_la_LIBADD) $(LIBS)
