@@ -54,7 +54,7 @@ jobs:
     - name: Install dependencies (Linux)
       if: matrix.os == 'ubuntu-latest' && matrix.container == null
       run: |
-        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev xvfb
+        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev libpulse-dev pulseaudio xvfb
         pipx install gcovr
         pipx install pytest
         pipx inject pytest pexpect pyte
@@ -71,6 +71,13 @@ jobs:
         LDFLAGS: ${{ matrix.cflags && '-fsanitize=address,undefined' || '' }}
       run: |
         ./autogen.sh ${{ matrix.flags }} && make -j2
+    - name: Start a sound server (Linux)
+      # So that the PulseAudio plugin can be tested; with no sound card,
+      # it plays to a null sink
+      if: matrix.os == 'ubuntu-latest' && matrix.container == null
+      run: |
+        pulseaudio --start --exit-idle-time=-1
+        echo "DOPEWARS_TEST_REQUIRE_PULSE=1" >> "$GITHUB_ENV"
     - name: Unit tests
       if: matrix.container == null
       run: |

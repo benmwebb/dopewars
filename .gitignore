@@ -35,6 +35,8 @@ po/POTFILES
 tests/test-message
 tests/test-serverside
 tests/test-tstring
+tests/test-wavfile
+tests/test-sound-pulse
 tests/*.log
 tests/*.trs
 *.gcda

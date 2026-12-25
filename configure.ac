@@ -65,6 +65,11 @@ AC_ARG_WITH(esd,
 [  --without-esd           do not support ESD sound output],
 [ USE_ESD="$withval" ], [ USE_ESD="probe" ])
 
+AC_ARG_WITH(pulse,
+[  --without-pulse         do not support PulseAudio (or PipeWire) sound
+                          output (on Mac, use --with-pulse to build it)],
+[ USE_PULSE="$withval" ], [ USE_PULSE="default" ])
+
 AC_ARG_WITH(sdl,
 [  --without-sdl           do not support SDL sound output],
 [ USE_SDL="$withval" ], [ USE_SDL="probe" ])
@@ -73,9 +78,15 @@ if test "$host_vendor" = "apple" ; then
   APPLE=yes
   AC_DEFINE(APPLE, 1, [Are we building on an Apple Mac?])
   default_cocoa="yes"
+  dnl Macs have their own sound output, and PulseAudio is rarely used
+  default_pulse="no"
 else
   APPLE=no
   default_cocoa="no"
+  default_pulse="probe"
+fi
+if test "$USE_PULSE" = "default"; then
+  USE_PULSE="${default_pulse}"
 fi
 AM_CONDITIONAL(APPLE, test "$APPLE" = "yes")
 
@@ -84,6 +95,7 @@ AC_ARG_WITH(cocoa,
 [ USE_COCOA="$withval" ], [ USE_COCOA="${default_cocoa}" ])
 
 ESD=no
+PULSE=no
 SDL=no
 COCOA=no
 
@@ -222,6 +234,26 @@ else
      fi
    fi
 
+   dnl Add PulseAudio support if available; this also works with
+   dnl PipeWire, via its PulseAudio compatibility
+   if test "$USE_PULSE" != "no"; then
+     PKG_CHECK_MODULES([PULSE], [libpulse-simple], PULSE=yes, PULSE=no)
+     if test "$PULSE" = "yes"; then
+       SOUND_CFLAGS="$SOUND_CFLAGS $PULSE_CFLAGS"
+       SOUND_LIBS="$SOUND_LIBS $PULSE_LIBS"
+       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/sound_pulse.o"
+       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/wavfile.o"
+       AC_DEFINE(HAVE_PULSE, 1, [Do we have the PulseAudio sound library?])
+       dnl Build the plugin as a .so module on Mac, not a .dylib library
+       if test "$APPLE" = "yes"; then
+         PULSE_MODULE="-module"
+       fi
+       AC_SUBST(PULSE_MODULE)
+     elif test "$USE_PULSE" = "yes"; then
+       AC_MSG_ERROR(Cannot find PulseAudio library (libpulse-simple))
+     fi
+   fi
+
    dnl Add SDL_mixer sound support if available
    if test "$USE_SDL" != "no"; then
      SDL_ALL=no
@@ -300,6 +332,7 @@ else
 fi
 
 AM_CONDITIONAL(ESD, test "$ESD" = "yes")
+AM_CONDITIONAL(PULSE, test "$PULSE" = "yes")
 AM_CONDITIONAL(SDL, test "$SDL" = "yes")
 AM_CONDITIONAL(COCOA, test "$COCOA" = "yes")
 

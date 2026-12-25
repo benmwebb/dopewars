@@ -32,6 +32,7 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #else
+#include "plugins/sound_pulse.h"
 #include "plugins/sound_sdl.h"
 #include "plugins/sound_esd.h"
 #include "plugins/sound_winmm.h"
@@ -151,6 +152,9 @@ void SoundInit(void)
     ScanPluginDir("plugins/.libs");
   }
 #else
+#ifdef HAVE_PULSE
+  AddPlugin(sound_pulse_init, NULL);
+#endif
 #ifdef HAVE_ESD
   AddPlugin(sound_esd_init, NULL);
 #endif

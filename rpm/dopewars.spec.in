@@ -9,6 +9,7 @@ Group:         Amusements/Games
 Source0:       %{name}-%{version}.tar.gz
 BuildRoot:     %{_tmppath}/%{name}-%{version}-root-%(id -u -n)
 BuildRequires: SDL2_mixer-devel SDL2-devel glib2-devel gcc libcurl-devel
+BuildRequires: pulseaudio-libs-devel
 BuildRequires: gtk3-devel ncurses-devel gettext-devel
 
 %description
@@ -32,12 +33,20 @@ Requires: %{name}
 This package adds a plugin to dopewars to allow sound to be output via.
 the Simple DirectMedia Layer mixer (SDL2 and SDL_mixer).
 
+%package pulse
+Summary:  dopewars PulseAudio sound plugin
+Group:    Amusements/Games
+Requires: %{name}
+%description pulse
+This package adds a plugin to dopewars to allow sound to be output via.
+PulseAudio (or PipeWire, via its PulseAudio support).
+
 %prep
 %setup
 
 %build
 %define _localstatedir /var/lib/games
-%configure --with-sdl
+%configure --with-sdl --with-pulse
 make
 
 %install
@@ -74,6 +83,10 @@ test "$RPM_BUILD_ROOT" != "/" && rm -rf ${RPM_BUILD_ROOT}
 %{_datadir}/dopewars/run.wav
 %{_datadir}/dopewars/shotdown.wav
 %{_datadir}/dopewars/train.wav
+
+%files pulse
+%defattr(-,root,root)
+%{_libdir}/dopewars/libsound_pulse.so
 
 %files sdl
 %defattr(-,root,root)

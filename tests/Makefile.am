@@ -1,13 +1,24 @@
 # Unit tests for the game code, built and run by "make check". Each test
 # program uses the GLib testing framework and links against the game
 # code in src/libdopewars.a.
-TESTS = test-message test-serverside test-tstring
+TESTS = test-message test-serverside test-tstring test-wavfile
+if PULSE
+TESTS += test-sound-pulse
+endif
 check_PROGRAMS = ${TESTS}
 
 COMMON = common.c common.h
 test_message_SOURCES = test-message.c ${COMMON}
 test_serverside_SOURCES = test-serverside.c ${COMMON}
 test_tstring_SOURCES = test-tstring.c ${COMMON}
+
+# These build the sound plugin code they test themselves, so don't need
+# the game code
+test_wavfile_SOURCES = test-wavfile.c wavdata.h
+test_wavfile_LDADD = @GLIB_LIBS@
+test_sound_pulse_SOURCES = test-sound-pulse.c wavdata.h
+test_sound_pulse_CPPFLAGS = ${AM_CPPFLAGS} @PULSE_CFLAGS@
+test_sound_pulse_LDADD = @PULSE_LIBS@ @GLIB_LIBS@
 
 AM_CPPFLAGS = -I${top_srcdir}/src -I${top_builddir}/src \
               @GLIB_CFLAGS@ @GTK_CFLAGS@ @LIBCURL_CPPFLAGS@
