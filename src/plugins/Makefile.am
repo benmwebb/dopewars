@@ -1,4 +1,11 @@
 noinst_LTLIBRARIES = libsound_winmm.la
+# With plugins, each library is linked as a shared module by the rules
+# at the end of this file. Building the convenience library too would
+# link the same .la twice, which races under parallel make.
+if PLUGINS
+EXTRA_LTLIBRARIES = libsound_pulse.la libsound_sdl.la libsound_cocoa.la
+CLEANFILES = $(EXTRA_LTLIBRARIES)
+else
 if PULSE
 noinst_LTLIBRARIES += libsound_pulse.la
 endif
@@ -7,6 +14,7 @@ noinst_LTLIBRARIES += libsound_sdl.la
 endif
 if COCOA
 noinst_LTLIBRARIES += libsound_cocoa.la
+endif
 endif
 libsound_pulse_la_SOURCES = sound_pulse.c sound_pulse.h wavfile.c wavfile.h
 libsound_pulse_la_LDFLAGS = @PULSE_LIBS@ @PULSE_MODULE@
