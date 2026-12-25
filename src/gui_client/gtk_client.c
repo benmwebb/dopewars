@@ -111,6 +111,7 @@ static void ListInventory(GtkWidget *widget, gpointer data);
 static void EndGame(void);
 static void Jet(GtkWidget *parent);
 static void UpdateMenus(void);
+static void UpdateMainButtons(void);
 
 #ifdef NETWORKING
 gboolean GetClientMessage(GIOChannel *source, GIOCondition condition,
@@ -832,6 +833,9 @@ void CompleteHighScoreDialog(gboolean AtEnd)
                            G_OBJECT(dialog));
   if (AtEnd) {
     InGame = FALSE;
+    /* The main window stays up until the high scores are closed, but
+       nothing in it should do anything now (issue #33) */
+    UpdateMainButtons();
     g_signal_connect(G_OBJECT(dialog), "destroy",
                      G_CALLBACK(EndHighScore), NULL);
   }
@@ -1474,9 +1478,10 @@ void UpdateInventory(struct InventoryWidgets *Inven,
   }
 
   if (Inven->vbbox) {
-    gtk_widget_set_sensitive(Inven->BuyButton, CanBuy);
-    gtk_widget_set_sensitive(Inven->SellButton, CanSell);
-    gtk_widget_set_sensitive(Inven->DropButton, CanDrop);
+    /* Nothing can be traded once the game is over */
+    gtk_widget_set_sensitive(Inven->BuyButton, CanBuy && InGame);
+    gtk_widget_set_sensitive(Inven->SellButton, CanSell && InGame);
+    gtk_widget_set_sensitive(Inven->DropButton, CanDrop && InGame);
   }
 }
 
@@ -1700,6 +1705,9 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   gint DrugInd, i, SelIndex, FirstInd;
   gboolean DrugIndOK;
 
+  if (!InGame) {
+    return;
+  }
   g_assert(!IsShowingDealDrugs);
 
   /* Action in 'Deal Drugs' dialog - "Buy/Sell/Drop Drugs" */
@@ -2055,10 +2063,12 @@ void GuiStartGame(void)
     InitConfiguration(ClientData.cmdline);
   }
   StripTerminators(GetPlayerName(Play));
+  /* Set this first: a single-player server replies to our name straight
+     away, and the Buy etc. buttons are only usable in a game */
+  InGame = TRUE;
   InitAbilities(Play);
   SendAbilities(Play);
   SendNullClientMessage(Play, C_NONE, C_NAME, NULL, GetPlayerName(Play));
-  InGame = TRUE;
   UpdateMenus();
   gtk_widget_hide(ClientData.NewGameBox);
   gtk_widget_show_all(ClientData.vbox);
@@ -2143,10 +2153,30 @@ static gint DrugSortByPrice(GtkTreeModel *model, GtkTreeIter *a,
   return pricediff == 0 ? 0 : pricediff < 0 ? -1 : 1;
 }
 
+/*
+ * Makes the main window's buttons insensitive when not in a game. (When
+ * a game starts, UpdateInventory sets the Buy, Sell and Drop buttons once
+ * the server says what's for sale.)
+ */
+static void UpdateMainButtons(void)
+{
+  if (!ClientData.JetButton) {
+    return;
+  }
+  gtk_widget_set_sensitive(ClientData.JetButton, InGame);
+  if (!InGame) {
+    gtk_widget_set_sensitive(ClientData.Drug.BuyButton, FALSE);
+    gtk_widget_set_sensitive(ClientData.Drug.SellButton, FALSE);
+    gtk_widget_set_sensitive(ClientData.Drug.DropButton, FALSE);
+  }
+}
+
 void UpdateMenus(void)
 {
   gboolean MultiPlayer;
   gint Bitches;
+
+  UpdateMainButtons();
 
   MultiPlayer = (FirstClient && FirstClient->next != NULL);
   Bitches = InGame && ClientData.Play ? ClientData.Play->Bitches.Carried : 0;

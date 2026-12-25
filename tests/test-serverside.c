@@ -23,6 +23,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
+#include <glib/gstdio.h>
 
 #include "common.h"
 #include "message.h"
@@ -292,6 +293,83 @@ static void test_expensive_str(void)
   dptest_reset_config();
 }
 
+/* Runs HandleServerMessage on a C_BUYOBJECT message from "play" (which,
+ * like all players, uses player IDs, so the message is "ID^" for the
+ * recipient - here, none - then the codes and data) */
+static void SendBuyMessage(Player *play, const gchar *data)
+{
+  gchar *msg = g_strdup_printf("^%c%c%s", C_NONE, C_BUYOBJECT, data);
+
+  HandleServerMessage(msg, play);
+  g_free(msg);
+}
+
+/*
+ * A player whose game has finished (e.g. by dying) can't trade any more
+ * (issue #33)
+ */
+static void test_buy_after_finish(void)
+{
+  Player *play = NewBuyer();
+
+  /* The message is acted on while the game is in progress */
+  SendBuyMessage(play, "drug^0^10");
+  g_assert_cmpint(play->Drugs[0].Carried, ==, 10);
+
+  play->EventNum = E_FINISH;
+  dptest_clear_messages();
+  SendBuyMessage(play, "drug^0^10");
+  SendBuyMessage(play, "drug^0^-10");
+  SendBuyMessage(play, "gun^0^1");
+  g_assert_cmpint(play->Drugs[0].Carried, ==, 10);
+  g_assert_cmpint(play->Guns[0].Carried, ==, 0);
+  g_assert_cmpint(play->Cash, ==, 9000);
+  g_assert_cmpuint(dptest_messages->len, ==, 0);
+
+  dptest_remove_players();
+}
+
+/*
+ * Smoking the paraquat weed ends the game, and the player is shown as
+ * dead in the high score table (issue #33)
+ */
+static void test_weed_kills(void)
+{
+  Player *play;
+  gchar *scorefile, answer[] = "Y";
+  const gchar *score;
+  GError *error = NULL;
+  gint fd;
+
+  /* An empty high score file, which the server will initialize */
+  fd = g_file_open_tmp("dopewars-test-XXXXXX.sco", &scorefile, &error);
+  g_assert_no_error(error);
+  g_close(fd, NULL);
+  AssignName(&HiScoreFile, scorefile);
+  OpenHighScoreFile();
+  g_assert_true(CheckHighScoreFileConfig());
+
+  play = dptest_new_server_player();
+  play->Health = 100;
+  play->EventNum = E_WEED;
+  dptest_clear_messages();
+  HandleAnswer(play, NULL, answer);
+
+  g_assert_cmpint(play->EventNum, ==, E_FINISH);
+  g_assert_cmpint(play->Health, ==, 0);
+  g_assert_cmpstr(dptest_find_message(C_ENDHISCORE), ==, "end");
+  score = dptest_find_message(C_HISCORE);
+  g_assert_nonnull(score);
+  g_assert_nonnull(strstr(score, "Tester"));
+  g_assert_nonnull(strstr(score, "(R.I.P.)"));
+
+  dptest_remove_players();
+  CloseHighScoreFile();
+  g_unlink(scorefile);
+  g_free(scorefile);
+  dptest_reset_config();
+}
+
 int main(int argc, char *argv[])
 {
   dptest_init(&argc, &argv);
@@ -301,6 +379,8 @@ int main(int argc, char *argv[])
   g_test_add_func("/serverside/buy/drug-overflow", test_buy_drug_overflow);
   g_test_add_func("/serverside/buy/gun", test_buy_gun);
   g_test_add_func("/serverside/buy/bitch", test_buy_bitch);
+  g_test_add_func("/serverside/buy/after-finish", test_buy_after_finish);
+  g_test_add_func("/serverside/answer/weed-kills", test_weed_kills);
   g_test_add_func("/serverside/random-offer/few-drugs",
                   test_random_offer_few_drugs);
   g_test_add_func("/serverside/fight-message/no-damage",

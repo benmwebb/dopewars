@@ -3543,6 +3543,8 @@ void HandleAnswer(Player *From, Player *To, char *answer)
       SendEvent(From);
       break;
     case E_WEED:
+      /* So the high score table marks the player as dead */
+      From->Health = 0;
       FinishGame(From, _("You hallucinated for three days on the wildest "
                          "trip you ever imagined!^Then you died because "
                          "your brain disintegrated!"));

@@ -7,6 +7,7 @@ import pytest
 
 from dopeproto import *
 from fakeserver import HOSTILE_MESSAGES
+from guiclient import walk
 from test_gui import connect, in_game, stat
 
 
@@ -162,6 +163,50 @@ def test_killed_in_fight(fake_server, client):
     screen = client.wait_for(lambda s: s.titles == ['dopewars']
                              and s.contains('New Game...'))
     assert not screen.window('dopewars').get('insensitive')
+    client.quit()
+
+
+MAIN_BUTTONS = ('Buy ->', '<- Sell', 'Drop <-', 'Jet!')
+
+
+def main_buttons(screen):
+    """The main window's action buttons, and whether each is sensitive"""
+    return {n['text']: not n.get('insensitive')
+            for n in walk([screen.window('dopewars')])
+            if n.get('text') in MAIN_BUTTONS}
+
+
+def test_no_actions_after_death(fake_server, client):
+    """When the game ends with the high scores shown, the main window
+    stays up behind them, but its buttons do nothing (issue #33: Jet
+    showed the high scores again, with no way to close them)"""
+    fake_server.player.drugs[0] = 10
+    fake_server.player.drug_values[0] = 1230
+    fake_server.send_update()
+    screen = client.wait_for(lambda s: s.rows('carried'))
+    # (Drop is only for drugs that can't be sold here)
+    assert main_buttons(screen) == {'Buy ->': True, '<- Sell': True,
+                                    'Drop <-': False, 'Jet!': True}
+
+    fake_server.print_message('You hallucinated for three days^'
+                              'Then you died')
+    fake_server.end_game()
+    screen = client.wait_for_window('High Scores')
+    assert main_buttons(screen) == dict.fromkeys(MAIN_BUTTONS, False)
+
+    # Data that arrives late doesn't make them usable again
+    fake_server.send_update()
+    fake_server.send_prices([123, 4567, 0])
+    fake_server.print_message('Late news')
+    screen = client.wait_for('Late news')
+    assert main_buttons(screen) == dict.fromkeys(MAIN_BUTTONS, False)
+
+    client.click('High Scores|Close')
+    client.wait_for(lambda s: s.titles == ['dopewars']
+                    and s.contains('New Game...'))
+    fake_server.expect_closed()
+    assert not [m for m in fake_server.received
+                if m.code in (C_BUYOBJECT, C_REQUESTJET)]
     client.quit()
 
 
