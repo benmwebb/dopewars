@@ -119,12 +119,7 @@ void OpenLog(void)
     return;
   Log.fp = fopen(Log.File, "a");
   if (Log.fp) {
-#ifdef SETVBUF_REVERSED         /* 2nd and 3rd arguments are reversed on
-                                 * some systems */
-    setvbuf(Log.fp, _IOLBF, (char *)NULL, 0);
-#else
     setvbuf(Log.fp, (char *)NULL, _IOLBF, 0);
-#endif
   }
 }
 

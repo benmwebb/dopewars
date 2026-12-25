@@ -13,25 +13,22 @@ dnl 'foreign' because we have README.md instead of README
 AM_INIT_AUTOMAKE([foreign])
 
 dnl Write configuration defines into config.h
-AM_CONFIG_HEADER([src/config.h])
+AC_CONFIG_HEADERS([src/config.h])
 
 dnl We need this for the Darwin test, plus gettext uses it anyway
 AC_CANONICAL_HOST
 
 dnl Checks for programs.
 AC_PROG_CC
-AC_ISC_POSIX
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
-AC_PROG_LIBTOOL
+LT_INIT
 
 dnl Checks for header files.
-AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(fcntl.h sys/time.h unistd.h stdlib.h)
 
 dnl Checks for typedefs, structures, and compiler characteristics.
-AC_HEADER_TIME
 AC_STRUCT_TM
 
 dnl Fix Apple's stupid C preprocessor
@@ -95,7 +92,10 @@ SDL=no
 COCOA=no
 
 dnl Test for Cygwin environment
-AC_CYGWIN
+case "$host_os" in
+  *cygwin*) CYGWIN=yes ;;
+  *) CYGWIN=no ;;
+esac
 dnl Let the user override this with the --enable-nativewin32 option
 AC_ARG_ENABLE(nativewin32,
 [  --enable-nativewin32    build a native Win32 binary under Cygwin],
@@ -304,12 +304,13 @@ else
 
    dnl Some systems use int rather than socklen_t as an argument to getsockopt
    AC_MSG_CHECKING([for socklen_t data type])
-   AC_TRY_COMPILE([#include <sys/types.h>
-                   #include <sys/socket.h>],[socklen_t val],
-                  [AC_MSG_RESULT([yes])
-                   AC_DEFINE(HAVE_SOCKLEN_T, 1,
-                             [Do we have the socklen_t data type?])],
-                  [AC_MSG_RESULT([no])])
+   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
+                                        #include <sys/socket.h>]],
+                                      [[socklen_t val;]])],
+                     [AC_MSG_RESULT([yes])
+                      AC_DEFINE(HAVE_SOCKLEN_T, 1,
+                                [Do we have the socklen_t data type?])],
+                     [AC_MSG_RESULT([no])])
 fi
 
 AM_CONDITIONAL(PULSE, test "$PULSE" = "yes")
@@ -351,7 +352,6 @@ AC_CHECK_SIZEOF(long long)
 
 dnl Checks for library functions.
 AC_FUNC_MEMCMP
-AC_FUNC_SETVBUF_REVERSED
 AC_FUNC_STRFTIME
 AC_CHECK_FUNCS(strdup strstr getopt getopt_long fork issetugid localtime_r gmtime_r)
 
@@ -504,7 +504,7 @@ fi
 AC_SUBST(SOUND_CFLAGS)
 AC_SUBST(SOUND_LIBS)
 
-AC_OUTPUT([
+AC_CONFIG_FILES([
 Makefile
 src/Makefile
 src/gui_client/Makefile
@@ -520,8 +520,8 @@ doc/help/Makefile
 rpm/dopewars.spec
 doc/dopewars.6
 win32/install.nsi
-po/Makefile.in],
-[])
+po/Makefile.in])
+AC_OUTPUT
 
 echo
 echo "dopewars has been configured as follows:"

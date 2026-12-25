@@ -826,12 +826,7 @@ static gboolean StartServer(void)
    * updated regularly */
   fflush(stdout);
 
-#ifdef SETVBUF_REVERSED         /* 2nd and 3rd arguments are reversed on
-                                 * some systems */
-  setvbuf(stdout, _IOLBF, (char *)NULL, 0);
-#else
   setvbuf(stdout, (char *)NULL, _IOLBF, 0);
-#endif
 
   Network = Server = TRUE;
   FirstServer = NULL;
