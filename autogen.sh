@@ -9,18 +9,16 @@ test -f src/dopewars.c || {
   exit 1
 }
 
-# The libtool files in m4/ and auxbuild/ are kept in git, so don't let
-# libtoolize replace them with the locally installed version
-LIBTOOLIZE=true
-export LIBTOOLIZE
-
 # autopoint copies in the gettext files for the version in configure.ac;
 # force it so that changing that version replaces them
 echo "+ running autopoint ..."
 autopoint --force
 
+# libtoolize and automake copy in their files (in m4/ and auxbuild/);
+# force it so that they always match the installed versions, as
+# libtool.m4 and ltmain.sh from different libtool releases don't mix
 echo "+ running autoreconf ..."
-autoreconf --install --verbose
+autoreconf --force --install --verbose
 
 # msgfmt -c rejects our own %Tde and %P format notations, so check only
 # the headers and domains; po/check-cformat.sh checks the format strings

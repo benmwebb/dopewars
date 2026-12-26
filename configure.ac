@@ -22,6 +22,7 @@ dnl Checks for programs.
 AC_PROG_CC
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
+LT_PREREQ([2.4.6])
 LT_INIT
 
 dnl Checks for header files.
