@@ -22,6 +22,17 @@ autopoint --force
 echo "+ running autoreconf ..."
 autoreconf --install --verbose
 
+# msgfmt -c rejects our own %Tde and %P format notations, so check only
+# the headers and domains; po/check-cformat.sh checks the format strings
+echo "+ removing msgfmt -c from po/Makefile.in.in ..."
+sed 's/\$(GMSGFMT) -c /$(GMSGFMT) --check-header --check-domain /' \
+  po/Makefile.in.in > po/Makefile.in.in.tmp
+mv po/Makefile.in.in.tmp po/Makefile.in.in
+if grep -q 'GMSGFMT) -c ' po/Makefile.in.in; then
+  echo "Could not remove msgfmt -c from po/Makefile.in.in" >&2
+  exit 1
+fi
+
 if test -n "$NOCONFIGURE"; then
   echo "Skipping configure; now run ./configure and make."
   exit 0

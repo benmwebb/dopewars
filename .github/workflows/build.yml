@@ -76,6 +76,12 @@ jobs:
         LDFLAGS: ${{ matrix.cflags && '-fsanitize=address,undefined' || '' }}
       run: |
         ./autogen.sh ${{ matrix.flags }} && make -j2
+    - name: Check translation format strings
+      # msgfmt -c is turned off in the build, as it can't parse our own
+      # format notations; this checks with those notations replaced
+      if: matrix.name == 'linux-gtk4'
+      run: |
+        cd po && ./check-cformat.sh
     - name: Start a sound server (Linux)
       # So that the PulseAudio plugin can be tested; with no sound card,
       # it plays to a null sink
