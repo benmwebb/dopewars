@@ -54,14 +54,19 @@ jobs:
     - name: Install dependencies (Linux)
       if: matrix.os == 'ubuntu-latest' && matrix.container == null
       run: |
-        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev libpulse-dev pulseaudio xvfb
+        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf autopoint gettext gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev libpulse-dev pulseaudio xvfb
         pipx install gcovr
         pipx install pytest
         pipx inject pytest pexpect pyte
+    - name: Install autopoint (container)
+      # Not needed once the benmwebb/mingw image is rebuilt with gettext-devel
+      if: matrix.container != null
+      run: |
+        command -v autopoint || dnf -y install gettext-devel
     - name: Install dependencies (Mac)
       if: matrix.os == 'macos-latest'
       run: |
-        brew install automake gtk4
+        brew install automake gettext gtk4
         pipx install gcovr
         pipx install pytest
         pipx inject pytest pexpect pyte

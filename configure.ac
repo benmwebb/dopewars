@@ -329,11 +329,12 @@ if test "$CURSES_CLIENT" = "probe"; then
 fi
 
 dnl Do i18n stuff
-ALL_LINGUAS="de pl pt_BR fr fr_CA nn es es_ES en_GB sv"
+dnl The language list is in po/LINGUAS; the gettext infrastructure files are
+dnl copied in by autopoint (see autogen.sh), so are not kept in git.
+dnl 0.21 is the newest that Debian 12 and Ubuntu 24.04 can supply; files
+dnl from 0.24 on also need a make with "!=" (Apple's make 3.81 lacks it).
+AM_GNU_GETTEXT_VERSION([0.21])
 AM_GNU_GETTEXT([external])
-if test "$gt_cv_func_gettext_libintl" = "yes"; then
-    LIBS="-lintl $LIBS"
-fi
 
 if test "$GUI_CLIENT" = "yes" ; then
    AC_DEFINE(GUI_CLIENT, 1, [Use the graphical client?])
