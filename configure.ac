@@ -421,14 +421,17 @@ AS_HELP_STRING([--enable-strict],
                [if using gcc, enable extra warnings above -Wall]),
 [ extrawarnings="$enableval" ])
 
-dnl Enable full warnings if using gcc
+dnl Enable full warnings if using gcc; these go in AM_CFLAGS, so as to
+dnl leave the user's CFLAGS alone
 if test -n "$GCC"; then
+   AM_CFLAGS="$AM_CFLAGS -Wall"
    if test "$extrawarnings" = "yes" ; then
-      CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wcast-qual -Wcast-align -Wsign-compare -Waggregate-return -Wredundant-decls -Wnested-externs -Wunused"
-   else
-      CFLAGS="$CFLAGS -Wall"
+      AM_CFLAGS="$AM_CFLAGS -Wpointer-arith -Wcast-qual -Wcast-align"
+      AM_CFLAGS="$AM_CFLAGS -Wsign-compare -Waggregate-return"
+      AM_CFLAGS="$AM_CFLAGS -Wredundant-decls -Wnested-externs -Wunused"
    fi
 fi
+AC_SUBST(AM_CFLAGS)
 
 dnl Optionally build with code coverage instrumentation (gcc or clang)
 AC_ARG_ENABLE(coverage,
@@ -440,6 +443,8 @@ if test "$coverage" = "yes" ; then
    if test -z "$GCC"; then
       AC_MSG_ERROR([--enable-coverage requires gcc or clang])
    fi
+   dnl These go in CFLAGS, not AM_CFLAGS, as automake puts AM_CFLAGS
+   dnl first, so -O0 would not override any -O2 in the user's CFLAGS
    CFLAGS="$CFLAGS --coverage -O0 -g"
    OBJCFLAGS="$OBJCFLAGS --coverage -O0 -g"
    LDFLAGS="$LDFLAGS --coverage"
