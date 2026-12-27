@@ -1095,13 +1095,13 @@ gchar *pricetostr(price_t price)
   else
     absprice = price;
   PriceStr = g_string_new(NULL);
-  while (absprice != 0) {
+  /* At least one digit, so that zero is "0" rather than "" */
+  do {
     g_string_prepend_c(PriceStr, '0' + (absprice % 10));
     absprice /= 10;
-    if (absprice == 0) {
-      if (price < 0)
-        g_string_prepend_c(PriceStr, '-');
-    }
+  } while (absprice != 0);
+  if (price < 0) {
+    g_string_prepend_c(PriceStr, '-');
   }
   /* Free the string structure, but not the actual char array */
   return g_string_free(PriceStr, FALSE);
