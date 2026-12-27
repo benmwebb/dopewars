@@ -54,7 +54,7 @@ all-local: ${PLUGINS}
 .libs/libsound_cocoa.so: $(libsound_cocoa_la_OBJECTS)
 	$(LINKNOO) -o libsound_cocoa.la -rpath $(libdir) $(libsound_cocoa_la_LDFLAGS) $(libsound_cocoa_la_OBJECTS) $(libsound_cocoa_la_LIBADD) $(LIBS)
 
-install-exec-am:
+install-exec-local:
 	${mkinstalldirs} ${PLUGINDIR}
 	for plug in ${PLUGINS}; do \
 	  ${INSTALL} $${plug} ${PLUGINDIR}; \
