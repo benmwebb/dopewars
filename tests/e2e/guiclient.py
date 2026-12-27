@@ -90,6 +90,7 @@ class GUIClient(object):
     def __init__(self, workdir, port=None, name='Alice', args=(),
                  config='', timeout=15):
         workdir = str(workdir)
+        self.workdir = workdir
         self.timeout = timeout
         config_file = os.path.join(workdir, 'client.cfg')
         with open(config_file, 'w') as fh:
