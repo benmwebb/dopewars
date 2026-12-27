@@ -459,8 +459,6 @@ DP_EXPAND_DIR(DPDOCDIR, '${docdir}')
 AC_DEFINE_UNQUOTED(DPDOCDIR, "$DPDOCDIR",
                    [The directory containing the docs])
 
-localedir=${datadir}/locale
-AC_SUBST(localedir)
 DP_EXPAND_DIR(LOCALEDIR, '${localedir}')
 AC_DEFINE_UNQUOTED(LOCALEDIR, "$LOCALEDIR",
                    [The directory containing locale files])
