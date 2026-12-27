@@ -129,7 +129,7 @@ gboolean WavParse(const guchar *data, gsize len, WavInfo *info)
     return FALSE;
   }
 
-  framesize = (bits / 8) * info->channels;
+  framesize = (gsize)(bits / 8) * info->channels;
   info->pcm = pcm;
   info->length = pcmlen - pcmlen % framesize;
   return info->length > 0;
