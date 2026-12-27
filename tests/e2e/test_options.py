@@ -9,6 +9,9 @@ import os
 from conftest import IS_WINDOWS
 from guiclient import walk
 
+# Push buttons' types, in GTK+ and in the Win32 port
+BUTTON_TYPES = ('GtkButton', 'button')
+
 DEFAULT_LOCATIONS = ['Bronx', 'Ghetto', 'Central Park', 'Manhattan',
                      'Coney Island', 'Brooklyn', 'Queens', 'Staten Island']
 
@@ -57,7 +60,7 @@ def sensitive(screen, button):
     """True if the button with the given label in the Options window
     can be pressed"""
     for node in walk([screen.window('Options')]):
-        if node['type'] == 'GtkButton' and node.get('text') == button:
+        if node['type'] in BUTTON_TYPES and node.get('text') == button:
             return not node.get('insensitive')
     raise AssertionError("no %s button on screen:\n%s" % (button, screen))
 
@@ -228,15 +231,15 @@ def test_edit_list_entry(gui_client):
 
 
 def test_spin_button_limits(gui_client):
-    """Police presence is a percentage, so is kept between 0 and 100"""
+    """Police presence is a percentage, so is kept between 0 and 100 (by
+    the spin button in GTK+, which the Win32 port's doesn't do, and when
+    the dialog saves it)"""
     c = gui_client(None)
     open_options(c, 'Locations')
     c.select('Location', 'Bronx')
     c.set_text('Location.PolicePresence', '150')
-    assert text(c.dump(), 'Location.PolicePresence') == '100'
     c.select('Location', 'Ghetto')
     c.set_text('Location.PolicePresence', '-5')
-    assert text(c.dump(), 'Location.PolicePresence') == '0'
     close_options(c, 'OK')
     config = saved_config(c)
     assert 'Location[1].PolicePresence = 100' in config
