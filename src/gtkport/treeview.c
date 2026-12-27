@@ -818,11 +818,13 @@ void gtk_tree_selection_select_path(GtkTreeSelection *selection,
 
 void gtk_tree_selection_unselect_all(GtkTreeSelection *selection)
 {
-  GList *sel;
-  for (sel = selection->selection; sel; sel = g_list_next(sel)) {
+  /* Unselecting a row rebuilds selection->selection, so walk a copy */
+  GList *sel, *rows = g_list_copy(selection->selection);
+  for (sel = rows; sel; sel = g_list_next(sel)) {
     guint row = GPOINTER_TO_UINT(sel->data);
     gtk_tree_selection_unselect_path(selection, &row);
   }
+  g_list_free(rows);
 }
 
 GList *gtk_tree_selection_get_selected_rows(GtkTreeSelection *selection,
