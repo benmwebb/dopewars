@@ -156,12 +156,13 @@ static gboolean glib_timeout(gpointer userp)
   CurlConnection *g = userp;
   GError *err = NULL;
   int still_running;
+  /* This timer is done; curl may set a new one in the call below */
+  g->timer_event = 0;
   if (!CurlConnectionSocketAction(g, CURL_SOCKET_TIMEOUT, 0, &still_running,
                                   &err)) {
     ReportMetaConnectError(err);
     g_error_free(err);
   }
-  g->timer_event = 0;
   return G_SOURCE_REMOVE;
 }
 
