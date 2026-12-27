@@ -3885,7 +3885,15 @@ long GetMinimumTimeout(GSList *First)
 
   timenow = time(NULL);
 #ifdef NETWORKING
-  curl_multi_timeout(MetaConn.multi, &mintime);
+  /* If curl is driven by glib callbacks, it handles its own timeouts */
+  if (!MetaConn.timer_cb) {
+    long curl_ms;
+    if (curl_multi_timeout(MetaConn.multi, &curl_ms) == CURLM_OK
+        && curl_ms >= 0) {
+      /* curl's timeout is in milliseconds; round up to whole seconds */
+      mintime = (curl_ms + 999) / 1000;
+    }
+  }
 #endif
   if (AddTimeout(MetaMinTimeout, timenow, &mintime))
     return 0;

@@ -448,7 +448,7 @@ static gboolean SelectServerFromMetaServer(Player *Play, GString *errstr)
   ClearServerList(&ServerList);
 
   while(TRUE) {
-    long mintime;
+    long mintime = -1;
     struct timeval timeout;
     int still_running;
     FD_ZERO(&readfds);
@@ -457,8 +457,14 @@ static gboolean SelectServerFromMetaServer(Player *Play, GString *errstr)
     FD_SET(0, &readfds);
     curl_multi_fdset(MetaConn.multi, &readfds, &writefds, &errorfds, &maxsock);
     curl_multi_timeout(MetaConn.multi, &mintime);
-    timeout.tv_sec = mintime < 0 ? 5 : mintime;
-    timeout.tv_usec = 0;
+    /* curl's timeout is in milliseconds; -1 means it has none set */
+    if (mintime < 0) {
+      timeout.tv_sec = 5;
+      timeout.tv_usec = 0;
+    } else {
+      timeout.tv_sec = mintime / 1000;
+      timeout.tv_usec = (mintime % 1000) * 1000;
+    }
     maxsock = MAX(maxsock+1, 1);
 
     if (bselect(maxsock, &readfds, &writefds, &errorfds, &timeout) == -1) {
