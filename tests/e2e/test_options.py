@@ -1,11 +1,12 @@
 """The GUI client's Options dialog (src/gui_client/optdialog.c), driven
 through its test hook (see guiclient.py). Changes made in the dialog are
-written to the local config file, which is "dopewars" in the client's
-working directory (as XDG_STATE_HOME points there). Needs a build with
---enable-test-hooks, and a display."""
+written to the local config file, which is in the client's working
+directory (as dopewars_env() points XDG_STATE_HOME and XDG_CONFIG_HOME
+there). Needs a build with --enable-test-hooks, and a display."""
 
 import os
 
+from conftest import IS_WINDOWS
 from guiclient import walk
 
 DEFAULT_LOCATIONS = ['Bronx', 'Ghetto', 'Central Park', 'Manhattan',
@@ -28,6 +29,9 @@ def close_options(c, button):
 
 
 def config_file(c):
+    """The local config file (see GetLocalConfigFile())"""
+    if IS_WINDOWS:
+        return os.path.join(c.workdir, 'dopewars', 'dopewars-config.txt')
     return os.path.join(c.workdir, 'dopewars')
 
 

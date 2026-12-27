@@ -71,6 +71,9 @@ def dopewars_env(workdir):
     env['DOPEWARS_SEED'] = '1'
     env['HOME'] = str(workdir)
     env['XDG_STATE_HOME'] = str(workdir)
+    # On Windows the local config file (and the log) are in the user's
+    # config directory instead (see GetAppDataPath() in winmain.c)
+    env['XDG_CONFIG_HOME'] = str(workdir)
     return env
 
 
