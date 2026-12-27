@@ -1223,7 +1223,7 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
                             gpointer data)
 {
   CurlConnection *g = (CurlConnection*) data;
-  int still_running;
+  int still_running = 0;
   GError *err = NULL;
   int fd = g_io_channel_unix_get_fd(ch);
   int action =
@@ -1231,22 +1231,23 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
     ((condition & G_IO_OUT) ? CURL_CSELECT_OUT : 0);
 
   if (!CurlConnectionSocketAction(g, fd, action, &still_running, &err)) {
+    /* The connection has already been closed, so there is no reply */
     MetaConnectError(g, err);
     g_error_free(err);
-  }
-  if (still_running) {
+  } else if (still_running) {
     return TRUE;
   } else {
-    if (g->timer_event) {
-      dp_g_source_remove(g->timer_event);
-      g->timer_event = 0;
-    }
     LogMetaReply(g);
-    CloseCurlConnection(g);
-    if (IsServerShutdown())
-      GuiQuitServer();
-    return FALSE;
   }
+
+  if (g->timer_event) {
+    dp_g_source_remove(g->timer_event);
+    g->timer_event = 0;
+  }
+  CloseCurlConnection(g);
+  if (IsServerShutdown())
+    GuiQuitServer();
+  return FALSE;
 }
 
 #endif

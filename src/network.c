@@ -1128,6 +1128,7 @@ void CloseCurlConnection(CurlConnection *conn)
   if (conn->running) {
     curl_multi_remove_handle(conn->multi, conn->h);
     g_free(conn->data);
+    conn->data = NULL;
     conn->data_size = 0;
     conn->running = FALSE;
     g_ptr_array_free(conn->headers, TRUE);
