@@ -4,4 +4,3 @@ libgtkport_a_SOURCES = gtkport.c gtkport.h gtkenums.h \
                        itemfactory.c itemfactory.h gtktypes.h \
                        testhook.c testhook.h
 AM_CPPFLAGS= -I${srcdir} -I$(top_srcdir)/src @GTK_CFLAGS@ @GLIB_CFLAGS@
-DEFS       = @DEFS@
