@@ -27,33 +27,40 @@ AC_CHECK_HEADERS(fcntl.h sys/time.h unistd.h stdlib.h)
 
 dnl Process client options
 AC_ARG_ENABLE(gui-client,
-[  --enable-gui-client     include graphical client (GTK+/Win32)],
+AS_HELP_STRING([--enable-gui-client],
+               [include graphical client (GTK+/Win32)]),
 [ GUI_CLIENT="$enableval" ],[ GUI_CLIENT="probe" ])
 
 AC_ARG_ENABLE(curses-client,
-[  --enable-curses-client  include curses client],
+AS_HELP_STRING([--enable-curses-client],
+               [include curses client]),
 [ CURSES_CLIENT="$enableval" ],[ CURSES_CLIENT="probe" ])
 
 AC_ARG_ENABLE(gui-server,
-[  --enable-gui-server     use a simple GTK+/Win32 GUI for the server],
+AS_HELP_STRING([--enable-gui-server],
+               [use a simple GTK+/Win32 GUI for the server]),
 [ GUI_SERVER="$enableval" ],[ GUI_SERVER="probe" ])
 
 AC_ARG_ENABLE(gtk4,
-[  --disable-gtk4          use GTK+ 3.x (or 2.x), even if GTK 4 is found],
+AS_HELP_STRING([--disable-gtk4],
+               [use GTK+ 3.x (or 2.x), even if GTK 4 is found]),
 [ USE_GTK4="$enableval" ],[ USE_GTK4="yes" ])
 
 AC_ARG_ENABLE(gtk3,
-[  --disable-gtk3          use GTK+ 2.x, even if 3.x is found (requires
-                          --disable-gtk4 if GTK 4 is installed)],
+AS_HELP_STRING([--disable-gtk3],
+               [use GTK+ 2.x, even if 3.x is found (requires --disable-gtk4 if
+                GTK 4 is installed)]),
 [ USE_GTK3="$enableval" ],[ USE_GTK3="yes" ])
 
 AC_ARG_WITH(pulse,
-[  --without-pulse         do not support PulseAudio (or PipeWire) sound
-                          output (on Mac, use --with-pulse to build it)],
+AS_HELP_STRING([--without-pulse],
+               [do not support PulseAudio (or PipeWire) sound output (on Mac,
+                use --with-pulse to build it)]),
 [ USE_PULSE="$withval" ], [ USE_PULSE="default" ])
 
 AC_ARG_WITH(sdl,
-[  --without-sdl           do not support SDL sound output],
+AS_HELP_STRING([--without-sdl],
+               [do not support SDL sound output]),
 [ USE_SDL="$withval" ], [ USE_SDL="probe" ])
 
 if test "$host_vendor" = "apple" ; then
@@ -73,7 +80,8 @@ fi
 AM_CONDITIONAL(APPLE, test "$APPLE" = "yes")
 
 AC_ARG_WITH(cocoa,
-[  --without-cocoa         do not support Cocoa (Mac) sound output],
+AS_HELP_STRING([--without-cocoa],
+               [do not support Cocoa (Mac) sound output]),
 [ USE_COCOA="$withval" ], [ USE_COCOA="${default_cocoa}" ])
 
 PULSE=no
@@ -87,7 +95,8 @@ case "$host_os" in
 esac
 dnl Let the user override this with the --enable-nativewin32 option
 AC_ARG_ENABLE(nativewin32,
-[  --enable-nativewin32    build a native Win32 binary under Cygwin],
+AS_HELP_STRING([--enable-nativewin32],
+               [build a native Win32 binary under Cygwin]),
 [ CYGWIN="$enableval" ])
 
 if test "$CYGWIN" = "yes" ; then
@@ -346,7 +355,8 @@ AC_CHECK_FUNCS(getopt getopt_long fork issetugid localtime_r gmtime_r)
 dnl Enable plugins only if we can find the dlopen function, and
 dnl the user does not disable them with --disable-plugins or --disable-shared
 AC_ARG_ENABLE(plugins,
-[  --enable-plugins        use dynamically-loaded sound modules],
+AS_HELP_STRING([--enable-plugins],
+               [use dynamically-loaded sound modules]),
 [ plugins="$enableval" ],[ plugins="probe" ])
 
 if test "$enable_shared" = "no" ; then
@@ -396,7 +406,8 @@ fi
 
 dnl Let the user override this with the --enable-networking option
 AC_ARG_ENABLE(networking,
-[  --enable-networking     dopewars will use TCP/IP to connect to servers],
+AS_HELP_STRING([--enable-networking],
+               [dopewars will use TCP/IP to connect to servers]),
 [ network="$enableval" ])
 
 dnl Inform the user of the status of networking
@@ -406,7 +417,8 @@ if test "$network" = "yes" ; then
 fi
 
 AC_ARG_ENABLE(strict,
-[  --enable-strict         if using gcc, enable extra warnings above -Wall],
+AS_HELP_STRING([--enable-strict],
+               [if using gcc, enable extra warnings above -Wall]),
 [ extrawarnings="$enableval" ])
 
 dnl Enable full warnings if using gcc
@@ -420,8 +432,9 @@ fi
 
 dnl Optionally build with code coverage instrumentation (gcc or clang)
 AC_ARG_ENABLE(coverage,
-[  --enable-coverage       build with code coverage instrumentation, for use
-                          with gcov/gcovr (also disables optimization)],
+AS_HELP_STRING([--enable-coverage],
+               [build with code coverage instrumentation, for use with
+                gcov/gcovr (also disables optimization)]),
 [ coverage="$enableval" ],[ coverage="no" ])
 if test "$coverage" = "yes" ; then
    if test -z "$GCC"; then
@@ -434,9 +447,9 @@ fi
 
 dnl Optionally let tests drive the GTK+ client (see src/gtkport/testhook.c)
 AC_ARG_ENABLE(test-hooks,
-[  --enable-test-hooks     let tests drive the graphical client, through a
-                          socket named by DOPEWARS_TEST_CTL (do not use
-                          in release builds)],
+AS_HELP_STRING([--enable-test-hooks],
+               [let tests drive the graphical client, through a socket named
+                by DOPEWARS_TEST_CTL (do not use in release builds)]),
 [ test_hooks="$enableval" ],[ test_hooks="no" ])
 if test "$test_hooks" = "yes" ; then
    AC_DEFINE(TEST_HOOKS, 1, [Let tests drive the graphical client?])
