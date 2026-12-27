@@ -63,7 +63,7 @@ install-exec-hook:
 	chmod 2755 ${DOPEBIN}
 
 install-data-local:
-	${mkinstalldirs} ${PIXDIR}
+	${MKDIR_P} ${PIXDIR}
 	for pix in ${PIXMAPS}; do \
 	  ${INSTALL} -m 0644 ${srcdir}/$${pix} ${PIXDIR}; \
 	done

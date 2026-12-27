@@ -11,12 +11,12 @@ DISTCLEANFILES = rpm/dopewars.spec
 ACLOCAL_AMFLAGS= -I m4
 
 install-data-local:
-	${mkinstalldirs} ${SCOREDIR}
+	${MKDIR_P} ${SCOREDIR}
 	touch ${SCORE}
 	@chgrp games ${SCORE} || chgrp wheel ${SCORE} || \
 	  echo "Unable to change group ownership of the high score file"
 	chmod 0660 ${SCORE}
-	${mkinstalldirs} ${DESKTOPDIR}
+	${MKDIR_P} ${DESKTOPDIR}
 	${INSTALL} -m 0644 ${srcdir}/${DESKTOP} ${DESKTOPDIR}
 
 uninstall-local:
