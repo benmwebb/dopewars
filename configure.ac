@@ -5,7 +5,6 @@ AC_CONFIG_AUX_DIR(auxbuild)
 
 AC_CONFIG_MACRO_DIR([m4])
 
-AC_CANONICAL_TARGET
 AC_USE_SYSTEM_EXTENSIONS
 
 dnl Initialize automake
@@ -26,16 +25,7 @@ LT_PREREQ([2.4.6])
 LT_INIT
 
 dnl Checks for header files.
-AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(fcntl.h sys/time.h unistd.h stdlib.h)
-
-dnl Checks for typedefs, structures, and compiler characteristics.
-AC_STRUCT_TM
-
-dnl Fix Apple's stupid C preprocessor
-case "$host_os" in darwin*)
-   CPPFLAGS="$CPPFLAGS -no-cpp-precomp"
-esac
 
 dnl Process client options
 AC_ARG_ENABLE(gui-client,
@@ -353,9 +343,7 @@ dnl Can we use a long long datatype for price_t ?
 AC_CHECK_SIZEOF(long long)
 
 dnl Checks for library functions.
-AC_FUNC_MEMCMP
-AC_FUNC_STRFTIME
-AC_CHECK_FUNCS(strdup strstr getopt getopt_long fork issetugid localtime_r gmtime_r)
+AC_CHECK_FUNCS(getopt getopt_long fork issetugid localtime_r gmtime_r)
 
 dnl Enable plugins only if we can find the dlopen function, and
 dnl the user does not disable them with --disable-plugins or --disable-shared
