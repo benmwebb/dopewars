@@ -1527,7 +1527,7 @@ msgid "   G>et stuffed"
 msgstr ""
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
+msgid "   C>ontact your spies and receive reports"
 msgstr ""
 
 #: src/curses_client/curses_client.c:1037

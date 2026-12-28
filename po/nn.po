@@ -1557,8 +1557,8 @@ msgid "   G>et stuffed"
 msgstr "   H>a seg vekk"
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
-msgstr "eller K>ontakta spionane dine og få rapportar"
+msgid "   C>ontact your spies and receive reports"
+msgstr "      K>ontakta spionane dine og få rapportar"
 
 #: src/curses_client/curses_client.c:1037
 msgid "or N>o errand ? "

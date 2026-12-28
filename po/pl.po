@@ -1521,8 +1521,8 @@ msgid "   G>et stuffed"
 msgstr "   W>ypieprz ją z roboty"
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
-msgstr "albo K>ontakt ze szpiegami i raporcik"
+msgid "   C>ontact your spies and receive reports"
+msgstr "     K>ontakt ze szpiegami i raporcik"
 
 #: src/curses_client/curses_client.c:1037
 msgid "or N>o errand ? "

@@ -1537,8 +1537,8 @@ msgid "   G>et stuffed"
 msgstr "   D>espedir"
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
-msgstr "ou C>ontactar suas espiãs e receber informações"
+msgid "   C>ontact your spies and receive reports"
+msgstr "   C>ontactar suas espiãs e receber informações"
 
 #: src/curses_client/curses_client.c:1037
 msgid "or N>o errand ? "

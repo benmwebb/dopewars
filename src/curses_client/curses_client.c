@@ -1038,7 +1038,7 @@ static void GiveErrand(Player *Play)
     mvaddstr(y++, 2, _("   G>et stuffed"));
   }
   if (Play->Flags & SPYINGON) {
-    mvaddstr(y++, 2, _("or C>ontact your spies and receive reports"));
+    mvaddstr(y++, 2, _("   C>ontact your spies and receive reports"));
   }
   mvaddstr(y++, 2, _("or N>o errand ? "));
   curs_set(1);

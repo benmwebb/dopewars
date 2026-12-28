@@ -1589,8 +1589,8 @@ msgid "   G>et stuffed"
 msgstr "   I>rse a tomar por culo"
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
-msgstr "o C>ontactar con tus espias y recibir las informaciones"
+msgid "   C>ontact your spies and receive reports"
+msgstr "  C>ontactar con tus espias y recibir las informaciones"
 
 #: src/curses_client/curses_client.c:1037
 msgid "or N>o errand ? "

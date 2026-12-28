@@ -1542,8 +1542,8 @@ msgid "   G>et stuffed"
 msgstr "     D>röhn dich voll"
 
 #: src/curses_client/curses_client.c:1035
-msgid "or C>ontact your spies and receive reports"
-msgstr "oder K>ontaktiere deine Spione um Meldung zu erhalten"
+msgid "   C>ontact your spies and receive reports"
+msgstr "     K>ontaktiere deine Spione um Meldung zu erhalten"
 
 #: src/curses_client/curses_client.c:1037
 msgid "or N>o errand ? "
