@@ -2673,7 +2673,8 @@ static void Curses_DoGame(Player *Play)
         DealDrugs(Play, FALSE);
       } else if (c == 'D' && HaveWorthless && !WantAntique) {
         DropDrugs(Play);
-      } else if (c == 'G' && !WantAntique && Play->Bitches.Carried > 0) {
+      } else if (c == 'G' && !WantAntique &&
+                 (Play->Bitches.Carried > 0 || Play->Flags & SPYINGON)) {
         GiveErrand(Play);
       } else if (c == 'Q') {
         if (want_to_quit() == 1) {
