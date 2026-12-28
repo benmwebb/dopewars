@@ -118,7 +118,7 @@ typedef enum {
 } ClientType;
 
 typedef enum {
-  DM_NONE, DM_STREET, DM_FIGHT, DM_DEAL
+  DM_NONE, DM_STREET, DM_FIGHT
 } DispMode;
 
 typedef enum {

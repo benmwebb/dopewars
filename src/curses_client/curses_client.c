@@ -2562,19 +2562,6 @@ static void Curses_DoGame(Player *Play)
       attrset(TextAttr);
       curs_set(1);
       break;
-    case DM_DEAL:
-      attrset(TextAttr);
-      clear_bottom();
-      mvaddstr(16, 1, "Your trade:-");
-      mvaddstr(19, 1, "His trade:-");
-      g_string_assign(text, "Do you A>dd, R>emove, O>K, D>eal ");
-      g_string_append(text, Names.Drugs);
-      g_string_append(text, ", or Q>uit? ");
-      attrset(PromptAttr);
-      mvaddcentstr(get_prompt_line(), text->str);
-      attrset(TextAttr);
-      curs_set(1);
-      break;
     case DM_NONE:
       break;
     }
@@ -2665,8 +2652,6 @@ static void Curses_DoGame(Player *Play)
         jet(Play, TRUE);
       } else if (c == 'F' && Play->Flags & FIGHTING) {
         DisplayMode = DM_FIGHT;
-      } else if (c == 'T' && Play->Flags & TRADING) {
-        DisplayMode = DM_DEAL;
       } else if (c == 'B') {
         DealDrugs(Play, TRUE);
       } else if (c == 'S' && IsCarrying) {
@@ -2763,19 +2748,6 @@ static void Curses_DoGame(Player *Play)
           SendClientMessage(Play, C_NONE, C_FIGHTACT, NULL, buf);
           g_free(buf);
         }
-        break;
-      case 'Q':
-        if (want_to_quit() == 1) {
-          DisplayMode = DM_NONE;
-          clear_bottom();
-          SendClientMessage(Play, C_NONE, C_WANTQUIT, NULL, NULL);
-        }
-        break;
-      }
-    } else if (DisplayMode == DM_DEAL) {
-      switch (c) {
-      case 'D':
-        DisplayMode = DM_STREET;
         break;
       case 'Q':
         if (want_to_quit() == 1) {

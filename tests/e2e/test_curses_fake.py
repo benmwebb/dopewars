@@ -103,6 +103,21 @@ def test_connection_lost(fake_server, client):
     client.quit()
 
 
+def test_trade_ignored(fake_server, client):
+    """Trading was never implemented, so the client ignores C_TRADE,
+    and carries on as before"""
+    fake_server.send(C_TRADE)
+    fake_server.print_message('Still here')
+    client.wait_for('Still here')
+    press_any_key(client)
+    client.to_street()
+    client.send('J')
+    client.wait_for_prompt('Where to, dude ?')
+    client.send('2')
+    assert fake_server.wait_for(C_REQUESTJET).data == '1'
+    end_game(fake_server, client)
+
+
 def test_oversized_line(fake_server, client):
     """A line longer than the client's read buffer drops the connection"""
     fake_server.send_oversized_line()

@@ -522,6 +522,9 @@ void HandleServerMessage(gchar *buf, Player *Play)
   case C_REQUESTSCORE:
     SendHighScores(Play, FALSE, NULL);
     break;
+  case C_TRADE:
+    /* Trading between players was never implemented */
+    break;
   case C_CONTACTSPY:
     for (list = FirstServer; list; list = g_slist_next(list)) {
       tmp = (Player *)list->data;

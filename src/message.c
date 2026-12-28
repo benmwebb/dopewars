@@ -1035,8 +1035,7 @@ gboolean HandleGenericClientMessage(Player *From, AICode AI, MsgCode Code,
       FirstClient = RemovePlayer(From, FirstClient);
     break;
   case C_TRADE:
-    if (DisplayMode)
-      *DisplayMode = DM_DEAL;
+    /* Trading between players was never implemented */
     break;
   case C_DRUGHERE:
     ReceiveDrugsHere(Data, To);
