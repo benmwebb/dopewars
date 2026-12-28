@@ -10,6 +10,7 @@ sends to a new player (see SendInitialData(), SendMiscData() and
 SendPlayerData() in message.c), using the game described by a Game.
 """
 
+import http.server
 import socket
 import time
 
@@ -220,6 +221,69 @@ class FakeServer(object):
         """Send an empty high score table, which ends the client's game"""
         self.send(C_STARTHISCORE)
         self.send(C_ENDHISCORE, 'end')
+
+
+class FakeMetaServer(object):
+    """An HTTP server that plays the part of the metaserver, answering
+    requests with `reply` (the text after the HTTP headers). Its URL is
+    for the MetaServer.URL setting.
+
+    Requests are answered only when the test calls answer(), rather than
+    from a thread, as a test process with threads can't safely fork the
+    program under test."""
+
+    def __init__(self, reply, timeout=10):
+        meta = self
+        self.requests = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                meta.requests.append(self.path)
+                body = meta.reply.encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/plain')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        self.reply = reply
+        self.httpd = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+        self.httpd.timeout = 0.05
+        self.timeout = timeout
+        self.url = 'http://127.0.0.1:%d/metaserver.php' % self.httpd.server_port
+
+    def answer(self, terminal):
+        """Wait for a request, and answer it. Meanwhile, keep reading
+        what the program in `terminal` (see terminal.py) writes, so that
+        it doesn't block."""
+        deadline = time.monotonic() + self.timeout
+        before = len(self.requests)
+        while len(self.requests) == before:
+            if time.monotonic() > deadline:
+                raise TimeoutError("no request to the metaserver; "
+                                   "screen:\n%s" % terminal)
+            terminal.settle(0.05)
+            self.httpd.handle_request()
+
+    @staticmethod
+    def server_list(servers):
+        """A metaserver reply listing `servers`, each a dict with name,
+        port, version, players (None if unknown), max, update, comment and
+        up keys (see HandleWaitingMetaServerData() in message.c)"""
+        lines = ['MetaServer: Version 1.0']
+        for s in servers:
+            players = s.get('players')
+            lines += [s['name'], str(s['port']), s.get('version', '1.6.2'),
+                      '' if players is None else str(players),
+                      str(s.get('max', 20)), s.get('update', 'today'),
+                      s.get('comment', ''), s.get('up', 'yesterday')]
+        return '\n'.join(lines) + '\n'
+
+    def close(self):
+        self.httpd.server_close()
 
 
 # Messages a malicious or broken server might send, to check that a

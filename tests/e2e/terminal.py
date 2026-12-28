@@ -3,7 +3,8 @@ the curses client.
 
 The program runs in a pseudo-terminal, and everything it writes is fed
 through pyte, a terminal emulator, so tests can check the rendered screen
-rather than the raw escape sequences. The terminal is 80x25.
+rather than the raw escape sequences. The terminal is 80x25, unless a
+test resizes it (on Unix only).
 
 On Unix, the program runs under pexpect, with TERM=xterm in the C.UTF-8
 locale. On Windows, it runs in a Windows pseudo-console (ConPTY), which
@@ -31,9 +32,12 @@ class _UnixProcess(object):
         self._timeout = pexpect.TIMEOUT
         self._eof = pexpect.EOF
         # A UTF-8 locale, as most users have, so the client's UTF-8 code
-        # paths are tested
-        env = dict(env, TERM='xterm', LINES=str(ROWS), COLUMNS=str(COLS),
-                   LC_ALL='C.UTF-8')
+        # paths are tested. The terminal's size comes from the
+        # pseudo-terminal alone: curses would take LINES or COLUMNS in
+        # the environment over it, and so ignore any resize.
+        env = dict(env, TERM='xterm', LC_ALL='C.UTF-8')
+        env.pop('LINES', None)
+        env.pop('COLUMNS', None)
         self.child = pexpect.spawn(argv[0], argv[1:], env=env, cwd=cwd,
                                    dimensions=(ROWS, COLS))
 
@@ -48,6 +52,10 @@ class _UnixProcess(object):
 
     def send(self, keys):
         self.child.send(keys)
+
+    def resize(self, rows, cols):
+        """Resize the pseudo-terminal, which sends the program SIGWINCH"""
+        self.child.setwinsize(rows, cols)
 
     def exit_status(self):
         """Wait for the exit status; a program killed by a signal fails"""
@@ -316,6 +324,11 @@ class Terminal(object):
     def type(self, text):
         """Type `text` and press Enter"""
         self.child.send(text + '\r')
+
+    def resize(self, rows, cols):
+        """Resize the terminal (Unix only)"""
+        self.screen.resize(rows, cols)
+        self.child.resize(rows, cols)
 
     # Exit
 

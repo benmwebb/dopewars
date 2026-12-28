@@ -54,6 +54,41 @@ def test_single_player(curses_client):
     c.quit()
 
 
+def test_single_player_scores(curses_client):
+    """In single-player mode, L>ist goes straight to the high scores"""
+    c = curses_client(None, args=['-n'], name=None)
+    c.start()
+    # An empty name isn't accepted
+    c.wait_for_prompt("Hey dude, what's your name?")
+    c.send('\r')
+    c.settle()
+    c.wait_for_prompt("Hey dude, what's your name?")
+    c.send('Dave\r')
+    c.to_street()
+    c.send('L')
+    c.wait_for_prompt(PRESS_ANY_KEY)
+    assert 'H I G H   S C O R E S' in c.text
+    c.send(' ')
+    c.to_street()
+    assert 'H I G H' not in c.text
+    c.quit()
+
+
+@pytest.mark.parametrize('args', [['-a'], ['-n', '-b']],
+                         ids=['antique', 'no-color'])
+def test_display_modes(curses_client, args):
+    c = curses_client(None, args=args)
+    c.start()
+    c.to_street()
+    antique = '-a' in args
+    # Antique mode has a trenchcoat rather than bitches, and no errands
+    assert ('Trenchcoat' in c.lines[1]) == antique
+    assert ('Bitches' in c.lines[0]) != antique
+    assert 'Space' in c.lines[0]
+    assert ('G>ive' in c.cursor_line()) != antique
+    c.quit()
+
+
 @pytest.mark.windows
 def test_join(server, curses_client):
     watcher = server.player('Watcher')

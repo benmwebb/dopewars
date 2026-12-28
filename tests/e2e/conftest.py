@@ -19,7 +19,7 @@ import time
 import pytest
 
 import dopeproto
-from fakeserver import FakeServer
+from fakeserver import FakeMetaServer, FakeServer
 
 TOPDIR = os.path.abspath(os.path.join(os.path.dirname(__file__),
                                       os.pardir, os.pardir))
@@ -242,6 +242,22 @@ def fake_server():
     s = FakeServer()
     yield s
     s.close()
+
+
+@pytest.fixture
+def fake_metaserver():
+    """Factory for fake metaservers (see fakeserver.py); call with the
+    reply to give"""
+    servers = []
+
+    def _make(reply):
+        m = FakeMetaServer(reply)
+        servers.append(m)
+        return m
+
+    yield _make
+    for m in servers:
+        m.close()
 
 
 @pytest.fixture
