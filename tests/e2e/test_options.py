@@ -231,15 +231,15 @@ def test_edit_list_entry(gui_client):
 
 
 def test_spin_button_limits(gui_client):
-    """Police presence is a percentage, so is kept between 0 and 100 (by
-    the spin button in GTK+, which the Win32 port's doesn't do, and when
-    the dialog saves it)"""
+    """Police presence is a percentage, so is kept between 0 and 100"""
     c = gui_client(None)
     open_options(c, 'Locations')
     c.select('Location', 'Bronx')
     c.set_text('Location.PolicePresence', '150')
+    assert text(c.dump(), 'Location.PolicePresence') == '100'
     c.select('Location', 'Ghetto')
     c.set_text('Location.PolicePresence', '-5')
+    assert text(c.dump(), 'Location.PolicePresence') == '0'
     close_options(c, 'OK')
     config = saved_config(c)
     assert 'Location[1].PolicePresence = 100' in config

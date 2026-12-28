@@ -183,6 +183,9 @@ static void gtk_spin_button_realize(GtkWidget *widget);
 static void gtk_spin_button_destroy(GtkWidget *widget);
 static void gtk_spin_button_show(GtkWidget *widget);
 static void gtk_spin_button_hide(GtkWidget *widget);
+static gboolean gtk_spin_button_wndproc(GtkWidget *widget, UINT msg,
+                                        WPARAM wParam, LPARAM lParam,
+                                        gboolean *dodef);
 static void gtk_separator_size_request(GtkWidget *widget,
                                        GtkRequisition *requisition);
 static void gtk_separator_realize(GtkWidget *widget);
@@ -375,7 +378,7 @@ static GtkSignalType GtkSpinButtonSignals[] = {
 
 static GtkClass GtkSpinButtonClass = {
   "spinbutton", &GtkEntryClass, sizeof(GtkSpinButton),
-  GtkSpinButtonSignals, NULL
+  GtkSpinButtonSignals, gtk_spin_button_wndproc
 };
 
 static GtkSignalType GtkTextSignals[] = {
@@ -1123,8 +1126,13 @@ LRESULT APIENTRY EntryWndProc(HWND hwnd, UINT msg, WPARAM wParam,
 
   if (msg == WM_KEYUP && wParam == VK_RETURN) {
     widget = GTK_WIDGET(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
-    if (widget)
+    if (widget) {
+      /* As in GTK+, pressing Enter in a spin button commits its value */
+      if (G_OBJECT(widget)->klass == &GtkSpinButtonClass) {
+        gtk_spin_button_update(GTK_SPIN_BUTTON(widget));
+      }
       gtk_signal_emit(G_OBJECT(widget), "activate");
+    }
     return FALSE;
   }
   return CallWindowProcW(wpOrigEntryProc, hwnd, msg, wParam, lParam);
@@ -4334,8 +4342,41 @@ void gtk_spin_button_hide(GtkWidget *widget)
     ShowWindow(updown, SW_HIDE);
 }
 
+/*
+ * Parses the typed text and sets the spin button's value from it, kept
+ * within the adjustment's range, as GTK+ does: the Win32 up-down control
+ * doesn't clamp what is typed into its buddy entry by itself. Text that
+ * isn't a number reverts to the current value.
+ */
 void gtk_spin_button_update(GtkSpinButton *spin_button)
 {
+  GtkAdjustment *adj = spin_button->adj;
+  gchar *text, *end, *newtext;
+  gfloat value;
+  long typed;
+
+  text = gtk_editable_get_chars(GTK_EDITABLE(spin_button), 0, -1);
+  typed = strtol(text, &end, 10);
+  value = (end == text) ? adj->value : (gfloat)typed;
+  value = CLAMP(value, adj->lower, adj->upper);
+  gtk_spin_button_set_value(spin_button, value);
+
+  newtext = g_strdup_printf("%d", (int)value);
+  if (strcmp(text, newtext) != 0) {
+    gtk_entry_set_text(GTK_ENTRY(spin_button), newtext);
+  }
+  g_free(newtext);
+  g_free(text);
+}
+
+/* Commits the typed value when the spin button loses focus, as in GTK+ */
+gboolean gtk_spin_button_wndproc(GtkWidget *widget, UINT msg, WPARAM wParam,
+                                 LPARAM lParam, gboolean *dodef)
+{
+  if (msg == WM_COMMAND && HIWORD(wParam) == EN_KILLFOCUS) {
+    gtk_spin_button_update(GTK_SPIN_BUTTON(widget));
+  }
+  return FALSE;
 }
 
 GtkWidget *gtk_separator_new(GtkOrientation orientation)
