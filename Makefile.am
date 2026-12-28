@@ -1,5 +1,5 @@
 SUBDIRS        = src doc po sounds tests
-DESKTOPDIR     = ${DESTDIR}${datadir}/gnome/apps/Games
+DESKTOPDIR     = ${DESTDIR}${datadir}/applications
 DESKTOP        = dopewars.desktop
 SCOREDIR       = ${DESTDIR}${localstatedir}
 SCORE          = ${SCOREDIR}/dopewars.sco
