@@ -117,6 +117,24 @@ static gboolean GetSampleFormat(WavFormat format, pa_sample_format_t *pa)
   return FALSE;
 }
 
+/* Converts 8-bit unsigned audio to 16-bit signed, replacing the sample's
+ * contents. Some servers (e.g. PipeWire) put a crackle at the end of
+ * 8-bit streams, which 16-bit streams don't get. */
+static void SampleToS16(Sample *sample)
+{
+  gsize i;
+  gint16 *pcm = g_new(gint16, sample->length);
+
+  for (i = 0; i < sample->length; i++) {
+    pcm[i] = GINT16_TO_LE((gint16)((sample->pcm[i] - 128) * 256));
+  }
+  g_free(sample->contents);
+  sample->contents = (gchar *)pcm;
+  sample->pcm = (const guchar *)pcm;
+  sample->length *= 2;
+  sample->spec.format = PA_SAMPLE_S16LE;
+}
+
 /* Loads the WAV file "snd", or returns NULL if it can't be played */
 static Sample *SampleLoad(const gchar *snd)
 {
@@ -143,6 +161,9 @@ static Sample *SampleLoad(const gchar *snd)
   sample->name = g_strdup(snd);
   sample->pcm = info.pcm;
   sample->length = info.length;
+  if (info.format == WAV_U8) {
+    SampleToS16(sample);
+  }
   return sample;
 }
 

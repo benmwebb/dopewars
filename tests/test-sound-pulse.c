@@ -166,6 +166,40 @@ static void test_bad_files(void)
   g_free(unsupported);
 }
 
+/* 8-bit sounds are played as 16-bit, to avoid crackles on some servers */
+static void test_u8_to_s16(void)
+{
+  static const guchar u8[] = { 0, 127, 128, 255 };
+  static const gint16 s16[] = { -32768, -256, 0, 32512 };
+  GByteArray *buf = StartWav();
+  gchar *path = g_build_filename(tmpdir, "u8.wav", NULL);
+  Sample *sample;
+  guint i;
+
+  AppendFmt(buf, 1, 8, 1, 8000, FALSE);
+  AppendTag(buf, "data");
+  Append32(buf, sizeof(u8));
+  g_byte_array_append(buf, u8, sizeof(u8));
+  FinishWav(buf);
+  g_assert_true(g_file_set_contents(path, (const gchar *)buf->data,
+                                    buf->len, NULL));
+  g_byte_array_free(buf, TRUE);
+
+  sample = SampleLoad(path);
+  g_assert_nonnull(sample);
+  g_assert_cmpint(sample->spec.format, ==, PA_SAMPLE_S16LE);
+  g_assert_cmpuint(sample->spec.channels, ==, 1);
+  g_assert_cmpuint(sample->spec.rate, ==, 8000);
+  g_assert_cmpuint(sample->length, ==, sizeof(s16));
+  for (i = 0; i < G_N_ELEMENTS(s16); i++) {
+    gint16 val = (gint16)(sample->pcm[2 * i] | (sample->pcm[2 * i + 1] << 8));
+
+    g_assert_cmpint(val, ==, s16[i]);
+  }
+  SampleUnref(sample);
+  g_free(path);
+}
+
 /* Only so many sounds play at once; the rest are dropped */
 static void test_max_playing(void)
 {
@@ -288,6 +322,7 @@ int main(int argc, char *argv[])
   g_test_add_func("/sound-pulse/formats", test_formats);
   g_test_add_func("/sound-pulse/cache", test_cache);
   g_test_add_func("/sound-pulse/bad-files", test_bad_files);
+  g_test_add_func("/sound-pulse/u8-to-s16", test_u8_to_s16);
   g_test_add_func("/sound-pulse/max-playing", test_max_playing);
   /* Last, since it leaves a thread behind */
   g_test_add_func("/sound-pulse/stuck-server", test_stuck_server);
