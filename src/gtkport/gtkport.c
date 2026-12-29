@@ -4246,6 +4246,9 @@ void gtk_spin_button_set_size(GtkWidget *widget, GtkAllocation *allocation)
   int udwidth;
   HWND updown;
 
+  /* Don't stretch vertically, just like a regular entry */
+  gtk_entry_set_size(widget, allocation);
+
   udwidth = GetSystemMetrics(SM_CXVSCROLL);
   allocation->width -= udwidth;
 
