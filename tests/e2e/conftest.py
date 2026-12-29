@@ -123,9 +123,20 @@ class Server(object):
                 self.config_file] + list(extra)
 
     def start(self):
-        self.port = free_port()
         with open(self.config_file, 'w') as fh:
             fh.write(self.config)
+        # free_port() can't reserve the port, so something else may take
+        # it before the server binds to it; if so, try another one
+        for attempt in range(5):
+            self.port = free_port()
+            if self._try_start():
+                return
+        raise RuntimeError("server could not bind to a port:\n%s"
+                           % self.read_output())
+
+    def _try_start(self):
+        """Start the server on self.port and wait for it to listen.
+        Return False if it couldn't bind to the port."""
         self.output = open(self.output_file, 'w')
         self.proc = subprocess.Popen(
             self.args('-S', '-f', self.score_file, '-l', self.log_file),
@@ -134,12 +145,17 @@ class Server(object):
         deadline = time.monotonic() + 15
         while True:
             if self.proc.poll() is not None:
+                self.output.close()
+                output = self.read_output()
+                if (self.proc.returncode != 0
+                        and 'Cannot bind to port' in output):
+                    return False
                 raise RuntimeError("server exited with status %d:\n%s"
-                                   % (self.proc.returncode, self.read_output()))
+                                   % (self.proc.returncode, output))
             try:
                 socket.create_connection(('127.0.0.1', self.port),
                                          timeout=1).close()
-                return
+                return True
             except OSError:
                 if time.monotonic() > deadline:
                     raise RuntimeError("server did not start listening")
