@@ -1,0 +1,74 @@
+name: windows-installer
+
+# Build the Windows installers by hand (Actions tab > windows-installer >
+# Run workflow); see win32/README.md
+on: workflow_dispatch
+
+jobs:
+  # Get an up-to-date CA bundle (Mozilla's, as packaged by curl) for the
+  # installers, as the one in the build container is from 2021
+  ca-bundle:
+    name: ca-bundle
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download CA bundle
+      run: |
+        curl -fsSL -o cacert.pem https://curl.se/ca/cacert.pem
+        curl -fsSL -o cacert.pem.sha256 https://curl.se/ca/cacert.pem.sha256
+        sha256sum -c cacert.pem.sha256
+        mv cacert.pem ca-bundle.crt
+    - uses: actions/upload-artifact@v7
+      with:
+        name: ca-bundle
+        path: ca-bundle.crt
+
+  installer:
+    needs: ca-bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: win32
+          host: i686-w64-mingw32
+        - name: win64
+          host: x86_64-w64-mingw32
+    name: installer-${{ matrix.name }}
+    runs-on: ubuntu-latest
+    # Deliberately the 2021 image, not latest, so that the build still
+    # runs on Windows 7
+    container: benmwebb/mingw:20211130
+
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v7
+      with:
+        name: ca-bundle
+        path: win32
+    - name: Trust the new CA bundle in the container
+      # So that dnf can reach the archive mirror below even if its
+      # certificates chain to a root newer than the image
+      run: |
+        cp win32/ca-bundle.crt /etc/pki/ca-trust/source/anchors/new-ca-bundle.crt
+        update-ca-trust
+    - name: Install autopoint and libtool
+      # The image predates our use of these. Its Fedora release is past end
+      # of life, so its packages are only on the archive mirror
+      run: |
+        if ! command -v autopoint || ! command -v libtoolize; then
+          sed -i -e 's/^metalink=/#metalink=/' \
+                 -e 's|^#baseurl=http://download.example/pub/fedora/linux|baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux|' \
+                 /etc/yum.repos.d/fedora.repo /etc/yum.repos.d/fedora-updates.repo
+          dnf -y --disablerepo='*' --enablerepo=fedora --enablerepo=updates \
+              install gettext-devel libtool
+        fi
+    - name: Build dopewars.exe
+      run: |
+        ./autogen.sh --host=${{ matrix.host }} --enable-nativewin32 && make -j2
+    - name: Build installer
+      run: |
+        cd win32 && makensis install.nsi
+    - uses: actions/upload-artifact@v7
+      with:
+        name: dopewars-installer-${{ matrix.name }}
+        path: win32/dopewars-*bit.exe
+        if-no-files-found: error
