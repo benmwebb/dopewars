@@ -128,6 +128,10 @@ int main(int argc, char *argv[])
   textdomain(PACKAGE);
   LocaleIsUTF8 = g_get_charset(&charset);
 #endif
+  /* GTK4's gtk_init() no longer sets the program name from argv, but GTK
+     needs it (e.g. to add files to the recently-used list), so set it
+     here; it matches the name of our desktop file */
+  g_set_prgname(PACKAGE);
   WantUTF8Errors(FALSE);
   g_log_set_handler(NULL, LogMask(), DefaultLogMessage, NULL);
   cmdline = GeneralStartup(argc, argv);
