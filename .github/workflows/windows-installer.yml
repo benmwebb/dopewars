@@ -72,3 +72,108 @@ jobs:
         name: dopewars-installer-${{ matrix.name }}
         path: win32/dopewars-*bit.exe
         if-no-files-found: error
+
+  # Check that each installer installs, runs and uninstalls unattended
+  test-installer:
+    needs: installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: win32
+          bits: 32
+        - name: win64
+          bits: 64
+    name: test-installer-${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+    - uses: actions/download-artifact@v7
+      with:
+        name: dopewars-installer-${{ matrix.name }}
+    - name: Run the installer silently
+      run: |
+        $installer = Get-ChildItem dopewars-*-${{ matrix.bits }}bit.exe
+        if (@($installer).Count -ne 1) { throw "Expected one installer, found: $installer" }
+        $p = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Installer exited with code $($p.ExitCode)" }
+    - name: Find the installation
+      # From the Add/Remove Programs entry the installer wrote; the 32-bit
+      # installer writes to the WOW64 view of the registry
+      run: |
+        $entry = @(Get-ChildItem -ErrorAction SilentlyContinue `
+                     'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                     'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' |
+                   Get-ItemProperty | Where-Object DisplayName -like 'dopewars*')
+        if ($entry.Count -ne 1) { throw "Expected one dopewars uninstall entry, found $($entry.Count)" }
+        $entry = $entry[0]
+        Write-Output "Found $($entry.DisplayName) at $($entry.PSPath)"
+        if ($entry.DisplayName -notlike '*(${{ matrix.bits }} bit)') {
+          throw "Unexpected DisplayName $($entry.DisplayName)"
+        }
+        $dir = Split-Path -Parent $entry.UninstallString
+        Get-ChildItem $dir
+        foreach ($f in 'dopewars.exe', 'Uninstall.exe', 'ca-bundle.crt') {
+          if (-not (Test-Path (Join-Path $dir $f))) { throw "$f was not installed in $dir" }
+        }
+        "DOPEWARS_DIR=$dir" >> $env:GITHUB_ENV
+        "DOPEWARS_UNINST_KEY=$($entry.PSPath)" >> $env:GITHUB_ENV
+    - name: Run dopewars.exe -h
+      # dopewars.exe is a GUI program, so it shows its help in a message box
+      # rather than on stdout. Read the text from the box, then press OK
+      run: |
+        Add-Type -TypeDefinition @'
+        using System;
+        using System.Runtime.InteropServices;
+        using System.Text;
+        public static class Win32 {
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+          public static extern int GetDlgItemText(IntPtr hDlg, int id, StringBuilder text, int max);
+          [DllImport("user32.dll")]
+          public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+        }
+        '@
+        $p = Start-Process -FilePath (Join-Path $env:DOPEWARS_DIR dopewars.exe) -ArgumentList '-h' -PassThru
+        $null = $p.Handle  # keep a handle so that ExitCode is available later
+        $deadline = (Get-Date).AddSeconds(60)
+        $hwnd = [IntPtr]::Zero
+        while ($hwnd -eq [IntPtr]::Zero -and -not $p.HasExited -and (Get-Date) -lt $deadline) {
+          Start-Sleep -Milliseconds 500
+          $p.Refresh()
+          $hwnd = $p.MainWindowHandle
+        }
+        if ($hwnd -eq [IntPtr]::Zero) {
+          if ($p.HasExited) { throw "dopewars.exe -h exited with code $($p.ExitCode) without showing its help" }
+          $p.Kill()
+          throw "dopewars.exe -h showed no window within 60 seconds"
+        }
+        # The text of a message box is in its static control, ID 0xFFFF
+        $sb = New-Object System.Text.StringBuilder 65536
+        [void][Win32]::GetDlgItemText($hwnd, 0xFFFF, $sb, $sb.Capacity)
+        $text = $sb.ToString()
+        Write-Output $text
+        # WM_COMMAND with IDOK, as if OK were pressed
+        [void][Win32]::PostMessage($hwnd, 0x0111, [IntPtr]1, [IntPtr]::Zero)
+        if (-not $p.WaitForExit(30000)) {
+          $p.Kill()
+          throw "dopewars.exe did not exit after its help was closed"
+        }
+        if ($p.ExitCode -ne 0) { throw "dopewars.exe -h exited with code $($p.ExitCode)" }
+        if ($text -notmatch 'dopewars version' -or $text -notmatch 'Usage: dopewars') {
+          throw "dopewars.exe -h did not show the expected help text"
+        }
+    - name: Run the uninstaller silently
+      # _?= makes the uninstaller run in place rather than from a copy in
+      # TEMP, so that we can wait for it; it then cannot delete itself
+      run: |
+        $uninst = Join-Path $env:DOPEWARS_DIR Uninstall.exe
+        $p = Start-Process -FilePath $uninst -ArgumentList "/S _?=$env:DOPEWARS_DIR" -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Uninstaller exited with code $($p.ExitCode)" }
+        $left = @(Get-ChildItem -Recurse $env:DOPEWARS_DIR | Where-Object Name -ne 'Uninstall.exe')
+        if ($left.Count -ne 0) { throw "Uninstaller left files behind: $($left.FullName)" }
+        if (Test-Path $env:DOPEWARS_UNINST_KEY) { throw "Uninstaller left its registry entry behind" }
+        Remove-Item -Recurse $env:DOPEWARS_DIR
