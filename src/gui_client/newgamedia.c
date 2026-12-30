@@ -715,33 +715,37 @@ void NewGameDialog(Player *play)
 }
 
 #ifdef NETWORKING
+/* Read the user name and password when OK is pressed, not when the
+   window is destroyed, as GTK4 destroys the entries first */
 static void OKSocksAuth(GtkWidget *widget, GtkWidget *window)
 {
-  g_object_set_data(G_OBJECT(window), "authok", GINT_TO_POINTER(TRUE));
-  gtk_widget_destroy(window);
-}
-
-static void DestroySocksAuth(GtkWidget *window, gpointer data)
-{
   GtkWidget *userentry, *passwdentry;
-  gchar *username = NULL, *password = NULL;
-  gpointer authok;
-  NetworkBuffer *netbuf;
 
-  authok = g_object_get_data(G_OBJECT(window), "authok");
   userentry =
       (GtkWidget *)g_object_get_data(G_OBJECT(window), "username");
   passwdentry =
       (GtkWidget *)g_object_get_data(G_OBJECT(window), "password");
+  g_assert(userentry && passwdentry);
+
+  /* (Freed by DestroySocksAuth) */
+  g_object_set_data(G_OBJECT(window), "authuser",
+                    gtk_editable_get_chars(GTK_EDITABLE(userentry), 0, -1));
+  g_object_set_data(G_OBJECT(window), "authpassword",
+                    gtk_editable_get_chars(GTK_EDITABLE(passwdentry), 0, -1));
+  gtk_widget_destroy(window);
+}
+
+/* Send the user name and password (or NULL, if OK wasn't pressed) */
+static void DestroySocksAuth(GtkWidget *window, gpointer data)
+{
+  NetworkBuffer *netbuf;
+  gchar *username, *password;
+
   netbuf =
       (NetworkBuffer *)g_object_get_data(G_OBJECT(window), "netbuf");
-
-  g_assert(userentry && passwdentry && netbuf);
-
-  if (authok) {
-    username = gtk_editable_get_chars(GTK_EDITABLE(userentry), 0, -1);
-    password = gtk_editable_get_chars(GTK_EDITABLE(passwdentry), 0, -1);
-  }
+  username = g_object_get_data(G_OBJECT(window), "authuser");
+  password = g_object_get_data(G_OBJECT(window), "authpassword");
+  g_assert(netbuf);
 
   SendSocks5UserPasswd(netbuf, username, password);
   g_free(username);
