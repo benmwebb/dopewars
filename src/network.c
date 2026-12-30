@@ -1340,81 +1340,7 @@ char *CurlNextLine(CurlConnection *conn, char *ch)
 typedef struct _SockData {
   GIOChannel *ch;
   guint ev;
-#if defined(TEST_HOOKS) && defined(CYGWIN)
-  curl_socket_t s;
-  int probe_state;    /* What select() last said about it (see below) */
-#endif
 } SockData;
-
-#if defined(TEST_HOOKS) && defined(CYGWIN)
-/* To find out whether Windows sends us socket messages for everything
-   that happens to curl's sockets, check them with select() every 250 ms
-   while any are watched, and log every change */
-static GSList *probed_socks = NULL;
-static guint probe_timer = 0;
-
-static gboolean ProbeCurlSockets(gpointer data)
-{
-  GSList *list;
-
-  if (!probed_socks) {
-    dp_debug_log("probe: stopped");
-    probe_timer = 0;
-    return FALSE;
-  }
-  for (list = probed_socks; list; list = g_slist_next(list)) {
-    SockData *f = list->data;
-    fd_set rfds, wfds, efds;
-    struct timeval tv = { 0, 0 };
-    int state;
-
-    FD_ZERO(&rfds);
-    FD_ZERO(&wfds);
-    FD_ZERO(&efds);
-    FD_SET(f->s, &rfds);
-    FD_SET(f->s, &wfds);
-    FD_SET(f->s, &efds);
-    /* (Not SO_ERROR, as reading it would clear the error for curl) */
-    if (select(0, &rfds, &wfds, &efds, &tv) == SOCKET_ERROR) {
-      state = -WSAGetLastError();
-    } else {
-      state = (FD_ISSET(f->s, &rfds) ? 1 : 0)
-              | (FD_ISSET(f->s, &wfds) ? 2 : 0)
-              | (FD_ISSET(f->s, &efds) ? 4 : 0);
-    }
-    if (state != f->probe_state) {
-      if (state < 0) {
-        dp_debug_log("probe: select() on socket %ld failed: %d",
-                     (long)f->s, -state);
-      } else {
-        dp_debug_log("probe: socket %ld is now%s%s%s%s", (long)f->s,
-                     state & 1 ? " readable" : "",
-                     state & 2 ? " writable" : "",
-                     state & 4 ? " failed" : "", state ? "" : " idle");
-      }
-      f->probe_state = state;
-    }
-  }
-  return TRUE;
-}
-
-static void StartProbe(SockData *f, curl_socket_t s)
-{
-  f->s = s;
-  f->probe_state = -1000;     /* (So the first state is logged) */
-  probed_socks = g_slist_prepend(probed_socks, f);
-  if (!probe_timer && getenv("DOPEWARS_DEBUG_LOG")) {
-    dp_debug_log("probe: started");
-    probe_timer = dp_g_timeout_add(250, ProbeCurlSockets, NULL);
-  }
-  ProbeCurlSockets(NULL);
-}
-
-static void StopProbe(SockData *f)
-{
-  probed_socks = g_slist_remove(probed_socks, f);
-}
-#endif
 
 static int timer_function(CURLM *multi, long timeout_ms, void *userp)
 {
@@ -1441,9 +1367,6 @@ static void remsock(SockData *f)
   if (!f) {
     return;
   }
-#if defined(TEST_HOOKS) && defined(CYGWIN)
-  StopProbe(f);
-#endif
   if (f->ev) {
     dp_g_source_remove(f->ev);
   }
@@ -1479,9 +1402,6 @@ static void addsock(curl_socket_t s, CURL *easy, int action, CurlConnection *g)
 #endif
   setsock(fdp, s, easy, action, g);
   curl_multi_assign(g->multi, s, fdp);
-#if defined(TEST_HOOKS) && defined(CYGWIN)
-  StartProbe(fdp, s);
-#endif
 }
 
 static int socket_function(CURL *easy, curl_socket_t s, int  what, void *userp,
