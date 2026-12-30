@@ -207,6 +207,7 @@ void InitNetworkBuffer(NetworkBuffer *NetBuf, char Terminator,
   NetBuf->socks = socks;
   NetBuf->host = NULL;
   NetBuf->userpasswd = NULL;
+  NetBuf->userpasswddata = NULL;
   NetBuf->error = NULL;
 }
 
@@ -302,6 +303,11 @@ gboolean StartNetworkBufferConnect(NetworkBuffer *NetBuf,
  */
 void ShutdownNetworkBuffer(NetworkBuffer *NetBuf)
 {
+  /* Keep the user/password function, which is set before connecting, so
+     that SOCKS5 negotiation can offer user/password authentication */
+  NBUserPasswd userpasswd = NetBuf->userpasswd;
+  gpointer userpasswddata = NetBuf->userpasswddata;
+
   NetBufCallBackStop(NetBuf);
 
   if (NetBuf->fd >= 0) {
@@ -321,6 +327,7 @@ void ShutdownNetworkBuffer(NetworkBuffer *NetBuf)
 
   InitNetworkBuffer(NetBuf, NetBuf->Terminator, NetBuf->StripChar,
                     NetBuf->socks);
+  SetNetworkBufferUserPasswdFunc(NetBuf, userpasswd, userpasswddata);
 }
 
 /* 

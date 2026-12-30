@@ -224,9 +224,11 @@ static void DoConnect(void)
 
   oldstatus = NetBuf->status;
   oldsocks = NetBuf->sockstat;
+  /* Set this first, so that SOCKS5 user/password authentication is
+     offered to the proxy */
+  SetNetworkBufferUserPasswdFunc(NetBuf, SocksAuthDialog, NULL);
   if (StartNetworkBufferConnect(NetBuf, NULL, ServerName, Port)) {
     DisplayConnectStatus(oldstatus, oldsocks);
-    SetNetworkBufferUserPasswdFunc(NetBuf, SocksAuthDialog, NULL);
     SetNetworkBufferCallBack(NetBuf, stgam.sockstat, NULL);
   } else {
     ConnectError();

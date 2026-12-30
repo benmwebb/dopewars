@@ -634,10 +634,12 @@ static gboolean DoConnect(Player *Play, GString *errstr)
   oldstatus = netbuf->status;
   oldsocks = netbuf->sockstat;
 
+  /* Set this first, so that SOCKS5 user/password authentication is
+     offered to the proxy */
+  SetNetworkBufferUserPasswdFunc(netbuf, SocksAuthFunc, NULL);
   if (!StartNetworkBufferConnect(netbuf, NULL, ServerName, Port)) {
     doneOK = FALSE;
   } else {
-    SetNetworkBufferUserPasswdFunc(netbuf, SocksAuthFunc, NULL);
     doneOK = TRUE;
     while (netbuf->status != NBS_CONNECTED && doneOK) {
       DisplayConnectStatus(netbuf, oldstatus, oldsocks);

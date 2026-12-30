@@ -160,11 +160,13 @@ void AIPlayerLoop(struct CMDLINE *cmdline)
   oldstatus = netbuf->status;
   oldsocks = netbuf->sockstat;
 
+  /* Set this first, so that SOCKS5 user/password authentication is
+     offered to the proxy */
+  SetNetworkBufferUserPasswdFunc(netbuf, NetBufAuth, NULL);
   if (!StartNetworkBufferConnect(netbuf, NULL, ServerName, Port)) {
     AIConnectFailed(netbuf);
     return;
   } else {
-    SetNetworkBufferUserPasswdFunc(netbuf, NetBufAuth, NULL);
     if (netbuf->status == NBS_CONNECTED) {
       AIStartGame(AIPlay);
     } else {
