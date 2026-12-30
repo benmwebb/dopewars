@@ -297,8 +297,16 @@ gunichar bgetch()
     wrefresh(curscr);
     c = getch();
   }
-  /* Ignore special keys (e.g arrow keys) so we don't confuse them with
-   * Unicode characters */
+  /* Pass on Backspace and keypad Enter as the characters they stand for:
+   * curses reports them as special keys when the terminal's description
+   * says so (e.g. Backspace is ^? in most Linux terminfo entries) */
+  if (c == KEY_BACKSPACE) {
+    return 8;
+  } else if (c == KEY_ENTER) {
+    return '\n';
+  }
+  /* Ignore other special keys (e.g arrow keys) so we don't confuse them
+   * with Unicode characters */
   if (c < 0 || c > 255) {
     return 0;
   }

@@ -14,12 +14,10 @@
 - Add support for reading/writing multiple configuration files to GUI client's
   Options dialog
 - Startscreen
-- Track down server memory corruption bug!
 - Implement server option to buy more than one bitch at a time in the Pub.
 - Allow customisation of GtkTextView tag colours
 - Admin of running NT Service servers
 - GSS_API SOCKS support?
-- Fix problem with dialogs popping up while menus are open
 - Increase difficulty of escaping from another player - impose penalty on
   running (lose drugs, free shot, destination revealed)
 - Alliances/cartels - several players share cash
@@ -28,13 +26,4 @@
 - "Deal" option when meeting players?
 - Bribe/steal bitches when meeting players (difficulty inv. prop. to number of
   bitches?)
-- Problems reported with display of large prices and health - "seems" to be
-  OK now... (i.e. I can't see anything wrong with it!)
-- Fix GTK+ modal dialog behaviour (mouse grabbing during fighting) - _seems_
-  to be OK...
-- Fix bug with players leaving the game during fights (first, must find it)
 - Metaserver keeps list of game types of each server
-Cannot reproduce... can you? (- Investigate deadlock during fighting if both
-                                players move to "deal")
-Cannot reproduce... can you? (- Investigate prompt for bitch on every turn
-                                after a spy is dispatched)

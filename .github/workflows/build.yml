@@ -54,14 +54,21 @@ jobs:
     - name: Install dependencies (Linux)
       if: matrix.os == 'ubuntu-latest' && matrix.container == null
       run: |
-        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev xvfb
+        sudo apt-get update -qq && sudo apt-get install -qq automake autoconf autopoint libtool gettext gcc libglib2.0-dev libcurl4-openssl-dev libgtk2.0-dev libgtk-3-dev libgtk-4-dev libpulse-dev pulseaudio xvfb
         pipx install gcovr
         pipx install pytest
         pipx inject pytest pexpect pyte
+    - name: Install autopoint and libtool (container)
+      # Not needed once the benmwebb/mingw image is rebuilt with gettext-devel
+      # and libtool
+      if: matrix.container != null
+      run: |
+        command -v autopoint || dnf -y install gettext-devel
+        command -v libtoolize || dnf -y install libtool
     - name: Install dependencies (Mac)
       if: matrix.os == 'macos-latest'
       run: |
-        brew install automake gtk4
+        brew install automake libtool gettext gtk4
         pipx install gcovr
         pipx install pytest
         pipx inject pytest pexpect pyte
@@ -71,6 +78,19 @@ jobs:
         LDFLAGS: ${{ matrix.cflags && '-fsanitize=address,undefined' || '' }}
       run: |
         ./autogen.sh ${{ matrix.flags }} && make -j2
+    - name: Check translation format strings
+      # msgfmt -c is turned off in the build, as it can't parse our own
+      # format notations; this checks with those notations replaced
+      if: matrix.name == 'linux-gtk4'
+      run: |
+        cd po && ./check-cformat.sh
+    - name: Start a sound server (Linux)
+      # So that the PulseAudio plugin can be tested; with no sound card,
+      # it plays to a null sink
+      if: matrix.os == 'ubuntu-latest' && matrix.container == null
+      run: |
+        pulseaudio --start --exit-idle-time=-1
+        echo "DOPEWARS_TEST_REQUIRE_PULSE=1" >> "$GITHUB_ENV"
     - name: Unit tests
       if: matrix.container == null
       run: |
@@ -87,8 +107,9 @@ jobs:
     - name: End-to-end tests
       if: matrix.container == null && !matrix.no_e2e
       run: |
-        # The GUI tests need a display; Linux has none, so use Xvfb
-        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS=-v
+        # The GUI tests need a display; Linux has none, so use Xvfb. The
+        # curses tests mostly wait for the client, so run 4 at a time
+        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS="-v --durations=25" CURSES_JOBS=4
     - name: End-to-end test coverage
       if: matrix.coverage && !matrix.no_e2e
       run: |
@@ -169,7 +190,7 @@ jobs:
         find . -name '*.gcda' -delete
     - name: End-to-end tests
       run: |
-        make check-e2e PYTEST="python -m pytest" PYTEST_ARGS=-v
+        make check-e2e PYTEST="python -m pytest" PYTEST_ARGS="-v --durations=25"
     - name: End-to-end test coverage
       run: |
         mkdir -p coverage-e2e

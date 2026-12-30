@@ -27,6 +27,13 @@ directory. This can be used as input to
 To build the installer, copy `/etc/ssl/certs/ca-bundle.crt` into this
 directory and then run `makensis install.nsi`.
 
+The `windows-installer` GitHub Actions workflow does all of this for both
+32-bit and 64-bit Windows, with an up-to-date `ca-bundle.crt` from
+[curl](https://curl.se/docs/caextract.html); run it by hand from the
+Actions tab and download the installers from the run's artifacts.
+It then tests each installer on Windows by installing it silently,
+checking that `dopewars.exe -h` shows its help, and uninstalling it.
+
 ## Docker
 
 The Docker image is built and deployed to Docker Hub (it is also used for CI)

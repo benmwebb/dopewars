@@ -1,0 +1,243 @@
+name: windows-installer
+
+# Build the Windows installers by hand (Actions tab > windows-installer >
+# Run workflow); see win32/README.md
+on: workflow_dispatch
+
+jobs:
+  # Get an up-to-date CA bundle (Mozilla's, as packaged by curl) for the
+  # installers, as the one in the build container is from 2021
+  ca-bundle:
+    name: ca-bundle
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download CA bundle
+      run: |
+        curl -fsSL -o cacert.pem https://curl.se/ca/cacert.pem
+        curl -fsSL -o cacert.pem.sha256 https://curl.se/ca/cacert.pem.sha256
+        sha256sum -c cacert.pem.sha256
+        mv cacert.pem ca-bundle.crt
+    - uses: actions/upload-artifact@v7
+      with:
+        name: ca-bundle
+        path: ca-bundle.crt
+
+  installer:
+    needs: ca-bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: win32
+          host: i686-w64-mingw32
+        - name: win64
+          host: x86_64-w64-mingw32
+    name: installer-${{ matrix.name }}
+    runs-on: ubuntu-latest
+    # Deliberately the 2021 image, not latest, so that the build still
+    # runs on Windows 7
+    container: benmwebb/mingw:20211130
+
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v7
+      with:
+        name: ca-bundle
+        path: win32
+    - name: Trust the new CA bundle in the container
+      # So that dnf can reach the archive mirror below even if its
+      # certificates chain to a root newer than the image
+      run: |
+        cp win32/ca-bundle.crt /etc/pki/ca-trust/source/anchors/new-ca-bundle.crt
+        update-ca-trust
+    - name: Install autopoint and libtool
+      # The image predates our use of these. Its Fedora release is past end
+      # of life, so its packages are only on the archive mirror
+      run: |
+        if ! command -v autopoint || ! command -v libtoolize; then
+          sed -i -e 's/^metalink=/#metalink=/' \
+                 -e 's|^#baseurl=http://download.example/pub/fedora/linux|baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux|' \
+                 /etc/yum.repos.d/fedora.repo /etc/yum.repos.d/fedora-updates.repo
+          dnf -y --disablerepo='*' --enablerepo=fedora --enablerepo=updates \
+              install gettext-devel libtool
+        fi
+    - name: Build dopewars.exe
+      run: |
+        ./autogen.sh --host=${{ matrix.host }} --enable-nativewin32 && make -j2
+    - name: Build installer
+      run: |
+        cd win32 && makensis install.nsi
+    - uses: actions/upload-artifact@v7
+      with:
+        name: dopewars-installer-${{ matrix.name }}
+        path: win32/dopewars-*bit.exe
+        if-no-files-found: error
+
+  # Check that each installer installs, runs and uninstalls unattended
+  test-installer:
+    needs: installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: win32
+          bits: 32
+        - name: win64
+          bits: 64
+    name: test-installer-${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+    - uses: actions/download-artifact@v7
+      with:
+        name: dopewars-installer-${{ matrix.name }}
+    - name: Run the installer silently
+      run: |
+        $installer = Get-ChildItem dopewars-*-${{ matrix.bits }}bit.exe
+        if (@($installer).Count -ne 1) { throw "Expected one installer, found: $installer" }
+        $p = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Installer exited with code $($p.ExitCode)" }
+    - name: Find the installation
+      # From the Add/Remove Programs entry the installer wrote; the 32-bit
+      # installer writes to the WOW64 view of the registry
+      run: |
+        $entry = @(Get-ChildItem -ErrorAction SilentlyContinue `
+                     'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                     'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' |
+                   Get-ItemProperty | Where-Object DisplayName -like 'dopewars*')
+        if ($entry.Count -ne 1) { throw "Expected one dopewars uninstall entry, found $($entry.Count)" }
+        $entry = $entry[0]
+        Write-Output "Found $($entry.DisplayName) at $($entry.PSPath)"
+        if ($entry.DisplayName -notlike '*(${{ matrix.bits }} bit)') {
+          throw "Unexpected DisplayName $($entry.DisplayName)"
+        }
+        $dir = Split-Path -Parent $entry.UninstallString
+        Get-ChildItem $dir
+        foreach ($f in 'dopewars.exe', 'Uninstall.exe', 'ca-bundle.crt') {
+          if (-not (Test-Path (Join-Path $dir $f))) { throw "$f was not installed in $dir" }
+        }
+        "DOPEWARS_DIR=$dir" >> $env:GITHUB_ENV
+        "DOPEWARS_UNINST_KEY=$($entry.PSPath)" >> $env:GITHUB_ENV
+    - name: Run dopewars.exe -h
+      # dopewars.exe is a GUI program, so it shows its help in a message box
+      # rather than on stdout. Read the text from the box, then press OK
+      run: |
+        Add-Type -TypeDefinition @'
+        using System;
+        using System.Collections.Generic;
+        using System.Runtime.InteropServices;
+        using System.Text;
+        public static class Win32 {
+          public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+          [DllImport("user32.dll")]
+          public static extern bool EnumWindows(EnumWindowsProc proc, IntPtr lParam);
+          [DllImport("user32.dll")]
+          public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+          [DllImport("user32.dll")]
+          public static extern bool IsWindowVisible(IntPtr hWnd);
+          [DllImport("user32.dll")]
+          public static extern bool IsWindow(IntPtr hWnd);
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+          public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int max);
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+          public static extern int GetClassName(IntPtr hWnd, StringBuilder text, int max);
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+          public static extern int GetDlgItemText(IntPtr hDlg, int id, StringBuilder text, int max);
+          [DllImport("user32.dll")]
+          public static extern IntPtr GetDlgItem(IntPtr hDlg, int id);
+          [DllImport("user32.dll")]
+          public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam,
+              IntPtr lParam, uint flags, uint timeout, out IntPtr result);
+          [DllImport("user32.dll")]
+          public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+          // Visible top-level windows of a process
+          public static List<IntPtr> Windows(uint pid) {
+            var list = new List<IntPtr>();
+            EnumWindows((h, l) => {
+              uint p;
+              GetWindowThreadProcessId(h, out p);
+              if (p == pid && IsWindowVisible(h)) list.Add(h);
+              return true;
+            }, IntPtr.Zero);
+            return list;
+          }
+          public static string Describe(IntPtr h) {
+            var cls = new StringBuilder(256);
+            var title = new StringBuilder(256);
+            var text = new StringBuilder(65536);
+            GetClassName(h, cls, cls.Capacity);
+            GetWindowText(h, title, title.Capacity);
+            // The text of a message box is in its static control, ID 0xFFFF
+            GetDlgItemText(h, 0xFFFF, text, text.Capacity);
+            return String.Format("class '{0}', title '{1}', text:\n{2}", cls, title, text);
+          }
+        }
+        '@
+        function Get-Windows($p) {
+          if ($p.HasExited) { return @() }
+          return @([Win32]::Windows([uint32]$p.Id))
+        }
+        $p = Start-Process -FilePath (Join-Path $env:DOPEWARS_DIR dopewars.exe) -ArgumentList '-h' -PassThru
+        $null = $p.Handle  # keep a handle so that ExitCode is available later
+        $deadline = (Get-Date).AddSeconds(60)
+        $wins = @()
+        while ($wins.Count -eq 0 -and -not $p.HasExited -and (Get-Date) -lt $deadline) {
+          Start-Sleep -Milliseconds 500
+          $wins = @(Get-Windows $p)
+        }
+        if ($wins.Count -eq 0) {
+          if ($p.HasExited) { throw "dopewars.exe -h exited with code $($p.ExitCode) without showing its help" }
+          $p.Kill()
+          throw "dopewars.exe -h showed no window within 60 seconds"
+        }
+        if ($wins.Count -ne 1) {
+          $wins | ForEach-Object { Write-Output ([Win32]::Describe($_)) }
+          $p.Kill()
+          throw "dopewars.exe -h showed $($wins.Count) windows, not one"
+        }
+        $hwnd = $wins[0]
+        $sb = New-Object System.Text.StringBuilder 65536
+        [void][Win32]::GetDlgItemText($hwnd, 0xFFFF, $sb, $sb.Capacity)
+        $text = $sb.ToString()
+        Write-Output $text
+        if ($text -notmatch 'dopewars version' -or $text -notmatch 'Usage: dopewars') {
+          $p.Kill()
+          throw "dopewars.exe -h did not show the expected help text"
+        }
+
+        # Press OK: click the button (ID IDOK) if there is one, and failing
+        # that close the box, which a box with only OK treats as OK
+        $ok = [Win32]::GetDlgItem($hwnd, 1)
+        Write-Output "Message box $hwnd, OK button $ok"
+        $res = [IntPtr]::Zero
+        if ($ok -ne [IntPtr]::Zero) {
+          # BM_CLICK; SMTO_ABORTIFHUNG
+          [void][Win32]::SendMessageTimeout($ok, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero, 2, 5000, [ref]$res)
+        }
+        if (-not $p.WaitForExit(10000) -and [Win32]::IsWindow($hwnd)) {
+          Write-Output "Message box still open after clicking OK; sending WM_CLOSE"
+          [void][Win32]::PostMessage($hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+        }
+        if (-not $p.WaitForExit(20000)) {
+          Write-Output "Message box still exists: $([Win32]::IsWindow($hwnd))"
+          Get-Windows $p | ForEach-Object { Write-Output ([Win32]::Describe($_)) }
+          $p.Kill()
+          throw "dopewars.exe did not exit after its help was closed"
+        }
+        if ($p.ExitCode -ne 0) { throw "dopewars.exe -h exited with code $($p.ExitCode)" }
+    - name: Run the uninstaller silently
+      # _?= makes the uninstaller run in place rather than from a copy in
+      # TEMP, so that we can wait for it; it then cannot delete itself
+      run: |
+        $uninst = Join-Path $env:DOPEWARS_DIR Uninstall.exe
+        $p = Start-Process -FilePath $uninst -ArgumentList "/S _?=$env:DOPEWARS_DIR" -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Uninstaller exited with code $($p.ExitCode)" }
+        $left = @(Get-ChildItem -Recurse $env:DOPEWARS_DIR | Where-Object Name -ne 'Uninstall.exe')
+        if ($left.Count -ne 0) { throw "Uninstaller left files behind: $($left.FullName)" }
+        if (Test-Path $env:DOPEWARS_UNINST_KEY) { throw "Uninstaller left its registry entry behind" }
+        Remove-Item -Recurse $env:DOPEWARS_DIR

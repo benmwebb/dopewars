@@ -305,23 +305,29 @@ void SendPlayerDetails(Player *Play, Player *To, MsgCode Code)
  */
 void RemoteVersionCheck(Player *Play)
 {
+  gchar *text;
+
   /* Client didn't send a C_ABILITIES message at all, so is either broken
    * or is version 1.4.8 or earlier. */
   if (Play->Abil.RemoteNum == 0) {
-    SendPrintMessage(NULL, C_VERSIONCHECK, Play,
+    text = g_strdup_printf(
         _("You appear to be using an extremely old (version 1.4.x) client.^"
           "While this will probably work, many of the newer features^"
           "will be unsupported. Get the latest version from the^"
-          "dopewars website, https://dopewars.sourceforge.io/."));
+          "dopewars website, %s."), DOPEWARS_URL);
+    SendPrintMessage(NULL, C_VERSIONCHECK, Play, text);
+    g_free(text);
 
   /* The client has a smaller value of A_NUM; this means that not only does
    * it not support some features, it doesn't even know they might exist. */
   } else if (Play->Abil.RemoteNum < A_NUM) {
-    SendPrintMessage(NULL, C_VERSIONCHECK, Play,
+    text = g_strdup_printf(
         _("Warning: your client is too old to support all of this^"
           "server's features. For the full \"experience\", get^"
           "the latest version of dopewars from the^"
-          "website, https://dopewars.sourceforge.io/."));
+          "website, %s."), DOPEWARS_URL);
+    SendPrintMessage(NULL, C_VERSIONCHECK, Play, text);
+    g_free(text);
   }
 
   /* Otherwise, the client is either the same version as the server, or
@@ -515,6 +521,9 @@ void HandleServerMessage(gchar *buf, Player *Play)
     break;
   case C_REQUESTSCORE:
     SendHighScores(Play, FALSE, NULL);
+    break;
+  case C_TRADE:
+    /* Trading between players was never implemented */
     break;
   case C_CONTACTSPY:
     for (list = FirstServer; list; list = g_slist_next(list)) {
@@ -820,12 +829,7 @@ static gboolean StartServer(void)
    * updated regularly */
   fflush(stdout);
 
-#ifdef SETVBUF_REVERSED         /* 2nd and 3rd arguments are reversed on
-                                 * some systems */
-  setvbuf(stdout, _IOLBF, (char *)NULL, 0);
-#else
   setvbuf(stdout, (char *)NULL, _IOLBF, 0);
-#endif
 
   Network = Server = TRUE;
   FirstServer = NULL;
@@ -1201,12 +1205,13 @@ static gboolean glib_timeout(gpointer userp)
   CurlConnection *g = userp;
   int still_running;
   GError *err = NULL;
+  /* This timer is done; curl may set a new one in the call below */
+  g->timer_event = 0;
   if (!CurlConnectionSocketAction(g, CURL_SOCKET_TIMEOUT, 0, &still_running,
                                   &err)) {
     MetaConnectError(g, err);
     g_error_free(err);
   }
-  g->timer_event = 0;
   return G_SOURCE_REMOVE;
 }
 
@@ -1221,7 +1226,7 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
                             gpointer data)
 {
   CurlConnection *g = (CurlConnection*) data;
-  int still_running;
+  int still_running = 0;
   GError *err = NULL;
   int fd = g_io_channel_unix_get_fd(ch);
   int action =
@@ -1229,22 +1234,23 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
     ((condition & G_IO_OUT) ? CURL_CSELECT_OUT : 0);
 
   if (!CurlConnectionSocketAction(g, fd, action, &still_running, &err)) {
+    /* The connection has already been closed, so there is no reply */
     MetaConnectError(g, err);
     g_error_free(err);
-  }
-  if (still_running) {
+  } else if (still_running) {
     return TRUE;
   } else {
-    if (g->timer_event) {
-      dp_g_source_remove(g->timer_event);
-      g->timer_event = 0;
-    }
     LogMetaReply(g);
-    CloseCurlConnection(g);
-    if (IsServerShutdown())
-      GuiQuitServer();
-    return FALSE;
   }
+
+  if (g->timer_event) {
+    dp_g_source_remove(g->timer_event);
+    g->timer_event = 0;
+  }
+  CloseCurlConnection(g);
+  if (IsServerShutdown())
+    GuiQuitServer();
+  return FALSE;
 }
 
 #endif
@@ -1944,16 +1950,29 @@ void CloseHighScoreFile()
   ScoreFP = NULL;
 }
 
-/* 
+static gboolean StartedPrivileged = FALSE;
+
+/*
+ * Returns TRUE if we were started setuid/setgid (this is still TRUE after
+ * the privileges have been dropped).
+ */
+gboolean WasStartedPrivileged(void)
+{
+  return StartedPrivileged;
+}
+
+/*
  * If we're running setuid/setgid, drop down to the privilege level of the
  * user that started the dopewars process.
  */
 void DropPrivileges()
 {
 #ifndef CYGWIN
+  StartedPrivileged = (getgid() != getegid() || getuid() != geteuid());
 
 #ifdef HAVE_ISSETUGID
   if (issetugid() == 0) return;
+  StartedPrivileged = TRUE;
 #endif
 
   /* Ignore the return from setregid; we'll check it ourselves to be sure
@@ -3397,7 +3416,7 @@ void SendDrugsHere(Player *To, gboolean DisplayBusts)
 {
   int i;
   enum DealType *Deal = NULL;
-  gchar *prstr;
+  gchar *prstr, *fmt;
   GString *text;
   gboolean First;
 
@@ -3415,9 +3434,14 @@ void SendDrugsHere(Player *To, gboolean DisplayBusts)
         if (Deal[i] == DT_CHEAP) {
           g_string_append(text, Drug[i].CheapStr);
         } else {
-          dpg_string_append_printf(text, brandom(0, 100) < 50
-                              ? Drugs.ExpensiveStr1 : Drugs.ExpensiveStr2,
-                              Drug[i].Name);
+          fmt = brandom(0, 100) < 50 ? Drugs.ExpensiveStr1
+                                     : Drugs.ExpensiveStr2;
+          /* The format comes from the config, so check it can only use
+           * the drug name; otherwise, use the default message */
+          if (!IsValidTFmt(fmt, "s")) {
+            fmt = _(DefaultDrugs.ExpensiveStr2);
+          }
+          dpg_string_append_printf(text, fmt, Drug[i].Name);
         }
         First = FALSE;
       }
@@ -3519,6 +3543,8 @@ void HandleAnswer(Player *From, Player *To, char *answer)
       SendEvent(From);
       break;
     case E_WEED:
+      /* So the high score table marks the player as dead */
+      From->Health = 0;
       FinishGame(From, _("You hallucinated for three days on the wildest "
                          "trip you ever imagined!^Then you died because "
                          "your brain disintegrated!"));
@@ -3864,7 +3890,15 @@ long GetMinimumTimeout(GSList *First)
 
   timenow = time(NULL);
 #ifdef NETWORKING
-  curl_multi_timeout(MetaConn.multi, &mintime);
+  /* If curl is driven by glib callbacks, it handles its own timeouts */
+  if (!MetaConn.timer_cb) {
+    long curl_ms;
+    if (curl_multi_timeout(MetaConn.multi, &curl_ms) == CURLM_OK
+        && curl_ms >= 0) {
+      /* curl's timeout is in milliseconds; round up to whole seconds */
+      mintime = (curl_ms + 999) / 1000;
+    }
+  }
 #endif
   if (AddTimeout(MetaMinTimeout, timenow, &mintime))
     return 0;

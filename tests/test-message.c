@@ -83,6 +83,23 @@ static void test_strtoprice(void)
   g_assert_cmpint(strtoprice(hugesuffix), ==, PRICE_MAX);
 }
 
+/* Checks that pricetostr gives "expected", and strtoprice reads it back */
+#define assert_pricestr(price, expected) G_STMT_START {   \
+    gchar *_str = pricetostr(price);                      \
+    g_assert_cmpstr(_str, ==, expected);                  \
+    g_assert_cmpint(strtoprice(_str), ==, price);         \
+    g_free(_str);                                         \
+  } G_STMT_END
+
+static void test_pricetostr(void)
+{
+  assert_pricestr(0, "0");
+  assert_pricestr(7, "7");
+  assert_pricestr(1234567, "1234567");
+  assert_pricestr(-75, "-75");
+  assert_pricestr(-1, "-1");
+}
+
 static void test_process_message(void)
 {
   Player *play, *other;
@@ -301,6 +318,7 @@ int main(int argc, char *argv[])
   g_test_add_func("/message/get-next-int", test_get_next_int);
   g_test_add_func("/message/get-next-price", test_get_next_price);
   g_test_add_func("/message/strtoprice", test_strtoprice);
+  g_test_add_func("/message/pricetostr", test_pricetostr);
   g_test_add_func("/message/process-message", test_process_message);
   g_test_add_func("/message/initial-data/bounds", test_initial_data_bounds);
   g_test_add_func("/message/initial-data/names", test_initial_data_names);

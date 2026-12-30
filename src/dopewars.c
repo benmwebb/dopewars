@@ -1082,7 +1082,7 @@ price_t strtoprice(char *buf)
 
 /* 
  * Prints "price" directly into a dynamically-allocated string buffer
- * and returns a pointer to this buffer. It is the responsbility of
+ * and returns a pointer to this buffer. It is the responsibility of
  * the user to g_free this buffer when it is finished with.
  */
 gchar *pricetostr(price_t price)
@@ -1095,13 +1095,13 @@ gchar *pricetostr(price_t price)
   else
     absprice = price;
   PriceStr = g_string_new(NULL);
-  while (absprice != 0) {
+  /* At least one digit, so that zero is "0" rather than "" */
+  do {
     g_string_prepend_c(PriceStr, '0' + (absprice % 10));
     absprice /= 10;
-    if (absprice == 0) {
-      if (price < 0)
-        g_string_prepend_c(PriceStr, '-');
-    }
+  } while (absprice != 0);
+  if (price < 0) {
+    g_string_prepend_c(PriceStr, '-');
   }
   /* Free the string structure, but not the actual char array */
   return g_string_free(PriceStr, FALSE);
@@ -2558,17 +2558,11 @@ void GetDateString(GString *str, Player *Play)
 
 static void PluginHelp(void)
 {
-  gchar *plugins;
 #ifdef HAVE_GETOPT_LONG
-  g_print(_("  -u, --plugin=FILE       use sound plugin \"FILE\"\n"
-            "                            "));
+  g_print(_("  -u, --plugin=FILE       use sound plugin \"FILE\"\n"));
 #else
-  g_print(_("  -u file  use sound plugin \"file\"\n"
-            "	          "));
+  g_print(_("  -u file  use sound plugin \"file\"\n"));
 #endif
-  plugins = GetPluginList();
-  g_print(_("(%s available)\n"), plugins);
-  g_free(plugins);
 }
 
 void HandleHelpTexts(gboolean fullhelp)
@@ -2615,7 +2609,7 @@ Drug dealing game based on \"Drug Wars\" by John E. Dell\n\
   g_print(_("  -h, --help              display this help information\n\
   -v, --version           output version information and exit\n\n\
 dopewars is Copyright (C) Ben Webb 1998-2026, and released under the GNU GPL\n\
-Report bugs to the author at benwebb@users.sf.net\n"));
+Report bugs to the author at %s\n"), DOPEWARS_EMAIL);
 #else
            /* Usage information, printed when the user runs "dopewars -h"
               (short options only version) */
@@ -2651,7 +2645,7 @@ Drug dealing game based on \"Drug Wars\" by John E. Dell\n\
 g_print(_("  -h       display this help information\n\
   -v       output version information and exit\n\n\
 dopewars is Copyright (C) Ben Webb 1998-2026, and released under the GNU GPL\n\
-Report bugs to the author at benwebb@users.sf.net\n"));
+Report bugs to the author at %s\n"), DOPEWARS_EMAIL);
 #endif
 }
 

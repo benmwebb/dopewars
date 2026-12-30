@@ -32,8 +32,8 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #else
+#include "plugins/sound_pulse.h"
 #include "plugins/sound_sdl.h"
-#include "plugins/sound_esd.h"
 #include "plugins/sound_winmm.h"
 #ifdef HAVE_COCOA
 SoundDriver *sound_cocoa_init(void);
@@ -43,6 +43,7 @@ SoundDriver *sound_cocoa_init(void);
 #include "dopewars.h"
 #include "log.h"
 #include "nls.h"
+#include "serverside.h"
 #include "sound.h"
 
 #define NOPLUGIN "none"
@@ -143,11 +144,15 @@ void SoundInit(void)
 {
 #ifdef PLUGINS
   ScanPluginDir(PLUGINDIR);
-  ScanPluginDir("src/plugins/.libs");
-  ScanPluginDir("plugins/.libs");
+  /* Plugins in the build tree are relative to the current directory, so
+   * don't load them if we were started setuid/setgid */
+  if (!WasStartedPrivileged()) {
+    ScanPluginDir("src/plugins/.libs");
+    ScanPluginDir("plugins/.libs");
+  }
 #else
-#ifdef HAVE_ESD
-  AddPlugin(sound_esd_init, NULL);
+#ifdef HAVE_PULSE
+  AddPlugin(sound_pulse_init, NULL);
 #endif
 #ifdef HAVE_SDL_MIXER
   AddPlugin(sound_sdl_init, NULL);

@@ -4,9 +4,11 @@ new player can still join, and the fixture checks that the server then
 shuts down cleanly."""
 
 import socket
+import time
 
 import pytest
 
+from conftest import IS_WINDOWS
 from dopeproto import *
 
 
@@ -88,6 +90,23 @@ def test_bad_or_untimely_command(server, code, data):
             # Nothing should have made us richer
             assert p.cash + p.bank - p.debt <= start.cash + start.bank \
                 - start.debt
+    assert_server_ok(server)
+
+
+@pytest.mark.skipif(IS_WINDOWS, reason="the Windows server has no log file")
+def test_trade_ignored(server):
+    """Trading was never implemented, so the server ignores C_TRADE
+    without logging it as an unknown message"""
+    alice = server.player('Alice')
+    alice.send(C_TRADE, 'x')
+    # A message that is unknown, to show that messages are logged
+    alice.send(C_UNUSED, 'y')
+    unknown = 'Unknown message: Alice:%s:' % C_UNUSED
+    deadline = time.monotonic() + 10
+    while unknown not in server.read_log():
+        assert time.monotonic() < deadline, server.read_log()
+        time.sleep(0.1)
+    assert 'Unknown message: Alice:%s:' % C_TRADE not in server.read_log()
     assert_server_ok(server)
 
 

@@ -128,6 +128,10 @@ int main(int argc, char *argv[])
   textdomain(PACKAGE);
   LocaleIsUTF8 = g_get_charset(&charset);
 #endif
+  /* GTK4's gtk_init() no longer sets the program name from argv, but GTK
+     needs it (e.g. to add files to the recently-used list), so set it
+     here; it matches the name of our desktop file */
+  g_set_prgname(PACKAGE);
   WantUTF8Errors(FALSE);
   g_log_set_handler(NULL, LogMask(), DefaultLogMessage, NULL);
   cmdline = GeneralStartup(argc, argv);
@@ -135,7 +139,6 @@ int main(int argc, char *argv[])
     AssignName(&Log.File, cmdline->logfile);
   }
   OpenLog();
-  SoundInit();
   if (cmdline->version || cmdline->help) {
     HandleHelpTexts(cmdline->help);
   } else if (cmdline->admin) {
@@ -176,7 +179,9 @@ int main(int argc, char *argv[])
 #endif /* NETWORKING */
     } else if (cmdline->ai) {
       AIPlayerLoop(cmdline);
-    } else
+    } else {
+      /* Only the clients play sounds, so don't load plugins otherwise */
+      SoundInit();
       switch (cmdline->client) {
       case CLIENT_AUTO:
         if (!GtkLoop(&argc, &argv, cmdline, TRUE))
@@ -189,6 +194,7 @@ int main(int argc, char *argv[])
         CursesLoop(cmdline);
         break;
       }
+    }
 #ifdef NETWORKING
     StopNetworking();
 #endif

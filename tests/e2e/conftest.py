@@ -19,7 +19,7 @@ import time
 import pytest
 
 import dopeproto
-from fakeserver import FakeServer
+from fakeserver import FakeMetaServer, FakeServer
 
 TOPDIR = os.path.abspath(os.path.join(os.path.dirname(__file__),
                                       os.pardir, os.pardir))
@@ -34,6 +34,26 @@ MetaServer.Active = FALSE
 Sanitized = TRUE
 Log.Level = 4
 """
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        '--shard', metavar='I/N',
+        help="run only every Nth test, starting with the Ith (from 1), so "
+             "that N separate runs can share the tests between them")
+
+
+def pytest_collection_modifyitems(config, items):
+    shard = config.getoption('shard')
+    if not shard:
+        return
+    m = re.match(r'^(\d+)/(\d+)$', shard)
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        raise pytest.UsageError("--shard must be I/N, with 1 <= I <= N")
+    i, n = int(m.group(1)) - 1, int(m.group(2))
+    deselected = [t for k, t in enumerate(items) if k % n != i]
+    items[:] = [t for k, t in enumerate(items) if k % n == i]
+    config.hook.pytest_deselected(items=deselected)
 
 
 def _native_path(path):
@@ -71,6 +91,9 @@ def dopewars_env(workdir):
     env['DOPEWARS_SEED'] = '1'
     env['HOME'] = str(workdir)
     env['XDG_STATE_HOME'] = str(workdir)
+    # On Windows the local config file (and the log) are in the user's
+    # config directory instead (see GetAppDataPath() in winmain.c)
+    env['XDG_CONFIG_HOME'] = str(workdir)
     return env
 
 
@@ -120,9 +143,20 @@ class Server(object):
                 self.config_file] + list(extra)
 
     def start(self):
-        self.port = free_port()
         with open(self.config_file, 'w') as fh:
             fh.write(self.config)
+        # free_port() can't reserve the port, so something else may take
+        # it before the server binds to it; if so, try another one
+        for attempt in range(5):
+            self.port = free_port()
+            if self._try_start():
+                return
+        raise RuntimeError("server could not bind to a port:\n%s"
+                           % self.read_output())
+
+    def _try_start(self):
+        """Start the server on self.port and wait for it to listen.
+        Return False if it couldn't bind to the port."""
         self.output = open(self.output_file, 'w')
         self.proc = subprocess.Popen(
             self.args('-S', '-f', self.score_file, '-l', self.log_file),
@@ -131,12 +165,17 @@ class Server(object):
         deadline = time.monotonic() + 15
         while True:
             if self.proc.poll() is not None:
+                self.output.close()
+                output = self.read_output()
+                if (self.proc.returncode != 0
+                        and 'Cannot bind to port' in output):
+                    return False
                 raise RuntimeError("server exited with status %d:\n%s"
-                                   % (self.proc.returncode, self.read_output()))
+                                   % (self.proc.returncode, output))
             try:
                 socket.create_connection(('127.0.0.1', self.port),
                                          timeout=1).close()
-                return
+                return True
             except OSError:
                 if time.monotonic() > deadline:
                     raise RuntimeError("server did not start listening")
@@ -239,6 +278,22 @@ def fake_server():
     s = FakeServer()
     yield s
     s.close()
+
+
+@pytest.fixture
+def fake_metaserver():
+    """Factory for fake metaservers (see fakeserver.py); call with the
+    reply to give"""
+    servers = []
+
+    def _make(reply):
+        m = FakeMetaServer(reply)
+        servers.append(m)
+        return m
+
+    yield _make
+    for m in servers:
+        m.close()
 
 
 @pytest.fixture

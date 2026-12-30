@@ -185,6 +185,17 @@ static void AddConfigWidget(GtkWidget *widget, int ind)
   cwid->maxindex = 0;
 
   gvar = &Globals[ind];
+
+  /* Name the widget after its variable (e.g. "NumTurns" or
+     "Location.PolicePresence"), so that tests can find it */
+  if (gvar->NameStruct && gvar->NameStruct[0]) {
+    gchar *name = g_strdup_printf("%s.%s", gvar->NameStruct, gvar->Name);
+    gtk_widget_set_name(widget, name);
+    g_free(name);
+  } else {
+    gtk_widget_set_name(widget, gvar->Name);
+  }
+
   if (gvar->MaxIndex) {
     int i;
 
@@ -699,6 +710,7 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
 
   tv = gtk_scrolled_tree_view_new(&scrollwin);
+  gtk_widget_set_name(tv, structname);
   store = gtk_list_store_new(1, G_TYPE_STRING);
   gtk_tree_view_set_model(GTK_TREE_VIEW(tv), GTK_TREE_MODEL(store));
   renderer = gtk_cell_renderer_text_new();
@@ -855,6 +867,7 @@ void OptDialog(GtkWidget *widget, gpointer data)
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
 
   notebook = gtk_notebook_new();
+  gtk_widget_set_name(notebook, "options");
 
   grid = dp_gtk_grid_new(8, 3, FALSE);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
@@ -864,6 +877,7 @@ void OptDialog(GtkWidget *widget, gpointer data)
   dp_gtk_grid_attach(GTK_GRID(grid), check, 0, 0, 1, 1, FALSE);
 
   check = gtk_check_button_new_with_label(_("Unicode config file"));
+  gtk_widget_set_name(check, "unicode");
   gtk_check_button_set_active(GTK_CHECK_BUTTON(check), IsConfigFileUTF8());
   dp_gtk_grid_attach(GTK_GRID(grid), check, 1, 0, 2, 1, TRUE);
   g_object_set_data(G_OBJECT(dialog), "unicode_check", check);
@@ -993,6 +1007,7 @@ void OptDialog(GtkWidget *widget, gpointer data)
   sound_titles[0] = _("Sound name");
   sound_titles[1] = _("Description");
   tv = gtk_scrolled_tree_view_new(&scrollwin);
+  gtk_widget_set_name(tv, "sounds");
   store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
   g_object_set_data(G_OBJECT(store), "oldsel", GINT_TO_POINTER(-1));
   gtk_tree_view_set_model(GTK_TREE_VIEW(tv), GTK_TREE_MODEL(store));
@@ -1021,6 +1036,7 @@ void OptDialog(GtkWidget *widget, gpointer data)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
 
   entry = gtk_entry_new();
+  gtk_widget_set_name(entry, "sound-file");
   g_object_set_data(G_OBJECT(store), "entry", entry);
   gtk_box_pack_start(GTK_BOX(hbox), entry, TRUE, TRUE, 0);
 

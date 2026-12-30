@@ -905,11 +905,21 @@ void QueueMessageForSend(NetworkBuffer *NetBuf, gchar *data)
   CommitWriteBuffer(NetBuf, conn, addpt, addlen);
 }
 
+/* Report the failure of a hostname lookup */
 static void SetNetworkError(LastError **error) {
 #ifdef CYGWIN
   SetError(error, ET_WINSOCK, WSAGetLastError(), NULL);
 #else
   SetError(error, ET_HERRNO, h_errno, NULL);
+#endif
+}
+
+/* Report the failure of a socket call, such as socket() or bind() */
+static void SetSocketError(LastError **error) {
+#ifdef CYGWIN
+  SetError(error, ET_WINSOCK, WSAGetLastError(), NULL);
+#else
+  SetError(error, ET_ERRNO, errno, NULL);
 #endif
 }
 
@@ -1128,6 +1138,7 @@ void CloseCurlConnection(CurlConnection *conn)
   if (conn->running) {
     curl_multi_remove_handle(conn->multi, conn->h);
     g_free(conn->data);
+    conn->data = NULL;
     conn->data_size = 0;
     conn->running = FALSE;
     g_ptr_array_free(conn->headers, TRUE);
@@ -1392,7 +1403,7 @@ int CreateTCPSocket(LastError **error)
   fd = socket(AF_INET, SOCK_STREAM, 0);
 
   if (fd == SOCKET_ERROR && error) {
-    SetNetworkError(error);
+    SetSocketError(error);
   }
 
   return fd;
@@ -1422,7 +1433,7 @@ gboolean BindTCPSocket(int sock, const gchar *addr, unsigned port,
       bind(sock, (struct sockaddr *)&bindaddr, sizeof(struct sockaddr));
 
   if (retval == SOCKET_ERROR && error) {
-    SetNetworkError(error);
+    SetSocketError(error);
   }
 
   return (retval != SOCKET_ERROR);

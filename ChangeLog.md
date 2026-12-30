@@ -1,3 +1,16 @@
+# 1.7.1 - 2026-12-29
+- New PulseAudio sound plugin, which also works with PipeWire (as used
+  by most current Linux desktops). The old ESD plugin has been removed (#47).
+- Sound plugins are now only loaded by the clients, not by the server,
+  AI player or admin modes, so `dopewars -h` no longer lists them.
+- On Windows, system DLLs are now only loaded from the System32 folder,
+  and a setuid/setgid dopewars on Unix no longer loads sound plugins
+  from the build tree relative to the current directory.
+- The desktop file is now installed in the standard location
+  (`share/applications`) and format.
+- `configure` now honors `--localedir`, and finds SDL_mixer when it is
+  installed outside the default library path (e.g. by Homebrew).
+
 # 1.7.0 - 2026-11-14
 - The graphical client and server GUI can now be built with GTK4, which
   is used by default if available (GTK+3 is still supported). On macOS

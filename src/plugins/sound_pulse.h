@@ -1,6 +1,7 @@
 /************************************************************************
- * sound_esd.h    Header file for dopewars sound system (ESD driver)    *
- * Copyright (C)  1998-2022  Ben Webb                                   *
+ * sound_pulse.h  Header file for dopewars sound system (PulseAudio     *
+ *                driver)                                               *
+ * Copyright (C)  2026  Ben Webb                                        *
  *                Email: benwebb@users.sf.net                           *
  *                WWW: https://dopewars.sourceforge.io/                 *
  *                                                                      *
@@ -20,8 +21,8 @@
  *                   MA  02111-1307, USA.                               *
  ************************************************************************/
 
-#ifndef __DP_SOUND_ESD_H__
-#define __DP_SOUND_ESD_H__
+#ifndef __DP_SOUND_PULSE_H__
+#define __DP_SOUND_PULSE_H__
 
 #ifdef HAVE_CONFIG_H
 #include <config.h>
@@ -29,8 +30,8 @@
 
 #include "sound.h"
 
-#ifdef HAVE_ESD
-SoundDriver *sound_esd_init(void);
-#endif /* HAVE_ESD */
+#ifdef HAVE_PULSE
+SoundDriver *sound_pulse_init(void);
+#endif /* HAVE_PULSE */
 
-#endif /* __DP_SOUND_ESD_H__ */
+#endif /* __DP_SOUND_PULSE_H__ */

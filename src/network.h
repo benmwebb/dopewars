@@ -33,18 +33,10 @@
 #include <windows.h>
 #else
 #include <sys/types.h>
-/* Be careful not to include both sys/time.h and time.h on those systems
- * which don't like it */
-#if TIME_WITH_SYS_TIME
-#include <sys/time.h>
-#include <time.h>
-#else
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
-#else
+#endif
 #include <time.h>
-#endif
-#endif
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

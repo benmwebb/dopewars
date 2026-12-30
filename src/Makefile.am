@@ -47,7 +47,6 @@ endif
 # use OBJC rather than CC to link
 LINK = $(MYLINK) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) $(MACLDFLAGS) -o $@
 OBJCLINK = $(MYLINK) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) $(MACLDFLAGS) -o $@
-DEFS       = @DEFS@
 PIXDIR     = ${DESTDIR}${datadir}/pixmaps
 DOPEDIR    = ${DESTDIR}${bindir}
 DOPEBIN    = ${DOPEDIR}/dopewars
@@ -63,7 +62,7 @@ install-exec-hook:
 	chmod 2755 ${DOPEBIN}
 
 install-data-local:
-	${mkinstalldirs} ${PIXDIR}
+	${MKDIR_P} ${PIXDIR}
 	for pix in ${PIXMAPS}; do \
 	  ${INSTALL} -m 0644 ${srcdir}/$${pix} ${PIXDIR}; \
 	done

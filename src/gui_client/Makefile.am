@@ -3,4 +3,3 @@ libguiclient_a_SOURCES = gtk_client.c gtk_client.h \
                          optdialog.c optdialog.h \
                          newgamedia.c newgamedia.h dopewars-pill.xpm
 AM_CPPFLAGS= -I${srcdir} -I$(top_srcdir)/src @GTK_CFLAGS@ @GLIB_CFLAGS@
-DEFS       = @DEFS@

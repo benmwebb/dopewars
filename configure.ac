@@ -1,11 +1,10 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([dopewars], [1.7.0])
+AC_INIT([dopewars], [1.7.1])
 AC_CONFIG_SRCDIR([src/dopewars.c])
 AC_CONFIG_AUX_DIR(auxbuild)
 
 AC_CONFIG_MACRO_DIR([m4])
 
-AC_CANONICAL_TARGET
 AC_USE_SYSTEM_EXTENSIONS
 
 dnl Initialize automake
@@ -13,85 +12,91 @@ dnl 'foreign' because we have README.md instead of README
 AM_INIT_AUTOMAKE([foreign])
 
 dnl Write configuration defines into config.h
-AM_CONFIG_HEADER([src/config.h])
+AC_CONFIG_HEADERS([src/config.h])
 
 dnl We need this for the Darwin test, plus gettext uses it anyway
 AC_CANONICAL_HOST
 
 dnl Checks for programs.
 AC_PROG_CC
-AC_ISC_POSIX
-AC_PROG_INSTALL
-AC_PROG_MAKE_SET
-AC_PROG_LIBTOOL
+LT_PREREQ([2.4.6])
+LT_INIT
 
 dnl Checks for header files.
-AC_HEADER_STDC
-AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(fcntl.h sys/time.h unistd.h stdlib.h)
-
-dnl Checks for typedefs, structures, and compiler characteristics.
-AC_HEADER_TIME
-AC_STRUCT_TM
-
-dnl Fix Apple's stupid C preprocessor
-case "$host_os" in darwin*)
-   CPPFLAGS="$CPPFLAGS -no-cpp-precomp"
-esac
 
 dnl Process client options
 AC_ARG_ENABLE(gui-client,
-[  --enable-gui-client     include graphical client (GTK+/Win32)],
+AS_HELP_STRING([--enable-gui-client],
+               [include graphical client (GTK+/Win32)]),
 [ GUI_CLIENT="$enableval" ],[ GUI_CLIENT="probe" ])
 
 AC_ARG_ENABLE(curses-client,
-[  --enable-curses-client  include curses client],
+AS_HELP_STRING([--enable-curses-client],
+               [include curses client]),
 [ CURSES_CLIENT="$enableval" ],[ CURSES_CLIENT="probe" ])
 
 AC_ARG_ENABLE(gui-server,
-[  --enable-gui-server     use a simple GTK+/Win32 GUI for the server],
+AS_HELP_STRING([--enable-gui-server],
+               [use a simple GTK+/Win32 GUI for the server]),
 [ GUI_SERVER="$enableval" ],[ GUI_SERVER="probe" ])
 
 AC_ARG_ENABLE(gtk4,
-[  --disable-gtk4          use GTK+ 3.x (or 2.x), even if GTK 4 is found],
+AS_HELP_STRING([--disable-gtk4],
+               [use GTK+ 3.x (or 2.x), even if GTK 4 is found]),
 [ USE_GTK4="$enableval" ],[ USE_GTK4="yes" ])
 
 AC_ARG_ENABLE(gtk3,
-[  --disable-gtk3          use GTK+ 2.x, even if 3.x is found (requires
-                          --disable-gtk4 if GTK 4 is installed)],
+AS_HELP_STRING([--disable-gtk3],
+               [use GTK+ 2.x, even if 3.x is found (requires --disable-gtk4 if
+                GTK 4 is installed)]),
 [ USE_GTK3="$enableval" ],[ USE_GTK3="yes" ])
 
-AC_ARG_WITH(esd,
-[  --without-esd           do not support ESD sound output],
-[ USE_ESD="$withval" ], [ USE_ESD="probe" ])
+AC_ARG_WITH(pulse,
+AS_HELP_STRING([--without-pulse],
+               [do not support PulseAudio (or PipeWire) sound output (on Mac,
+                use --with-pulse to build it)]),
+[ USE_PULSE="$withval" ], [ USE_PULSE="default" ])
 
 AC_ARG_WITH(sdl,
-[  --without-sdl           do not support SDL sound output],
+AS_HELP_STRING([--without-sdl],
+               [do not support SDL sound output]),
 [ USE_SDL="$withval" ], [ USE_SDL="probe" ])
 
 if test "$host_vendor" = "apple" ; then
   APPLE=yes
   AC_DEFINE(APPLE, 1, [Are we building on an Apple Mac?])
   default_cocoa="yes"
+  dnl Macs have their own sound output, and PulseAudio is rarely used
+  default_pulse="no"
 else
   APPLE=no
   default_cocoa="no"
+  default_pulse="probe"
+fi
+if test "$USE_PULSE" = "default"; then
+  USE_PULSE="${default_pulse}"
 fi
 AM_CONDITIONAL(APPLE, test "$APPLE" = "yes")
 
 AC_ARG_WITH(cocoa,
-[  --without-cocoa         do not support Cocoa (Mac) sound output],
+AS_HELP_STRING([--without-cocoa],
+               [do not support Cocoa (Mac) sound output]),
 [ USE_COCOA="$withval" ], [ USE_COCOA="${default_cocoa}" ])
 
-ESD=no
+PULSE=no
 SDL=no
 COCOA=no
 
 dnl Test for Cygwin environment
-AC_CYGWIN
+case "$host_os" in
+  *cygwin*) CYGWIN=yes ;;
+  *) CYGWIN=no ;;
+esac
 dnl Let the user override this with the --enable-nativewin32 option
 AC_ARG_ENABLE(nativewin32,
-[  --enable-nativewin32    build a native Win32 binary under Cygwin],
+AS_HELP_STRING([--enable-nativewin32],
+               [build a native Win32 binary under Cygwin]),
 [ CYGWIN="$enableval" ])
 
 if test "$CYGWIN" = "yes" ; then
@@ -208,17 +213,23 @@ else
    dnl 7.17.0 or later is needed as prior versions did not copy input strings
    LIBCURL_CHECK_CONFIG(7.17.0)
 
-   dnl Add esound support if available
-   if test "$USE_ESD" != "no"; then
-     AM_PATH_ESD(0.0.20, ESD=yes)
-     if test "$ESD" = "yes"; then
-       SOUND_CFLAGS="$SOUND_CFLAGS $ESD_CFLAGS"
-       SOUND_LIBS="$SOUND_LIBS $ESD_LIBS"
-       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/sound_esd.o"
-       AC_SUBST(ESD_LIBS)
-       AC_DEFINE(HAVE_ESD, 1, [Do we have the ESD sound library?])
-     elif test "$USE_ESD" = "yes"; then
-       AC_MSG_ERROR(Cannot find ESD library)
+   dnl Add PulseAudio support if available; this also works with
+   dnl PipeWire, via its PulseAudio compatibility
+   if test "$USE_PULSE" != "no"; then
+     PKG_CHECK_MODULES([PULSE], [libpulse-simple], PULSE=yes, PULSE=no)
+     if test "$PULSE" = "yes"; then
+       SOUND_CFLAGS="$SOUND_CFLAGS $PULSE_CFLAGS"
+       SOUND_LIBS="$SOUND_LIBS $PULSE_LIBS"
+       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/sound_pulse.o"
+       PLUGOBJS="$PLUGOBJS \${top_builddir}/src/plugins/wavfile.o"
+       AC_DEFINE(HAVE_PULSE, 1, [Do we have the PulseAudio sound library?])
+       dnl Build the plugin as a .so module on Mac, not a .dylib library
+       if test "$APPLE" = "yes"; then
+         PULSE_MODULE="-module"
+       fi
+       AC_SUBST(PULSE_MODULE)
+     elif test "$USE_PULSE" = "yes"; then
+       AC_MSG_ERROR(Cannot find PulseAudio library (libpulse-simple))
      fi
    fi
 
@@ -237,7 +248,7 @@ else
        ORIG_CPPFLAGS="$CPPFLAGS"
        ORIG_LDFLAGS="$LDFLAGS"
        CPPFLAGS="$ORIG_CPPFLAGS $SDL_CFLAGS"
-       LDLAGS="$ORIG_LDFLAGS $SDL_LIBS"
+       LDFLAGS="$ORIG_LDFLAGS $SDL_LIBS"
        AC_CHECK_HEADER(SDL_mixer.h, headers=yes)
        if test "$SDL2" = "yes"; then
          AC_CHECK_LIB(SDL2_mixer, Mix_OpenAudio, libs=yes)
@@ -291,15 +302,16 @@ else
 
    dnl Some systems use int rather than socklen_t as an argument to getsockopt
    AC_MSG_CHECKING([for socklen_t data type])
-   AC_TRY_COMPILE([#include <sys/types.h>
-                   #include <sys/socket.h>],[socklen_t val],
-                  [AC_MSG_RESULT([yes])
-                   AC_DEFINE(HAVE_SOCKLEN_T, 1,
-                             [Do we have the socklen_t data type?])],
-                  [AC_MSG_RESULT([no])])
+   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
+                                        #include <sys/socket.h>]],
+                                      [[socklen_t val;]])],
+                     [AC_MSG_RESULT([yes])
+                      AC_DEFINE(HAVE_SOCKLEN_T, 1,
+                                [Do we have the socklen_t data type?])],
+                     [AC_MSG_RESULT([no])])
 fi
 
-AM_CONDITIONAL(ESD, test "$ESD" = "yes")
+AM_CONDITIONAL(PULSE, test "$PULSE" = "yes")
 AM_CONDITIONAL(SDL, test "$SDL" = "yes")
 AM_CONDITIONAL(COCOA, test "$COCOA" = "yes")
 
@@ -315,11 +327,12 @@ if test "$CURSES_CLIENT" = "probe"; then
 fi
 
 dnl Do i18n stuff
-ALL_LINGUAS="de pl pt_BR fr fr_CA nn es es_ES en_GB sv"
+dnl The language list is in po/LINGUAS; the gettext infrastructure files are
+dnl copied in by autopoint (see autogen.sh), so are not kept in git.
+dnl 0.21 is the newest that Debian 12 and Ubuntu 24.04 can supply; files
+dnl from 0.24 on also need a make with "!=" (Apple's make 3.81 lacks it).
+AM_GNU_GETTEXT_VERSION([0.21])
 AM_GNU_GETTEXT([external])
-if test "$gt_cv_func_gettext_libintl" = "yes"; then
-    LIBS="-lintl $LIBS"
-fi
 
 if test "$GUI_CLIENT" = "yes" ; then
    AC_DEFINE(GUI_CLIENT, 1, [Use the graphical client?])
@@ -337,15 +350,13 @@ dnl Can we use a long long datatype for price_t ?
 AC_CHECK_SIZEOF(long long)
 
 dnl Checks for library functions.
-AC_FUNC_MEMCMP
-AC_FUNC_SETVBUF_REVERSED
-AC_FUNC_STRFTIME
-AC_CHECK_FUNCS(strdup strstr getopt getopt_long fork issetugid localtime_r gmtime_r)
+AC_CHECK_FUNCS(getopt getopt_long fork issetugid localtime_r gmtime_r)
 
 dnl Enable plugins only if we can find the dlopen function, and
 dnl the user does not disable them with --disable-plugins or --disable-shared
 AC_ARG_ENABLE(plugins,
-[  --enable-plugins        use dynamically-loaded sound modules],
+AS_HELP_STRING([--enable-plugins],
+               [use dynamically-loaded sound modules]),
 [ plugins="$enableval" ],[ plugins="probe" ])
 
 if test "$enable_shared" = "no" ; then
@@ -395,7 +406,8 @@ fi
 
 dnl Let the user override this with the --enable-networking option
 AC_ARG_ENABLE(networking,
-[  --enable-networking     dopewars will use TCP/IP to connect to servers],
+AS_HELP_STRING([--enable-networking],
+               [dopewars will use TCP/IP to connect to servers]),
 [ network="$enableval" ])
 
 dnl Inform the user of the status of networking
@@ -405,27 +417,34 @@ if test "$network" = "yes" ; then
 fi
 
 AC_ARG_ENABLE(strict,
-[  --enable-strict         if using gcc, enable extra warnings above -Wall],
+AS_HELP_STRING([--enable-strict],
+               [if using gcc, enable extra warnings above -Wall]),
 [ extrawarnings="$enableval" ])
 
-dnl Enable full warnings if using gcc
+dnl Enable full warnings if using gcc; these go in AM_CFLAGS, so as to
+dnl leave the user's CFLAGS alone
 if test -n "$GCC"; then
+   AM_CFLAGS="$AM_CFLAGS -Wall"
    if test "$extrawarnings" = "yes" ; then
-      CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wcast-qual -Wcast-align -Wsign-compare -Waggregate-return -Wredundant-decls -Wnested-externs -Wunused"
-   else
-      CFLAGS="$CFLAGS -Wall"
+      AM_CFLAGS="$AM_CFLAGS -Wpointer-arith -Wcast-qual -Wcast-align"
+      AM_CFLAGS="$AM_CFLAGS -Wsign-compare -Waggregate-return"
+      AM_CFLAGS="$AM_CFLAGS -Wredundant-decls -Wnested-externs -Wunused"
    fi
 fi
+AC_SUBST(AM_CFLAGS)
 
 dnl Optionally build with code coverage instrumentation (gcc or clang)
 AC_ARG_ENABLE(coverage,
-[  --enable-coverage       build with code coverage instrumentation, for use
-                          with gcov/gcovr (also disables optimization)],
+AS_HELP_STRING([--enable-coverage],
+               [build with code coverage instrumentation, for use with
+                gcov/gcovr (also disables optimization)]),
 [ coverage="$enableval" ],[ coverage="no" ])
 if test "$coverage" = "yes" ; then
    if test -z "$GCC"; then
       AC_MSG_ERROR([--enable-coverage requires gcc or clang])
    fi
+   dnl These go in CFLAGS, not AM_CFLAGS, as automake puts AM_CFLAGS
+   dnl first, so -O0 would not override any -O2 in the user's CFLAGS
    CFLAGS="$CFLAGS --coverage -O0 -g"
    OBJCFLAGS="$OBJCFLAGS --coverage -O0 -g"
    LDFLAGS="$LDFLAGS --coverage"
@@ -433,9 +452,9 @@ fi
 
 dnl Optionally let tests drive the GTK+ client (see src/gtkport/testhook.c)
 AC_ARG_ENABLE(test-hooks,
-[  --enable-test-hooks     let tests drive the graphical client, through a
-                          socket named by DOPEWARS_TEST_CTL (do not use
-                          in release builds)],
+AS_HELP_STRING([--enable-test-hooks],
+               [let tests drive the graphical client, through a socket named
+                by DOPEWARS_TEST_CTL (do not use in release builds)]),
 [ test_hooks="$enableval" ],[ test_hooks="no" ])
 if test "$test_hooks" = "yes" ; then
    AC_DEFINE(TEST_HOOKS, 1, [Let tests drive the graphical client?])
@@ -456,8 +475,6 @@ DP_EXPAND_DIR(DPDOCDIR, '${docdir}')
 AC_DEFINE_UNQUOTED(DPDOCDIR, "$DPDOCDIR",
                    [The directory containing the docs])
 
-localedir=${datadir}/locale
-AC_SUBST(localedir)
 DP_EXPAND_DIR(LOCALEDIR, '${localedir}')
 AC_DEFINE_UNQUOTED(LOCALEDIR, "$LOCALEDIR",
                    [The directory containing locale files])
@@ -491,7 +508,7 @@ fi
 AC_SUBST(SOUND_CFLAGS)
 AC_SUBST(SOUND_LIBS)
 
-AC_OUTPUT([
+AC_CONFIG_FILES([
 Makefile
 src/Makefile
 src/gui_client/Makefile
@@ -507,8 +524,8 @@ doc/help/Makefile
 rpm/dopewars.spec
 doc/dopewars.6
 win32/install.nsi
-po/Makefile.in],
-[])
+po/Makefile.in])
+AC_OUTPUT
 
 echo
 echo "dopewars has been configured as follows:"

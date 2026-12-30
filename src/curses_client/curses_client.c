@@ -356,7 +356,7 @@ void display_intro(void)
   mvaddcentstr(8, _("You have one month of game time to make your fortune."));
 
   g_string_printf(text, _("Version %-8s Copyright (C) 1998-2026  Ben Webb "
-                           "benwebb@users.sf.net"), VERSION);
+                           "%s"), VERSION, DOPEWARS_EMAIL);
   mvaddcentstr(10, text->str);
   g_string_assign(text, _("dopewars is released under the GNU "
                           "General Public License"));
@@ -448,7 +448,7 @@ static gboolean SelectServerFromMetaServer(Player *Play, GString *errstr)
   ClearServerList(&ServerList);
 
   while(TRUE) {
-    long mintime;
+    long mintime = -1;
     struct timeval timeout;
     int still_running;
     FD_ZERO(&readfds);
@@ -457,8 +457,14 @@ static gboolean SelectServerFromMetaServer(Player *Play, GString *errstr)
     FD_SET(0, &readfds);
     curl_multi_fdset(MetaConn.multi, &readfds, &writefds, &errorfds, &maxsock);
     curl_multi_timeout(MetaConn.multi, &mintime);
-    timeout.tv_sec = mintime < 0 ? 5 : mintime;
-    timeout.tv_usec = 0;
+    /* curl's timeout is in milliseconds; -1 means it has none set */
+    if (mintime < 0) {
+      timeout.tv_sec = 5;
+      timeout.tv_usec = 0;
+    } else {
+      timeout.tv_sec = mintime / 1000;
+      timeout.tv_usec = (mintime % 1000) * 1000;
+    }
     maxsock = MAX(maxsock+1, 1);
 
     if (bselect(maxsock, &readfds, &writefds, &errorfds, &timeout) == -1) {
@@ -1032,7 +1038,7 @@ static void GiveErrand(Player *Play)
     mvaddstr(y++, 2, _("   G>et stuffed"));
   }
   if (Play->Flags & SPYINGON) {
-    mvaddstr(y++, 2, _("or C>ontact your spies and receive reports"));
+    mvaddstr(y++, 2, _("   C>ontact your spies and receive reports"));
   }
   mvaddstr(y++, 2, _("or N>o errand ? "));
   curs_set(1);
@@ -2556,19 +2562,6 @@ static void Curses_DoGame(Player *Play)
       attrset(TextAttr);
       curs_set(1);
       break;
-    case DM_DEAL:
-      attrset(TextAttr);
-      clear_bottom();
-      mvaddstr(16, 1, "Your trade:-");
-      mvaddstr(19, 1, "His trade:-");
-      g_string_assign(text, "Do you A>dd, R>emove, O>K, D>eal ");
-      g_string_append(text, Names.Drugs);
-      g_string_append(text, ", or Q>uit? ");
-      attrset(PromptAttr);
-      mvaddcentstr(get_prompt_line(), text->str);
-      attrset(TextAttr);
-      curs_set(1);
-      break;
     case DM_NONE:
       break;
     }
@@ -2659,15 +2652,14 @@ static void Curses_DoGame(Player *Play)
         jet(Play, TRUE);
       } else if (c == 'F' && Play->Flags & FIGHTING) {
         DisplayMode = DM_FIGHT;
-      } else if (c == 'T' && Play->Flags & TRADING) {
-        DisplayMode = DM_DEAL;
       } else if (c == 'B') {
         DealDrugs(Play, TRUE);
       } else if (c == 'S' && IsCarrying) {
         DealDrugs(Play, FALSE);
       } else if (c == 'D' && HaveWorthless && !WantAntique) {
         DropDrugs(Play);
-      } else if (c == 'G' && !WantAntique && Play->Bitches.Carried > 0) {
+      } else if (c == 'G' && !WantAntique &&
+                 (Play->Bitches.Carried > 0 || Play->Flags & SPYINGON)) {
         GiveErrand(Play);
       } else if (c == 'Q') {
         if (want_to_quit() == 1) {
@@ -2756,19 +2748,6 @@ static void Curses_DoGame(Player *Play)
           SendClientMessage(Play, C_NONE, C_FIGHTACT, NULL, buf);
           g_free(buf);
         }
-        break;
-      case 'Q':
-        if (want_to_quit() == 1) {
-          DisplayMode = DM_NONE;
-          clear_bottom();
-          SendClientMessage(Play, C_NONE, C_WANTQUIT, NULL, NULL);
-        }
-        break;
-      }
-    } else if (DisplayMode == DM_DEAL) {
-      switch (c) {
-      case 'D':
-        DisplayMode = DM_STREET;
         break;
       case 'Q':
         if (want_to_quit() == 1) {

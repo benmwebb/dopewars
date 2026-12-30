@@ -29,10 +29,11 @@ dopewars installation should require no more than the following:-
 	make
 	make install
 
-(To build a version from git, you must have the automake and autoconf packages
-installed. Run ./autogen.sh instead of ./configure - this generates the
-Makefiles and configure script. You will also need the gettext package if
-you want to enable NLS support, in order to generate the necessary .po files.)
+(To build a version from git, you must have the automake, autoconf, libtool
+and gettext development tools installed, including autopoint; on Debian and
+Ubuntu that is the separate "autopoint" package, and on Fedora it is part of
+"gettext-devel". Run ./autogen.sh instead of ./configure - this generates the
+Makefiles and configure script.)
 
 The configure script checks to see if your system is a "normal" Unix or the
 cross-compile for Windows (MinGW) environment.
