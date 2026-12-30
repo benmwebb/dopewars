@@ -1082,7 +1082,7 @@ price_t strtoprice(char *buf)
 
 /* 
  * Prints "price" directly into a dynamically-allocated string buffer
- * and returns a pointer to this buffer. It is the responsbility of
+ * and returns a pointer to this buffer. It is the responsibility of
  * the user to g_free this buffer when it is finished with.
  */
 gchar *pricetostr(price_t price)
