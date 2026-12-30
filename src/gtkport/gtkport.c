@@ -5248,10 +5248,40 @@ guint dp_g_timeout_add(guint interval, GSourceFunc function, gpointer data)
   return id;
 }
 
+/* If a connect on the socket has already failed, post the FD_CONNECT
+   message that WSAAsyncSelect() would have, had it been called before.
+   (Windows posts FD_READ and FD_WRITE if they apply when WSAAsyncSelect()
+   is called, but not FD_CONNECT for a connect that has already finished.
+   curl starts its connects before it asks us to watch them, and on
+   Windows can fail at once, e.g. if refused by 127.0.0.1.) */
+static void PostFailedConnect(SOCKET sock)
+{
+  fd_set efds;
+  struct timeval tv = { 0, 0 };
+  int err = 0, errlen = sizeof(err);
+
+  FD_ZERO(&efds);
+  FD_SET(sock, &efds);
+  if (select(0, NULL, NULL, &efds, &tv) != 1 || !FD_ISSET(sock, &efds)) {
+    return;
+  }
+  /* (The socket stays failed, for select() and so for curl, after this
+     clears its error) */
+  if (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&err, &errlen) != 0
+      || err == 0) {
+    err = WSAECONNREFUSED;
+  }
+  DP_WIN_LOG(("win32: connect on socket %ld has already failed (%d)",
+              (long)sock, err));
+  PostMessageW(TopLevel, MYWM_SOCKETDATA, (WPARAM)sock,
+               WSAMAKESELECTREPLY(FD_CONNECT, err));
+}
+
 /* Like g_io_add_watch(), but uses the Windows event loop */
 guint dp_g_io_add_watch(GIOChannel *channel, GIOCondition condition,
                         GIOFunc func, gpointer user_data)
 {
+  guint id;
   OurSource *source = g_new0(OurSource, 1);
   source->io_channel = channel;
   source->io_function = func;
@@ -5264,7 +5294,11 @@ guint dp_g_io_add_watch(GIOChannel *channel, GIOCondition condition,
     DP_WIN_LOG(("win32: WSAAsyncSelect on socket %ld failed: %d",
                 (long)source->socket, WSAGetLastError()));
   }
-  return add_our_source(source);
+  id = add_our_source(source);
+  if (condition & G_IO_OUT) {
+    PostFailedConnect(source->socket);
+  }
+  return id;
 }
 
 /* Like g_source_remove(), but uses the Windows event loop */
