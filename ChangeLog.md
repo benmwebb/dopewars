@@ -1,4 +1,4 @@
-# Unreleased
+# 1.7.1 - 2026-12-29
 - New PulseAudio sound plugin, which also works with PipeWire (as used
   by most current Linux desktops). The old ESD plugin has been removed (#47).
 - Sound plugins are now only loaded by the clients, not by the server,
