@@ -104,7 +104,7 @@ def test_whole_game(gui_client):
     c.dismiss_until(lambda s: stat(s, 'location') == 'Ghetto'
                     and s.titles == ['dopewars'])
     jet(c, '3. Central Park')
-    screen = c.wait_for_window('High Scores')
+    screen = c.wait_for_high_scores()
     assert screen.contains('Alice')
     c.click('Close')
     # Back to the start, ready for a new game

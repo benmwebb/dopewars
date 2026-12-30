@@ -141,7 +141,7 @@ def test_end_game_closes_dialogs(fake_server, client, opener):
     title = opener(fake_server, client)
     client.wait_for_window(title)
     fake_server.end_game()
-    client.wait_for_window('High Scores')
+    client.wait_for_high_scores()
     client.click('High Scores|Close')
     client.wait_for(lambda s: s.titles == ['dopewars']
                     and s.contains('New Game...'))
@@ -158,7 +158,7 @@ def test_killed_in_fight(fake_server, client):
     client.wait_for_window('Fight')
     fake_server.send(C_FIGHTPRINT, FIGHT % ('H001', "You've been killed"))
     fake_server.end_game()
-    client.wait_for_window('High Scores')
+    client.wait_for_high_scores()
     client.click('High Scores|Close')
     screen = client.wait_for(lambda s: s.titles == ['dopewars']
                              and s.contains('New Game...'))
@@ -191,7 +191,7 @@ def test_no_actions_after_death(fake_server, client):
     fake_server.print_message('You hallucinated for three days^'
                               'Then you died')
     fake_server.end_game()
-    screen = client.wait_for_window('High Scores')
+    screen = client.wait_for_high_scores()
     assert main_buttons(screen) == dict.fromkeys(MAIN_BUTTONS, False)
 
     # Data that arrives late doesn't make them usable again

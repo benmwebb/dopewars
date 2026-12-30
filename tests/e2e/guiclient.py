@@ -217,6 +217,17 @@ class GUIClient(object):
     def wait_for_window(self, title, timeout=None):
         return self.wait_for(lambda s: s.window(title), timeout)
 
+    def wait_for_high_scores(self, timeout=None):
+        """Wait until the high score dialog is complete, and return the
+        Screen. The dialog opens before the scores arrive, and only gets
+        its Close button once they all have (and the client has acted on
+        the end of the game, if this is it)."""
+        def complete(screen):
+            dialog = screen.window('High Scores')
+            return dialog and any(n.get('text') == 'Close'
+                                  for n in walk([dialog]))
+        return self.wait_for(complete, timeout)
+
     def dismiss_until(self, condition, timeout=None):
         """Close message boxes and answer questions (with the first
         button) until `condition` holds"""
