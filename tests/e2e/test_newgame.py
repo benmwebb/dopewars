@@ -358,9 +358,11 @@ def test_close_while_fetching(fake_metaserver, gui_client):
     open_new_game(c)
     c.select('game-type', 'Metaserver')
     c.click('Refresh')
+    # Close the dialog once the request has been made, but not answered
+    meta.receive()
     c.close('New Game')
     c.wait_for(lambda s: s.titles == ['dopewars'])
-    meta.answer()
+    meta.send_reply()
     # The list arrives at no dialog, and isn't shown when it opens again
     screen = open_new_game(c)
     assert screen.rows('metaserver') == []

@@ -254,6 +254,7 @@ class FakeMetaServer(object):
                 pass
 
         self.reply = reply
+        self.held = None        # a request read by receive()
         # Not http.server.HTTPServer, which looks up the host name of the
         # address, and that can take 30s or more (e.g. on macOS CI runners)
         self.httpd = socketserver.TCPServer(('127.0.0.1', 0), Handler)
@@ -276,6 +277,35 @@ class FakeMetaServer(object):
                 terminal.settle(0.05)
             self.httpd.handle_request()
 
+    def receive(self):
+        """Wait for a request, and read it, but don't answer it until
+        send_reply() is called"""
+        self.httpd.socket.settimeout(self.timeout)
+        sock, _ = self.httpd.socket.accept()
+        sock.settimeout(self.timeout)
+        data = b''
+        while b'\r\n\r\n' not in data:
+            chunk = sock.recv(4096)
+            if not chunk:
+                raise EOFError("client closed the metaserver connection "
+                               "before sending its request")
+            data += chunk
+        # e.g. "GET /metaserver.php?... HTTP/1.1"
+        self.requests.append(data.split(b'\r\n')[0].split()[1].decode())
+        self.held = sock
+
+    def send_reply(self):
+        """Answer the request read by receive(), if the client is still
+        listening"""
+        sock, self.held = self.held, None
+        body = self.reply.encode('utf-8')
+        try:
+            sock.sendall(b'HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n'
+                         b'Content-Length: %d\r\n\r\n' % len(body) + body)
+        except OSError:
+            pass        # the client has gone
+        sock.close()
+
     @staticmethod
     def server_list(servers):
         """A metaserver reply listing `servers`, each a dict with name,
@@ -291,6 +321,9 @@ class FakeMetaServer(object):
         return '\n'.join(lines) + '\n'
 
     def close(self):
+        if self.held:
+            self.held.close()
+            self.held = None
         self.httpd.server_close()
 
 
