@@ -1235,11 +1235,16 @@ static gboolean ctl_poll(gpointer data)
   }
 
   while ((newline = memchr(ctl_input->str, '\n', ctl_input->len))) {
-    gchar *line = g_strndup(ctl_input->str, newline - ctl_input->str);
+    gsize linelen = newline - ctl_input->str;
+    gchar *line = g_strndup(ctl_input->str, linelen);
     gchar *reply;
 
-    g_string_erase(ctl_input, 0, newline - ctl_input->str + 1);
-    g_strchomp(line);
+    g_string_erase(ctl_input, 0, linelen + 1);
+    /* Remove only a CR, not other trailing whitespace: the last argument
+       may be empty (e.g. "set-text" to clear an entry) */
+    if (linelen > 0 && line[linelen - 1] == '\r') {
+      line[linelen - 1] = '\0';
+    }
     reply = run_command(line);
     ctl_send(reply, strlen(reply));
     ctl_send("\n", 1);
