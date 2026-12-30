@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: dopewars SVN\n"
-"Report-Msgid-Bugs-To: benwebb@users.sf.net\n"
-"POT-Creation-Date: 2026-11-14 11:19-0800\n"
+"Report-Msgid-Bugs-To: https://github.com/benmwebb/dopewars/issues\n"
+"POT-Creation-Date: 2026-12-29 15:41-0800\n"
 "PO-Revision-Date: 2026-04-14 16:45+0200\n"
 "Last-Translator: Bosse <bosse@danielnylander.se>\n"
 "Language-Team: Swedish\n"
@@ -1049,24 +1049,22 @@ msgstr ""
 msgid "Currency.Prefix=TRUE"
 msgstr ""
 
-#: src/dopewars.c:2563
-msgid ""
-"  -u, --plugin=FILE       use sound plugin \"FILE\"\n"
+#: src/dopewars.c:2562
+msgid "  -u, --plugin=FILE       use sound plugin \"FILE\"\n"
 msgstr ""
 
-#: src/dopewars.c:2566
-msgid ""
-"  -u file  use sound plugin \"file\"\n"
+#: src/dopewars.c:2564
+msgid "  -u file  use sound plugin \"file\"\n"
 msgstr ""
 
-#: src/dopewars.c:2576
+#: src/dopewars.c:2570
 #, c-format
 msgid "dopewars version %s\n"
 msgstr ""
 
 #. Usage information, printed when the user runs "dopewars -h"
 #. (version with support for GNU long options)
-#: src/dopewars.c:2585
+#: src/dopewars.c:2579
 #, c-format
 msgid ""
 "Usage: dopewars [OPTION]...\n"
@@ -1111,7 +1109,8 @@ msgid ""
 "format\n"
 msgstr ""
 
-#: src/dopewars.c:2615
+#: src/dopewars.c:2609
+#, c-format
 msgid ""
 "  -h, --help              display this help information\n"
 "  -v, --version           output version information and exit\n"
@@ -1123,7 +1122,7 @@ msgstr ""
 
 #. Usage information, printed when the user runs "dopewars -h"
 #. (short options only version)
-#: src/dopewars.c:2622
+#: src/dopewars.c:2616
 #, c-format
 msgid ""
 "Usage: dopewars [OPTION]...\n"
@@ -1156,7 +1155,8 @@ msgid ""
 "  -A       connect to a locally-running server for administration\n"
 msgstr ""
 
-#: src/dopewars.c:2651
+#: src/dopewars.c:2645
+#, c-format
 msgid ""
 "  -h       display this help information\n"
 "  -v       output version information and exit\n"
@@ -1266,42 +1266,42 @@ msgid "Please wait... attempting to contact metaserver..."
 msgstr ""
 
 #. Printout of metaserver information in curses client
-#: src/curses_client/curses_client.c:502
+#: src/curses_client/curses_client.c:508
 #, c-format
 msgid "Server : %s"
 msgstr ""
 
-#: src/curses_client/curses_client.c:504
+#: src/curses_client/curses_client.c:510
 #, c-format
 msgid "Port   : %d"
 msgstr ""
 
-#: src/curses_client/curses_client.c:506
+#: src/curses_client/curses_client.c:512
 #, c-format
 msgid "Version    : %s"
 msgstr ""
 
-#: src/curses_client/curses_client.c:509
+#: src/curses_client/curses_client.c:515
 #, c-format
 msgid "Players: -unknown- (maximum %d)"
 msgstr ""
 
-#: src/curses_client/curses_client.c:512
+#: src/curses_client/curses_client.c:518
 #, c-format
 msgid "Players: %d (maximum %d)"
 msgstr ""
 
-#: src/curses_client/curses_client.c:516
+#: src/curses_client/curses_client.c:522
 #, c-format
 msgid "Up since   : %s"
 msgstr ""
 
-#: src/curses_client/curses_client.c:518
+#: src/curses_client/curses_client.c:524
 #, c-format
 msgid "Comment: %s"
 msgstr ""
 
-#: src/curses_client/curses_client.c:522
+#: src/curses_client/curses_client.c:528
 msgid "N>ext server; P>revious server; S>elect this server... "
 msgstr ""
 
@@ -1309,254 +1309,254 @@ msgstr ""
 #. if you translate them, keep the keys in the same order (N>ext,
 #. P>revious, S>elect) as they are here, otherwise they'll do the
 #. wrong things.
-#: src/curses_client/curses_client.c:528
+#: src/curses_client/curses_client.c:534
 msgid "NPS"
 msgstr ""
 
-#: src/curses_client/curses_client.c:577
+#: src/curses_client/curses_client.c:583
 #, c-format
 msgid "Connected to SOCKS server %s..."
 msgstr ""
 
-#: src/curses_client/curses_client.c:581
+#: src/curses_client/curses_client.c:587
 msgid "Authenticating with SOCKS server"
 msgstr ""
 
-#: src/curses_client/curses_client.c:584
+#: src/curses_client/curses_client.c:590
 #, c-format
 msgid "Asking SOCKS for connect to %s..."
 msgstr ""
 
-#: src/curses_client/curses_client.c:605
+#: src/curses_client/curses_client.c:611
 msgid "SOCKS authentication required (enter a blank username to cancel)"
 msgstr ""
 
-#: src/curses_client/curses_client.c:608
+#: src/curses_client/curses_client.c:614
 msgid "User name: "
 msgstr ""
 
-#: src/curses_client/curses_client.c:610
+#: src/curses_client/curses_client.c:616
 msgid "Password: "
 msgstr ""
 
-#: src/curses_client/curses_client.c:705
+#: src/curses_client/curses_client.c:711
 msgid "Please wait... attempting to contact dopewars server..."
 msgstr ""
 
 #. Display of an error while contacting the metaserver
-#: src/curses_client/curses_client.c:716
+#: src/curses_client/curses_client.c:722
 msgid "Cannot get metaserver details"
 msgstr ""
 
 #. Display of an error message while trying to contact a dopewars
 #. server (the error message itself is displayed on the next
 #. screen line)
-#: src/curses_client/curses_client.c:724
+#: src/curses_client/curses_client.c:730
 msgid "Could not start multiplayer dopewars"
 msgstr ""
 
-#: src/curses_client/curses_client.c:727
+#: src/curses_client/curses_client.c:733
 msgid "connection to server failed"
 msgstr ""
 
-#: src/curses_client/curses_client.c:734
+#: src/curses_client/curses_client.c:740
 msgid "Will you... C>onnect to a named dopewars server"
 msgstr ""
 
-#: src/curses_client/curses_client.c:736
+#: src/curses_client/curses_client.c:742
 msgid "            L>ist the servers on the metaserver, and select one"
 msgstr ""
 
-#: src/curses_client/curses_client.c:739
+#: src/curses_client/curses_client.c:745
 msgid ""
 "            Q>uit (where you can start a server by typing \"dopewars -s\")"
 msgstr ""
 
-#: src/curses_client/curses_client.c:741
+#: src/curses_client/curses_client.c:747
 msgid "         or P>lay single-player ? "
 msgstr ""
 
 #. Translate these 4 keys in line with the above options, keeping
 #. the order the same (C>onnect, L>ist, Q>uit, P>lay single-player)
-#: src/curses_client/curses_client.c:746
+#: src/curses_client/curses_client.c:752
 msgid "CLQP"
 msgstr ""
 
 #. Display of shortcut keys and locations to jet to
-#: src/curses_client/curses_client.c:839
+#: src/curses_client/curses_client.c:845
 #, c-format
 msgid "%d. %tde"
 msgstr ""
 
 #. Prompt when the player chooses to "jet" to a new location
 #. Prompt in 'Jet' dialog
-#: src/curses_client/curses_client.c:846 src/gui_client/gtk_client.c:1533
+#: src/curses_client/curses_client.c:852 src/gui_client/gtk_client.c:1538
 msgid "Where to, dude ? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:852
+#: src/curses_client/curses_client.c:858
 msgid "%/Location display/%tde"
 msgstr ""
 
 #. List of drugs that you can drop (%tde = "drugs" by
 #. default)
-#: src/curses_client/curses_client.c:888
+#: src/curses_client/curses_client.c:894
 #, c-format
 msgid "You can't get any cash for the following carried %tde :"
 msgstr ""
 
-#: src/curses_client/curses_client.c:901
+#: src/curses_client/curses_client.c:907
 msgid "What do you want to drop? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:911
+#: src/curses_client/curses_client.c:917
 msgid "How many do you drop? "
 msgstr ""
 
 #. Buy and sell prompts for dealing drugs or guns
-#: src/curses_client/curses_client.c:947 src/curses_client/curses_client.c:1442
+#: src/curses_client/curses_client.c:953 src/curses_client/curses_client.c:1448
 msgid "What do you wish to buy? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:949 src/curses_client/curses_client.c:1394
+#: src/curses_client/curses_client.c:955 src/curses_client/curses_client.c:1400
 msgid "What do you wish to sell? "
 msgstr ""
 
 #. Display of number of drugs you could buy and/or carry, when
 #. buying drugs
-#: src/curses_client/curses_client.c:967
+#: src/curses_client/curses_client.c:973
 #, c-format
 msgid "You can afford %d, and can carry %d. "
 msgstr ""
 
-#: src/curses_client/curses_client.c:970
+#: src/curses_client/curses_client.c:976
 msgid "How many do you buy? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:983
+#: src/curses_client/curses_client.c:989
 #, c-format
 msgid "You have %d. "
 msgstr ""
 
-#: src/curses_client/curses_client.c:986
+#: src/curses_client/curses_client.c:992
 msgid "How many do you sell? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:1019
+#: src/curses_client/curses_client.c:1025
 #, c-format
 msgid "Choose an errand to give one of your %tde..."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1025
+#: src/curses_client/curses_client.c:1031
 msgid "   S>py on another dealer                  (cost: %P)"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1029
+#: src/curses_client/curses_client.c:1035
 msgid "   T>ip off the cops to another dealer     (cost: %P)"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1032
+#: src/curses_client/curses_client.c:1038
 msgid "   G>et stuffed"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1035
+#: src/curses_client/curses_client.c:1041
 msgid "   C>ontact your spies and receive reports"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1037
+#: src/curses_client/curses_client.c:1043
 msgid "or N>o errand ? "
 msgstr ""
 
 #. Translate these 5 keys to match the above options, keeping the
 #. original order the same (S>py, T>ip off, G>et stuffed, C>ontact spy,
 #. N>o errand)
-#: src/curses_client/curses_client.c:1044
+#: src/curses_client/curses_client.c:1050
 msgid "STGCN"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1049
+#: src/curses_client/curses_client.c:1055
 msgid "Whom do you want to spy on? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:1055
+#: src/curses_client/curses_client.c:1061
 msgid "Whom do you want to tip the cops off to? "
 msgstr ""
 
 #. Prompt for confirmation of sacking a bitch
-#: src/curses_client/curses_client.c:1062
+#: src/curses_client/curses_client.c:1068
 msgid " Are you sure? "
 msgstr ""
 
 #. The two keys that are valid for answering Yes/No - if you
 #. translate them, keep them in the same order - i.e. "Yes" before
 #. "No"
-#: src/curses_client/curses_client.c:1067
-#: src/curses_client/curses_client.c:1090
-#: src/curses_client/curses_client.c:2844
+#: src/curses_client/curses_client.c:1073
+#: src/curses_client/curses_client.c:1096
+#: src/curses_client/curses_client.c:2823
 msgid "YN"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1088
+#: src/curses_client/curses_client.c:1094
 msgid "Are you sure you want to quit? "
 msgstr ""
 
 #. Prompt for player to change his/her name
-#: src/curses_client/curses_client.c:1101
+#: src/curses_client/curses_client.c:1107
 msgid "New name: "
 msgstr ""
 
-#: src/curses_client/curses_client.c:1169
+#: src/curses_client/curses_client.c:1175
 msgid "You have been pushed from the server. Reverting to single player mode."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1179
+#: src/curses_client/curses_client.c:1185
 msgid "The server has terminated. Reverting to single player mode."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1199 src/gui_client/gtk_client.c:574
-#: src/serverside.c:415
+#: src/curses_client/curses_client.c:1205 src/gui_client/gtk_client.c:575
+#: src/serverside.c:421
 #, c-format
 msgid "%s joins the game!"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1206 src/gui_client/gtk_client.c:583
+#: src/curses_client/curses_client.c:1212 src/gui_client/gtk_client.c:584
 #, c-format
 msgid "%s has left the game."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1215
+#: src/curses_client/curses_client.c:1221
 #, c-format
 msgid "%s will now be known as %s."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1238
+#: src/curses_client/curses_client.c:1244
 msgid "S U B W A Y"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1245
-#: src/curses_client/curses_client.c:2107 src/gui_client/gtk_client.c:1273
+#: src/curses_client/curses_client.c:1251
+#: src/curses_client/curses_client.c:2113 src/gui_client/gtk_client.c:1277
 msgid "%/Current location/%tde"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1295
+#: src/curses_client/curses_client.c:1301
 msgid ""
 "Unfortunately, somebody else is already using \"your\" name. Please change "
 "it."
 msgstr ""
 
-#: src/curses_client/curses_client.c:1322
+#: src/curses_client/curses_client.c:1328
 msgid "H I G H   S C O R E S"
 msgstr ""
 
 #. Error - player tried to sell guns that he/she doesn't have
 #. (%tde="guns" by default)
-#: src/curses_client/curses_client.c:1386 src/gui_client/gtk_client.c:1905
+#: src/curses_client/curses_client.c:1392 src/gui_client/gtk_client.c:1913
 #, c-format
 msgid "You don't have any %tde to sell!"
 msgstr ""
 
 #. Error - player tried to sell some guns that he/she doesn't have
-#: src/curses_client/curses_client.c:1405 src/gui_client/gtk_client.c:1926
+#: src/curses_client/curses_client.c:1411 src/gui_client/gtk_client.c:1934
 msgid "You don't have any to sell!"
 msgstr ""
 
@@ -1564,27 +1564,27 @@ msgstr ""
 #. than his/her bitches can carry (1st
 #. %tde="bitches", 2nd %tde="guns" by
 #. default)
-#: src/curses_client/curses_client.c:1433 src/gui_client/gtk_client.c:1911
+#: src/curses_client/curses_client.c:1439 src/gui_client/gtk_client.c:1919
 #, c-format
 msgid "You'll need more %tde to carry any more %tde!"
 msgstr ""
 
 #. Error - player tried to buy a gun that he/she doesn't have
 #. space for (%tde="gun" by default)
-#: src/curses_client/curses_client.c:1454 src/gui_client/gtk_client.c:1917
+#: src/curses_client/curses_client.c:1460 src/gui_client/gtk_client.c:1925
 #, c-format
 msgid "You don't have enough space to carry that %tde!"
 msgstr ""
 
 #. Error - player tried to buy a gun that he/she can't afford
 #. (%tde="gun" by default)
-#: src/curses_client/curses_client.c:1464 src/gui_client/gtk_client.c:1922
+#: src/curses_client/curses_client.c:1470 src/gui_client/gtk_client.c:1930
 #, c-format
 msgid "You don't have enough cash to buy that %tde!"
 msgstr ""
 
 #. Prompt for actions in the gun shop
-#: src/curses_client/curses_client.c:1504
+#: src/curses_client/curses_client.c:1510
 msgid "Will you B>uy, S>ell, or L>eave? "
 msgstr ""
 
@@ -1592,41 +1592,41 @@ msgstr ""
 #. the order (B>uy, S>ell, L>eave) the same - you can change the
 #. wording of the prompt, but if you change the order in this key
 #. list, the keys will do the wrong things!
-#: src/curses_client/curses_client.c:1514
+#: src/curses_client/curses_client.c:1520
 msgid "BSL"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1537
+#: src/curses_client/curses_client.c:1543
 msgid "How much money do you pay back? "
 msgstr ""
 
 #. Error - player doesn't have enough money to pay back the loan
 #. Error - player has tried to put more money into the bank than
 #. he/she has
-#: src/curses_client/curses_client.c:1548
-#: src/curses_client/curses_client.c:1594 src/gui_client/gtk_client.c:2738
+#: src/curses_client/curses_client.c:1554
+#: src/curses_client/curses_client.c:1600 src/gui_client/gtk_client.c:2768
 msgid "You don't have that much money!"
 msgstr ""
 
 #. Prompt for dealing with the bank in the curses client
-#: src/curses_client/curses_client.c:1573
+#: src/curses_client/curses_client.c:1579
 msgid "Do you want to D>eposit money, W>ithdraw money, or L>eave ? "
 msgstr ""
 
 #. Make sure you keep the order the same if you translate these keys!
 #. (D>eposit, W>ithdraw, L>eave)
-#: src/curses_client/curses_client.c:1579
+#: src/curses_client/curses_client.c:1585
 msgid "DWL"
 msgstr ""
 
 #. Prompt for putting money in or taking money out of the bank
-#: src/curses_client/curses_client.c:1583
+#: src/curses_client/curses_client.c:1589
 msgid "How much money? "
 msgstr ""
 
 #. Error - player has tried to withdraw more money from the bank
 #. than there is in the account
-#: src/curses_client/curses_client.c:1599
+#: src/curses_client/curses_client.c:1605
 msgid "There isn't that much money in the bank..."
 msgstr ""
 
@@ -1634,47 +1634,47 @@ msgstr ""
 #. user. i.e. "Yes" is printed for the key "Y" etc. You should indicate
 #. to the user which letter in the word corresponds to the keypress, by
 #. capitalising it or similar.
-#: src/curses_client/curses_client.c:1647
+#: src/curses_client/curses_client.c:1653
 msgid "Y:Yes"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1647
+#: src/curses_client/curses_client.c:1653
 msgid "N:No"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1647
+#: src/curses_client/curses_client.c:1653
 msgid "R:Run"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1648
+#: src/curses_client/curses_client.c:1654
 msgid "F:Fight"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1648
+#: src/curses_client/curses_client.c:1654
 msgid "A:Attack"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1648
+#: src/curses_client/curses_client.c:1654
 msgid "E:Evade"
 msgstr ""
 
-#: src/curses_client/curses_client.c:1785
+#: src/curses_client/curses_client.c:1791
 msgid "Press any key..."
 msgstr ""
 
 #. Title of the "Messages" window in the curses client
-#: src/curses_client/curses_client.c:2046
+#: src/curses_client/curses_client.c:2052
 msgid "Messages (-/+ scrolls up/down)"
 msgstr ""
 
 #. Title of the "Stats" window in the curses client
-#: src/curses_client/curses_client.c:2056 src/gui_client/gtk_client.c:2440
+#: src/curses_client/curses_client.c:2062 src/gui_client/gtk_client.c:2470
 msgid "Stats"
 msgstr "Statistik"
 
 #. Display of the player's cash in the stats window
 #. Player's cash label in GTK+ client status display
-#: src/curses_client/curses_client.c:2061 src/gui_client/gtk_client.c:2204
+#: src/curses_client/curses_client.c:2067 src/gui_client/gtk_client.c:2234
 msgid "Cash"
 msgstr "Kontanter"
 
@@ -1682,41 +1682,41 @@ msgstr "Kontanter"
 #. Title of the "guns" window (the only important bit in this string
 #. is the "%Tde" which is "Guns" by default)
 #. Display of the total number of guns carried (%Tde="Guns" by default)
-#: src/curses_client/curses_client.c:2067
-#: src/curses_client/curses_client.c:2147 src/gui_client/gtk_client.c:1296
+#: src/curses_client/curses_client.c:2073
+#: src/curses_client/curses_client.c:2153 src/gui_client/gtk_client.c:1300
 msgid "%/Stats: Guns/%Tde"
 msgstr ""
 
 #. Display of the player's health
 #. Player's health label in GTK+ client status display
-#: src/curses_client/curses_client.c:2073 src/gui_client/gtk_client.c:2235
+#: src/curses_client/curses_client.c:2079 src/gui_client/gtk_client.c:2265
 msgid "Health"
 msgstr "Hälsa"
 
 #. Display of the player's bank balance
 #. Player's bank balance label in GTK+ client status display
-#: src/curses_client/curses_client.c:2078 src/gui_client/gtk_client.c:2218
+#: src/curses_client/curses_client.c:2084 src/gui_client/gtk_client.c:2248
 msgid "Bank"
 msgstr "Bank"
 
 #. Display of the player's debt
 #. Player's debt label in GTK+ client status display
-#: src/curses_client/curses_client.c:2086 src/gui_client/gtk_client.c:2211
+#: src/curses_client/curses_client.c:2092 src/gui_client/gtk_client.c:2241
 msgid "Debt"
 msgstr "Skuld"
 
-#: src/curses_client/curses_client.c:2099
+#: src/curses_client/curses_client.c:2105
 #, c-format
 msgid "Space %6d"
 msgstr ""
 
 #. Display of the player's number of bitches, and available space
 #. (%Tde="Bitches" by default)
-#: src/curses_client/curses_client.c:2103
+#: src/curses_client/curses_client.c:2109
 msgid "%Tde %3d  Space %6d"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2116
+#: src/curses_client/curses_client.c:2122
 msgid "Trenchcoat"
 msgstr ""
 
@@ -1724,605 +1724,605 @@ msgstr ""
 #. string is the "%Tde" which is "Drugs" by default; the %/.../ part
 #. is ignored, so you don't need to translate it; see doc/i18n.html)
 #.
-#: src/curses_client/curses_client.c:2122
+#: src/curses_client/curses_client.c:2128
 msgid "%/Stats: Drugs/%Tde"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2130
+#: src/curses_client/curses_client.c:2136
 msgid "%-7tde  %3d @ %P"
 msgstr ""
 
 #. Display of carried drugs (%tde="Opium", etc. by default)
-#: src/curses_client/curses_client.c:2137
+#: src/curses_client/curses_client.c:2143
 #, c-format
 msgid "%-7tde  %3d"
 msgstr ""
 
 #. Display of carried guns (%tde="Baretta", etc. by default)
-#: src/curses_client/curses_client.c:2152
+#: src/curses_client/curses_client.c:2158
 #, c-format
 msgid "%-22tde %3d"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2177
+#: src/curses_client/curses_client.c:2183
 #, c-format
 msgid "Spy reports for %s"
 msgstr ""
 
 #. Message displayed with a spy's list of drugs (%Tde="Drugs" by
 #. default)
-#: src/curses_client/curses_client.c:2183
+#: src/curses_client/curses_client.c:2189
 msgid "%/Spy: Drugs/%Tde..."
 msgstr ""
 
 #. Message displayed with a spy's list of guns (%Tde="Guns" by default)
-#: src/curses_client/curses_client.c:2191
+#: src/curses_client/curses_client.c:2197
 msgid "%/Spy: Guns/%Tde..."
 msgstr ""
 
-#: src/curses_client/curses_client.c:2219
+#: src/curses_client/curses_client.c:2225
 msgid "No other players are currently logged on!"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2224
+#: src/curses_client/curses_client.c:2230
 msgid "Players currently logged on:-"
 msgstr ""
 
 #. Display of drug prices (%tde="drugs" by default)
-#: src/curses_client/curses_client.c:2397
+#: src/curses_client/curses_client.c:2403
 #, c-format
 msgid "Hey dude, the prices of %tde here are:"
 msgstr ""
 
 #. List of individual drug names for selection (%tde="Opium" etc.
 #. by default)
-#: src/curses_client/curses_client.c:2408
+#: src/curses_client/curses_client.c:2414
 msgid "%/Drug Select/%c. %tde"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2454
+#: src/curses_client/curses_client.c:2460
 msgid "Cannot install SIGWINCH interrupt handler!"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2471
+#: src/curses_client/curses_client.c:2477
 msgid "Hey dude, what's your name? "
 msgstr ""
 
 #. Prompts for "normal" actions in curses client
-#: src/curses_client/curses_client.c:2515
+#: src/curses_client/curses_client.c:2521
 msgid "Will you B>uy"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2517
+#: src/curses_client/curses_client.c:2523
 msgid ", S>ell"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2519
+#: src/curses_client/curses_client.c:2525
 msgid ", D>rop"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2521
+#: src/curses_client/curses_client.c:2527
 msgid ", T>alk, P>age"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2522
+#: src/curses_client/curses_client.c:2528
 msgid ", L>ist"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2525
+#: src/curses_client/curses_client.c:2531
 msgid ", G>ive"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2528
+#: src/curses_client/curses_client.c:2534
 msgid ", F>ight"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2530
+#: src/curses_client/curses_client.c:2536
 msgid ", J>et"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2532
+#: src/curses_client/curses_client.c:2538
 msgid ", or Q>uit? "
 msgstr ""
 
 #. Prompts for actions during fights in curses client
-#: src/curses_client/curses_client.c:2541
+#: src/curses_client/curses_client.c:2547
 msgid "Do you "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2544
+#: src/curses_client/curses_client.c:2550
 msgid "F>ight, "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2546
+#: src/curses_client/curses_client.c:2552
 msgid "S>tand, "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2550
+#: src/curses_client/curses_client.c:2556
 msgid "R>un, "
 msgstr ""
 
 #. (%tde = "drugs" by default here)
-#: src/curses_client/curses_client.c:2553
+#: src/curses_client/curses_client.c:2559
 #, c-format
 msgid "D>eal %tde, "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2554
+#: src/curses_client/curses_client.c:2560
 msgid "or Q>uit? "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2619
+#: src/curses_client/curses_client.c:2612
 msgid "Connection to server lost! Reverting to single player mode"
 msgstr ""
 
 #. N.B. You must keep the order of these keys the same as the
 #. original when you translate (B>uy, S>ell, D>rop, T>alk, P>age,
 #. L>ist, G>ive errand, F>ight, J>et, Q>uit)
-#: src/curses_client/curses_client.c:2644
+#: src/curses_client/curses_client.c:2637
 msgid "BSDTPLGFJQ"
 msgstr ""
 
 #. N.B. You must keep the order of these keys the same as the
 #. original when you translate (D>eal drugs, R>un, F>ight, S>tand,
 #. Q>uit)
-#: src/curses_client/curses_client.c:2650
+#: src/curses_client/curses_client.c:2643
 msgid "DRFSQ"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2682
+#: src/curses_client/curses_client.c:2674
 msgid "List what? P>layers or S>cores? "
 msgstr ""
 
 #. P>layers, S>cores
-#: src/curses_client/curses_client.c:2684
+#: src/curses_client/curses_client.c:2676
 msgid "PS"
 msgstr ""
 
-#: src/curses_client/curses_client.c:2697
+#: src/curses_client/curses_client.c:2689
 msgid "Whom do you want to page (talk privately to) ? "
 msgstr ""
 
 #. Prompt for sending player-player messages
-#: src/curses_client/curses_client.c:2703
-#: src/curses_client/curses_client.c:2717
+#: src/curses_client/curses_client.c:2695
+#: src/curses_client/curses_client.c:2709
 msgid "Talk: "
 msgstr ""
 
-#: src/curses_client/curses_client.c:2843
+#: src/curses_client/curses_client.c:2822
 msgid "Play again? "
 msgstr ""
 
 #. The names of the menus and their items in the GTK+ client
-#: src/gui_client/gtk_client.c:180
+#: src/gui_client/gtk_client.c:181
 msgid "/_Game"
 msgstr "/_Spel"
 
-#: src/gui_client/gtk_client.c:181
+#: src/gui_client/gtk_client.c:182
 msgid "/Game/_New..."
 msgstr "/Spel/_Nytt..."
 
-#: src/gui_client/gtk_client.c:182
+#: src/gui_client/gtk_client.c:183
 msgid "/Game/_Abandon..."
 msgstr "/Spel/_Avbryt..."
 
-#: src/gui_client/gtk_client.c:190
+#: src/gui_client/gtk_client.c:191
 msgid "/Game/_Options..."
 msgstr "/Spel/_Inställningar..."
 
-#: src/gui_client/gtk_client.c:191
+#: src/gui_client/gtk_client.c:192
 msgid "/Game/Enable _sound"
 msgstr "/Spel/Aktivera _ljud"
 
-#: src/gui_client/gtk_client.c:193
+#: src/gui_client/gtk_client.c:194
 msgid "/Game/_Quit..."
 msgstr "/Spel/_Avsluta..."
 
-#: src/gui_client/gtk_client.c:194
+#: src/gui_client/gtk_client.c:195
 msgid "/_Talk"
 msgstr "/_Prata"
 
-#: src/gui_client/gtk_client.c:195
+#: src/gui_client/gtk_client.c:196
 msgid "/Talk/To _All..."
 msgstr "/Prata/Till _alla..."
 
-#: src/gui_client/gtk_client.c:196
+#: src/gui_client/gtk_client.c:197
 msgid "/Talk/To _Player..."
 msgstr "/Prata/Till _spelare..."
 
-#: src/gui_client/gtk_client.c:198
+#: src/gui_client/gtk_client.c:199
 msgid "/_List"
 msgstr "/_Lista"
 
-#: src/gui_client/gtk_client.c:199
+#: src/gui_client/gtk_client.c:200
 msgid "/List/_Players..."
 msgstr "/Lista/_Spelare..."
 
-#: src/gui_client/gtk_client.c:200
+#: src/gui_client/gtk_client.c:201
 msgid "/List/_Scores..."
 msgstr "/Lista/_Poäng..."
 
-#: src/gui_client/gtk_client.c:202
+#: src/gui_client/gtk_client.c:203
 msgid "/List/_Inventory..."
 msgstr "/Lista/_Inventarier..."
 
-#: src/gui_client/gtk_client.c:204
+#: src/gui_client/gtk_client.c:205
 msgid "/_Errands"
 msgstr "/_Ärenden"
 
-#: src/gui_client/gtk_client.c:205
+#: src/gui_client/gtk_client.c:206
 msgid "/Errands/_Spy..."
 msgstr "/Ärenden/_Spionera..."
 
-#: src/gui_client/gtk_client.c:207
+#: src/gui_client/gtk_client.c:208
 msgid "/Errands/_Tipoff..."
 msgstr "/Ärenden/_Tipsa..."
 
-#: src/gui_client/gtk_client.c:213
+#: src/gui_client/gtk_client.c:214
 msgid "/Errands/_Get spy reports..."
 msgstr "/Ärenden/_Hämta spionrapporter..."
 
-#: src/gui_client/gtk_client.c:215
+#: src/gui_client/gtk_client.c:216
 msgid "/_Help"
 msgstr "/_Hjälp"
 
-#: src/gui_client/gtk_client.c:216
+#: src/gui_client/gtk_client.c:217
 msgid "/Help/_About..."
 msgstr "/Hjälp/_Om..."
 
 #. Titles of the message boxes for warnings and errors
-#: src/gui_client/gtk_client.c:230
+#: src/gui_client/gtk_client.c:231
 msgid "Warning"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:231
+#: src/gui_client/gtk_client.c:232
 msgid "Error"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:232
+#: src/gui_client/gtk_client.c:233
 msgid "Message"
 msgstr "Meddelande"
 
 #. Prompt in 'quit game' dialog
-#: src/gui_client/gtk_client.c:291 src/gui_client/gtk_client.c:311
-#: src/gui_client/gtk_client.c:320 src/gui_client/gtk_client.c:342
+#: src/gui_client/gtk_client.c:292 src/gui_client/gtk_client.c:312
+#: src/gui_client/gtk_client.c:321 src/gui_client/gtk_client.c:343
 msgid "Abandon current game?"
 msgstr ""
 
 #. Title of 'quit game' dialog
-#: src/gui_client/gtk_client.c:293 src/gui_client/gtk_client.c:312
+#: src/gui_client/gtk_client.c:294 src/gui_client/gtk_client.c:313
 msgid "Quit Game"
 msgstr ""
 
 #. Title of 'stop game to start a new game' dialog
-#: src/gui_client/gtk_client.c:322
+#: src/gui_client/gtk_client.c:323
 msgid "Start new game"
 msgstr ""
 
 #. Title of 'abandon game' dialog
-#: src/gui_client/gtk_client.c:344
+#: src/gui_client/gtk_client.c:345
 msgid "Abandon game"
 msgstr ""
 
 #. Title of inventory window
-#: src/gui_client/gtk_client.c:379
+#: src/gui_client/gtk_client.c:380
 msgid "Inventory"
 msgstr "Inventarier"
 
-#: src/gui_client/gtk_client.c:402 src/gui_client/gtk_client.c:829
-#: src/gui_client/gtk_client.c:2904 src/gui_client/gtk_client.c:3045
-#: src/gui_client/gtk_client.c:3510 src/gui_client/gtk_client.c:3574
+#: src/gui_client/gtk_client.c:403 src/gui_client/gtk_client.c:830
+#: src/gui_client/gtk_client.c:2934 src/gui_client/gtk_client.c:3075
+#: src/gui_client/gtk_client.c:3540 src/gui_client/gtk_client.c:3604
 msgid "_Close"
 msgstr "_Stäng"
 
 #. The network connection to the server was dropped unexpectedly
-#: src/gui_client/gtk_client.c:458
+#: src/gui_client/gtk_client.c:459
 msgid "Connection to server lost - switching to single player mode"
 msgstr ""
 
 #. The server admin has asked us to leave - so warn the user, and do
 #. so
-#: src/gui_client/gtk_client.c:526
+#: src/gui_client/gtk_client.c:527
 msgid ""
 "You have been pushed from the server.\n"
 "Switching to single player mode."
 msgstr ""
 
 #. The server has sent us notice that it is shutting down
-#: src/gui_client/gtk_client.c:534
+#: src/gui_client/gtk_client.c:535
 msgid ""
 "The server has terminated.\n"
 "Switching to single player mode."
 msgstr ""
 
 #. Message displayed when the player "jets" to a new location
-#: src/gui_client/gtk_client.c:601
+#: src/gui_client/gtk_client.c:602
 #, c-format
 msgid "Jetting to %tde"
 msgstr ""
 
 #. Text for the Errands/Sack Bitch menu item
-#: src/gui_client/gtk_client.c:609
+#: src/gui_client/gtk_client.c:610
 msgid "%/Sack Bitch menu item/S_ack %Tde..."
 msgstr "Spar_ka %Tde..."
 
 #. Text to update the Errands/Spy menu item with the price for spying
-#: src/gui_client/gtk_client.c:616
+#: src/gui_client/gtk_client.c:617
 msgid "_Spy (%P)"
 msgstr ""
 
 #. Text to update the Errands/Tipoff menu item with the price for a
 #. tipoff
-#: src/gui_client/gtk_client.c:623
+#: src/gui_client/gtk_client.c:624
 msgid "_Tipoff (%P)"
 msgstr ""
 
 #. Title of the GTK+ high score dialog
-#: src/gui_client/gtk_client.c:691
+#: src/gui_client/gtk_client.c:692
 msgid "High Scores"
 msgstr ""
 
 #. Error - the high score from the server is invalid
-#: src/gui_client/gtk_client.c:745 src/gui_client/gtk_client.c:761
+#: src/gui_client/gtk_client.c:746 src/gui_client/gtk_client.c:762
 msgid "Corrupt high score!"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:963
+#: src/gui_client/gtk_client.c:967
 msgid "Fight"
 msgstr ""
 
 #. Button for closing the "Fight" dialog and going back to dealing drugs
 #. (%Tde = "Drugs" by default)
-#: src/gui_client/gtk_client.c:1004
+#: src/gui_client/gtk_client.c:1008
 msgid "_Deal %Tde"
 msgstr ""
 
 #. Button for shooting at other players in the "Fight" dialog, or for
 #. popping up the "Fight" dialog from the main window
-#: src/gui_client/gtk_client.c:1011 src/gui_client/gtk_client.c:1966
-#: src/gui_client/gtk_client.c:2257
+#: src/gui_client/gtk_client.c:1015 src/gui_client/gtk_client.c:1974
+#: src/gui_client/gtk_client.c:2287
 msgid "_Fight"
 msgstr ""
 
 #. Button to stand and take it in the "Fight" dialog
-#: src/gui_client/gtk_client.c:1015
+#: src/gui_client/gtk_client.c:1019
 msgid "_Stand"
 msgstr ""
 
 #. Button to run from combat in the "Fight" dialog
-#: src/gui_client/gtk_client.c:1019 src/gui_client/gtk_client.c:1965
+#: src/gui_client/gtk_client.c:1023 src/gui_client/gtk_client.c:1973
 msgid "_Run"
 msgstr ""
 
 #. Display of number of bitches or deputies during combat
 #. (%tde="bitches" or "deputies" (etc.) by default)
-#: src/gui_client/gtk_client.c:1086
+#: src/gui_client/gtk_client.c:1090
 msgid "%/Combat: Bitches/%d %tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1091
+#: src/gui_client/gtk_client.c:1095
 msgid "(Left)"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1093
+#: src/gui_client/gtk_client.c:1097
 msgid "(Dead)"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1095
+#: src/gui_client/gtk_client.c:1099
 #, c-format
 msgid "Health: %d"
 msgstr ""
 
 #. Display of the current player's name during combat
-#: src/gui_client/gtk_client.c:1112
+#: src/gui_client/gtk_client.c:1116
 msgid "You"
 msgstr ""
 
 #. Display of number of bitches in GTK+ client status window
 #. (%Tde="Bitches" by default)
-#: src/gui_client/gtk_client.c:1304
+#: src/gui_client/gtk_client.c:1308
 msgid "%/GTK Stats: Bitches/%Tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1416
+#: src/gui_client/gtk_client.c:1420
 msgid "%/Inventory drug name/%tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1420
+#: src/gui_client/gtk_client.c:1424
 msgid "%/Inventory gun name/%tde"
 msgstr ""
 
 #. Title of 'Jet' dialog
-#: src/gui_client/gtk_client.c:1520
+#: src/gui_client/gtk_client.c:1525
 msgid "Jet to location"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1563
+#: src/gui_client/gtk_client.c:1568
 msgid "%/Location to jet to/%tde"
 msgstr ""
 
 #. Display of locations in 'Jet' window (%tde="The Bronx" etc. by
 #. default)
-#: src/gui_client/gtk_client.c:1572
+#: src/gui_client/gtk_client.c:1577
 #, c-format
 msgid "_%c. %tde"
 msgstr ""
 
 #. Display of the current price of the selected drug in 'Deal Drugs'
 #. dialog
-#: src/gui_client/gtk_client.c:1607
+#: src/gui_client/gtk_client.c:1612
 msgid "at %P"
 msgstr ""
 
 #. Display of current inventory of the selected drug in 'Deal Drugs'
 #. dialog (%tde="Opium" etc. by default)
-#: src/gui_client/gtk_client.c:1614
+#: src/gui_client/gtk_client.c:1619
 #, c-format
 msgid "You are currently carrying %d %tde"
 msgstr ""
 
 #. Available space for drugs in 'Deal Drugs' dialog
-#: src/gui_client/gtk_client.c:1621
+#: src/gui_client/gtk_client.c:1626
 #, c-format
 msgid "Available space: %d"
 msgstr ""
 
 #. Number of the selected drug that you can afford in 'Deal Drugs'
 #. dialog
-#: src/gui_client/gtk_client.c:1634
+#: src/gui_client/gtk_client.c:1639
 #, c-format
 msgid "You can afford %d"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1707
+#: src/gui_client/gtk_client.c:1715
 msgid "Buy"
 msgstr "Köp"
 
-#: src/gui_client/gtk_client.c:1709
+#: src/gui_client/gtk_client.c:1717
 msgid "Sell"
 msgstr "Sälj"
 
-#: src/gui_client/gtk_client.c:1711
+#: src/gui_client/gtk_client.c:1719
 msgid "Drop"
 msgstr "Släng"
 
-#: src/gui_client/gtk_client.c:1781
+#: src/gui_client/gtk_client.c:1789
 msgid "%/DealDrugs drug name/%tde"
 msgstr ""
 
 #. Prompts for action in the "deal drugs" dialog
-#: src/gui_client/gtk_client.c:1818
+#: src/gui_client/gtk_client.c:1826
 msgid "Buy how many?"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1820
+#: src/gui_client/gtk_client.c:1828
 msgid "Sell how many?"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1822
+#: src/gui_client/gtk_client.c:1830
 msgid "Drop how many?"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1845 src/gui_client/gtk_client.c:2668
-#: src/gui_client/gtk_client.c:2844 src/gui_client/gtk_client.c:3215
-#: src/gui_client/gtk_client.c:3447 src/gui_client/optdialog.c:1051
-#: src/gui_client/newgamedia.c:805 src/gtkport/gtkport.c:5790
+#: src/gui_client/gtk_client.c:1853 src/gui_client/gtk_client.c:2698
+#: src/gui_client/gtk_client.c:2874 src/gui_client/gtk_client.c:3245
+#: src/gui_client/gtk_client.c:3477 src/gui_client/optdialog.c:1067
+#: src/gui_client/newgamedia.c:806 src/gtkport/gtkport.c:5847
 msgid "_OK"
 msgstr "_OK"
 
-#: src/gui_client/gtk_client.c:1852 src/gui_client/gtk_client.c:2856
-#: src/gui_client/gtk_client.c:3222 src/gui_client/optdialog.c:1061
-#: src/gui_client/newgamedia.c:810 src/gtkport/gtkport.c:5790
-#: src/gtkport/gtkport.c:5917
+#: src/gui_client/gtk_client.c:1860 src/gui_client/gtk_client.c:2886
+#: src/gui_client/gtk_client.c:3252 src/gui_client/optdialog.c:1077
+#: src/gui_client/newgamedia.c:811 src/gtkport/gtkport.c:5847
+#: src/gtkport/gtkport.c:5974
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui_client/gtk_client.c:1895
+#: src/gui_client/gtk_client.c:1903
 #, c-format
 msgid "Buy %tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1897
+#: src/gui_client/gtk_client.c:1905
 #, c-format
 msgid "Sell %tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1899
+#: src/gui_client/gtk_client.c:1907
 #, c-format
 msgid "Drop %tde"
 msgstr ""
 
 #. Button titles that correspond to the single-keypress options provided
 #. by the curses client (e.g. _Yes corresponds to 'Y' etc.)
-#: src/gui_client/gtk_client.c:1965 src/gui_client/gtk_client.c:2014
-#: src/gtkport/gtkport.c:5790
+#: src/gui_client/gtk_client.c:1973 src/gui_client/gtk_client.c:2022
+#: src/gtkport/gtkport.c:5847
 msgid "_Yes"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1965 src/gui_client/gtk_client.c:2017
-#: src/gtkport/gtkport.c:5790
+#: src/gui_client/gtk_client.c:1973 src/gui_client/gtk_client.c:2025
+#: src/gtkport/gtkport.c:5847
 msgid "_No"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1966
+#: src/gui_client/gtk_client.c:1974
 msgid "_Attack"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:1966
+#: src/gui_client/gtk_client.c:1974
 msgid "_Evade"
 msgstr ""
 
 #. Title of the 'ask player a question' dialog
-#: src/gui_client/gtk_client.c:1991
+#: src/gui_client/gtk_client.c:1999
 msgid "Question"
 msgstr ""
 
 #. Available space label in GTK+ client status display
-#: src/gui_client/gtk_client.c:2197
+#: src/gui_client/gtk_client.c:2227
 msgid "Space"
 msgstr "Plats"
 
 #. Caption of 'Jet' button in main window
-#: src/gui_client/gtk_client.c:2260
+#: src/gui_client/gtk_client.c:2290
 msgid "_Jet!"
 msgstr ""
 
 #. Title of main window in GTK+ client
-#: src/gui_client/gtk_client.c:2395 src/winmain.c:363 src/winmain.c:372
+#: src/gui_client/gtk_client.c:2425 src/winmain.c:364 src/winmain.c:373
 msgid "dopewars"
 msgstr ""
 
 #. Caption of button in main window to start a new game
-#: src/gui_client/gtk_client.c:2506
+#: src/gui_client/gtk_client.c:2536
 #, fuzzy
 #| msgid "New Game"
 msgid "_New Game..."
 msgstr "Nytt spel"
 
 #. Credits labels in GTK+ 'about' dialog
-#: src/gui_client/gtk_client.c:2581
+#: src/gui_client/gtk_client.c:2611
 msgid "English Translation"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2581
+#: src/gui_client/gtk_client.c:2611
 msgid "Ben Webb"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2582
+#: src/gui_client/gtk_client.c:2612
 msgid "Icons and graphics"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2583 src/gui_client/optdialog.c:1039
+#: src/gui_client/gtk_client.c:2613 src/gui_client/optdialog.c:1055
 msgid "Sounds"
 msgstr "Ljud"
 
-#: src/gui_client/gtk_client.c:2584
+#: src/gui_client/gtk_client.c:2614
 msgid "Drug Dealing and Research"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2585
+#: src/gui_client/gtk_client.c:2615
 msgid "Play Testing"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2586
+#: src/gui_client/gtk_client.c:2616
 msgid "Extensive Play Testing"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2588
+#: src/gui_client/gtk_client.c:2618
 msgid "Constructive Criticism"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2590
+#: src/gui_client/gtk_client.c:2620
 msgid "Unconstructive Criticism"
 msgstr ""
 
 #. Title of GTK+ 'about' dialog
-#: src/gui_client/gtk_client.c:2598
+#: src/gui_client/gtk_client.c:2628
 msgid "About dopewars"
 msgstr "Om dopewars"
 
 #. Main content of GTK+ 'about' dialog
-#: src/gui_client/gtk_client.c:2609
+#: src/gui_client/gtk_client.c:2639
 msgid ""
 "Based on John E. Dell's old Drug Wars game, dopewars is a simulation of an\n"
 "imaginary drug market.  dopewars is an All-American game which features\n"
@@ -2335,7 +2335,7 @@ msgid ""
 msgstr ""
 
 #. Version and copyright notice in GTK+ 'about' dialog
-#: src/gui_client/gtk_client.c:2622
+#: src/gui_client/gtk_client.c:2652
 #, c-format
 msgid ""
 "Version %s     Copyright (C) 1998-2026  Ben Webb %s\n"
@@ -2343,7 +2343,7 @@ msgid ""
 msgstr ""
 
 #. Label at the bottom of GTK+ 'about' dialog
-#: src/gui_client/gtk_client.c:2651
+#: src/gui_client/gtk_client.c:2682
 msgid ""
 "\n"
 "For information on the command line options, type dopewars -h at your\n"
@@ -2351,95 +2351,95 @@ msgid ""
 "options.\n"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2658
+#: src/gui_client/gtk_client.c:2689
 msgid "Local HTML documentation"
 msgstr "Lokal HTML-dokumentation"
 
 #. Title of loan shark dialog - (%Tde="The Loan Shark" by default)
-#: src/gui_client/gtk_client.c:2716 src/gui_client/gtk_client.c:2772
+#: src/gui_client/gtk_client.c:2746 src/gui_client/gtk_client.c:2802
 msgid "%/LoanShark window title/%Tde"
 msgstr ""
 
 #. Title of bank dialog - (%Tde="The Bank" by default)
-#: src/gui_client/gtk_client.c:2723 src/gui_client/gtk_client.c:2776
+#: src/gui_client/gtk_client.c:2753 src/gui_client/gtk_client.c:2806
 msgid "%/BankName window title/%Tde"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2732
+#: src/gui_client/gtk_client.c:2762
 msgid "You must enter a positive amount of money!"
 msgstr ""
 
-#: src/gui_client/gtk_client.c:2735
+#: src/gui_client/gtk_client.c:2765
 msgid "There isn't that much money available..."
 msgstr ""
 
 #. Display of player's cash in bank or loan shark dialog
-#: src/gui_client/gtk_client.c:2792
+#: src/gui_client/gtk_client.c:2822
 msgid "Cash: %P"
 msgstr "Kontanter: %P"
 
 #. Display of player's debt in loan shark dialog
-#: src/gui_client/gtk_client.c:2798
+#: src/gui_client/gtk_client.c:2828
 msgid "Debt: %P"
 msgstr "Skuld: %P"
 
 #. Display of player's bank balance in bank dialog
-#: src/gui_client/gtk_client.c:2801
+#: src/gui_client/gtk_client.c:2831
 msgid "Bank: %P"
 msgstr "Bank: %P"
 
 #. Prompt for paying back a loan
-#: src/gui_client/gtk_client.c:2809
+#: src/gui_client/gtk_client.c:2839
 msgid "Pay back:"
 msgstr "Betala tillbaka:"
 
 #. Radio button selected if you want to pay money into the bank
-#: src/gui_client/gtk_client.c:2813
+#: src/gui_client/gtk_client.c:2843
 msgid "Deposit"
 msgstr "Sätt in"
 
-#: src/gui_client/gtk_client.c:2819
+#: src/gui_client/gtk_client.c:2849
 msgid "Withdraw"
 msgstr "Ta ut"
 
 #. Button to pay back the entire loan/debt
-#: src/gui_client/gtk_client.c:2851
+#: src/gui_client/gtk_client.c:2881
 msgid "Pay all"
 msgstr "Betala allt"
 
 #. Title of player list dialog
-#: src/gui_client/gtk_client.c:2883
+#: src/gui_client/gtk_client.c:2913
 msgid "Player List"
 msgstr "Spelarlista"
 
 #. Title of talk dialog
-#: src/gui_client/gtk_client.c:2995
+#: src/gui_client/gtk_client.c:3025
 msgid "Talk to player(s)"
 msgstr "Prata med spelare"
 
 #. Checkbutton set if you want to talk to all players
-#: src/gui_client/gtk_client.c:3017
+#: src/gui_client/gtk_client.c:3047
 msgid "Talk to all players"
 msgstr "Prata med alla spelare"
 
 #. Prompt for you to enter the message to be sent to other players
-#: src/gui_client/gtk_client.c:3023
+#: src/gui_client/gtk_client.c:3053
 msgid "Message:-"
 msgstr "Meddelande:-"
 
 #. Button to send a message to other players
-#: src/gui_client/gtk_client.c:3039
+#: src/gui_client/gtk_client.c:3069
 msgid "Send"
 msgstr "Skicka"
 
 #. Title of dialog to select a player to spy on
-#: src/gui_client/gtk_client.c:3168
+#: src/gui_client/gtk_client.c:3198
 msgid "Spy On Player"
 msgstr ""
 
 #. Informative text for "spy on player" dialog. (%tde = "bitch",
 #. "bitch", "guns", "drugs", respectively, by default)
-#: src/gui_client/gtk_client.c:3172
+#: src/gui_client/gtk_client.c:3202
 #, c-format
 msgid ""
 "Please choose the player to spy on. Your %tde will\n"
@@ -2450,13 +2450,13 @@ msgid ""
 msgstr ""
 
 #. Title of dialog to select a player to tip the cops off to
-#: src/gui_client/gtk_client.c:3187
+#: src/gui_client/gtk_client.c:3217
 msgid "Tip Off The Cops"
 msgstr ""
 
 #. Informative text for "tip off cops" dialog. (%tde = "bitch",
 #. "bitch", "guns", "drugs", respectively, by default)
-#: src/gui_client/gtk_client.c:3191
+#: src/gui_client/gtk_client.c:3221
 #, c-format
 msgid ""
 "Please choose the player to tip off the cops to. Your %tde will\n"
@@ -2466,13 +2466,13 @@ msgid ""
 msgstr ""
 
 #. Title of dialog to sack a bitch (%Tde = "Bitch" by default)
-#: src/gui_client/gtk_client.c:3242
+#: src/gui_client/gtk_client.c:3272
 msgid "%/Sack Bitch dialog title/Sack %Tde"
 msgstr "Sparka %Tde"
 
 #. Confirmation message for sacking a bitch. (%tde = "guns", "drugs",
 #. "bitch", respectively, by default)
-#: src/gui_client/gtk_client.c:3247
+#: src/gui_client/gtk_client.c:3277
 #, c-format
 msgid ""
 "Are you sure? (Any %tde or %tde carried\n"
@@ -2481,50 +2481,50 @@ msgstr ""
 
 #. Column titles for display of drugs/guns carried or available for
 #. purchase
-#: src/gui_client/gtk_client.c:3278 src/gui_client/optdialog.c:678
+#: src/gui_client/gtk_client.c:3308 src/gui_client/optdialog.c:689
 msgid "Name"
 msgstr "Namn"
 
-#: src/gui_client/gtk_client.c:3279 src/gui_client/optdialog.c:828
+#: src/gui_client/gtk_client.c:3309 src/gui_client/optdialog.c:840
 msgid "Price"
 msgstr "Pris"
 
-#: src/gui_client/gtk_client.c:3280
+#: src/gui_client/gtk_client.c:3310
 msgid "Number"
 msgstr "Antal"
 
 #. Button titles for buying/selling/dropping guns or drugs
-#: src/gui_client/gtk_client.c:3283
+#: src/gui_client/gtk_client.c:3313
 msgid "_Buy ->"
 msgstr "_Köp ->"
 
-#: src/gui_client/gtk_client.c:3284
+#: src/gui_client/gtk_client.c:3314
 msgid "<- _Sell"
 msgstr "<- _Sälj"
 
-#: src/gui_client/gtk_client.c:3285
+#: src/gui_client/gtk_client.c:3315
 msgid "_Drop <-"
 msgstr "_Släng <-"
 
 #. Title of the display of available drugs/guns (%Tde = "Guns" or
 #. "Drugs" by default)
-#: src/gui_client/gtk_client.c:3292
+#: src/gui_client/gtk_client.c:3322
 msgid "%Tde here"
 msgstr "%Tde här"
 
 #. Title of the display of carried drugs/guns (%Tde = "Guns" or "Drugs"
 #. by default)
-#: src/gui_client/gtk_client.c:3298
+#: src/gui_client/gtk_client.c:3328
 msgid "%Tde carried"
 msgstr "%Tde medförda"
 
 #. Title of dialog for changing a player's name
-#: src/gui_client/gtk_client.c:3419
+#: src/gui_client/gtk_client.c:3449
 msgid "Change Name"
 msgstr ""
 
 #. Informational text to prompt the player to change his/her name
-#: src/gui_client/gtk_client.c:3432
+#: src/gui_client/gtk_client.c:3462
 msgid ""
 "Unfortunately, somebody else is already using \"your\" name. Please change "
 "it:-"
@@ -2532,223 +2532,223 @@ msgstr ""
 
 #. Title of 'gun shop' dialog in GTK+ client (%Tde="Dan's House of Guns"
 #. by default)
-#: src/gui_client/gtk_client.c:3488
+#: src/gui_client/gtk_client.c:3518
 msgid "%/GTK GunShop window title/%Tde"
 msgstr ""
 
 #. Title of window to display reports from spies with other players
-#: src/gui_client/gtk_client.c:3558
+#: src/gui_client/gtk_client.c:3588
 msgid "Spy reports"
 msgstr "Spionrapporter"
 
-#: src/gui_client/optdialog.c:421
+#: src/gui_client/optdialog.c:432
 #, c-format
 msgid "New %s"
 msgstr "Ny %s"
 
-#: src/gui_client/optdialog.c:604
+#: src/gui_client/optdialog.c:615
 msgid "Select sound file"
 msgstr "Välj ljudfil"
 
-#: src/gui_client/optdialog.c:729
+#: src/gui_client/optdialog.c:741
 msgid "New"
 msgstr "Ny"
 
-#: src/gui_client/optdialog.c:735
+#: src/gui_client/optdialog.c:747
 msgid "Delete"
 msgstr "Ta bort"
 
-#: src/gui_client/optdialog.c:745
+#: src/gui_client/optdialog.c:757
 msgid "Up"
 msgstr "Upp"
 
-#: src/gui_client/optdialog.c:753
+#: src/gui_client/optdialog.c:765
 msgid "Down"
 msgstr "Ned"
 
-#: src/gui_client/optdialog.c:814
+#: src/gui_client/optdialog.c:826
 msgid "Police presence"
 msgstr "Polisnärvaro"
 
-#: src/gui_client/optdialog.c:815
+#: src/gui_client/optdialog.c:827
 msgid "Minimum no. of drugs"
 msgstr "Minsta antal droger"
 
-#: src/gui_client/optdialog.c:816
+#: src/gui_client/optdialog.c:828
 msgid "Maximum no. of drugs"
 msgstr "Största antal droger"
 
-#: src/gui_client/optdialog.c:820
+#: src/gui_client/optdialog.c:832
 msgid "Minimum normal price"
 msgstr "Lägsta normalpris"
 
-#: src/gui_client/optdialog.c:821
+#: src/gui_client/optdialog.c:833
 msgid "Maximum normal price"
 msgstr "Högsta normalpris"
 
-#: src/gui_client/optdialog.c:822
+#: src/gui_client/optdialog.c:834
 msgid "Can be specially cheap"
 msgstr "Kan vara extra billig"
 
-#: src/gui_client/optdialog.c:823
+#: src/gui_client/optdialog.c:835
 msgid "Cheap string"
 msgstr "Billig sträng"
 
-#: src/gui_client/optdialog.c:824
+#: src/gui_client/optdialog.c:836
 msgid "Can be specially expensive"
 msgstr "Kan vara extra dyr"
 
-#: src/gui_client/optdialog.c:829
+#: src/gui_client/optdialog.c:841
 msgid "Inventory space"
 msgstr "Inventarieutrymme"
 
-#: src/gui_client/optdialog.c:830
+#: src/gui_client/optdialog.c:842
 msgid "Damage"
 msgstr "Skada"
 
-#: src/gui_client/optdialog.c:834
+#: src/gui_client/optdialog.c:846
 msgid "Name of one deputy"
 msgstr "Namn på en polisassistent"
 
-#: src/gui_client/optdialog.c:835
+#: src/gui_client/optdialog.c:847
 msgid "Name of several deputies"
 msgstr "Namn på flera polisassistenter"
 
-#: src/gui_client/optdialog.c:836
+#: src/gui_client/optdialog.c:848
 msgid "Minimum no. of deputies"
 msgstr "Minsta antal polisassistenter"
 
-#: src/gui_client/optdialog.c:837
+#: src/gui_client/optdialog.c:849
 msgid "Maximum no. of deputies"
 msgstr "Största antal polisassistenter"
 
-#: src/gui_client/optdialog.c:838
+#: src/gui_client/optdialog.c:850
 msgid "Cop armor"
 msgstr "Polispansar"
 
-#: src/gui_client/optdialog.c:839
+#: src/gui_client/optdialog.c:851
 msgid "Deputy armor"
 msgstr "Assistentpansar"
 
-#: src/gui_client/optdialog.c:847
+#: src/gui_client/optdialog.c:859
 msgid "Options"
 msgstr "Inställningar"
 
-#: src/gui_client/optdialog.c:863
+#: src/gui_client/optdialog.c:876
 msgid "Remove drug references"
 msgstr "Ta bort drogreferenser"
 
-#: src/gui_client/optdialog.c:866
+#: src/gui_client/optdialog.c:879
 msgid "Unicode config file"
 msgstr "Unicode-konfigurationsfil"
 
-#: src/gui_client/optdialog.c:871
+#: src/gui_client/optdialog.c:885
 msgid "Game length (turns)"
 msgstr "Spellängd (omgångar)"
 
-#: src/gui_client/optdialog.c:876
+#: src/gui_client/optdialog.c:890
 msgid "Starting cash"
 msgstr "Startkontanter"
 
-#: src/gui_client/optdialog.c:881
+#: src/gui_client/optdialog.c:895
 msgid "Starting debt"
 msgstr "Startskuld"
 
-#: src/gui_client/optdialog.c:886
+#: src/gui_client/optdialog.c:900
 msgid "Currency symbol"
 msgstr "Valutasymbol"
 
-#: src/gui_client/optdialog.c:890
+#: src/gui_client/optdialog.c:904
 msgid "Symbol prefixes prices"
 msgstr "Symbol före priser"
 
-#: src/gui_client/optdialog.c:893
+#: src/gui_client/optdialog.c:907
 msgid "Name of one bitch"
 msgstr "Namn på en bitch"
 
-#: src/gui_client/optdialog.c:898
+#: src/gui_client/optdialog.c:912
 msgid "Name of several bitches"
 msgstr "Namn på flera bitchar"
 
-#: src/gui_client/optdialog.c:904
+#: src/gui_client/optdialog.c:918
 msgid "Web browser"
 msgstr "Webbläsare"
 
-#: src/gui_client/optdialog.c:911
+#: src/gui_client/optdialog.c:925
 msgid "General"
 msgstr "Allmänt"
 
-#: src/gui_client/optdialog.c:917
+#: src/gui_client/optdialog.c:931
 msgid "Locations"
 msgstr "Platser"
 
-#: src/gui_client/optdialog.c:932
+#: src/gui_client/optdialog.c:946
 msgid "Expensive string 1"
 msgstr "Dyr sträng 1"
 
-#: src/gui_client/optdialog.c:937
+#: src/gui_client/optdialog.c:951
 msgid "Expensive string 2"
 msgstr "Dyr sträng 2"
 
-#: src/gui_client/optdialog.c:943
+#: src/gui_client/optdialog.c:957
 msgid "Drugs"
 msgstr "Droger"
 
-#: src/gui_client/optdialog.c:948
+#: src/gui_client/optdialog.c:962
 msgid "Guns"
 msgstr "Vapen"
 
-#: src/gui_client/optdialog.c:953
+#: src/gui_client/optdialog.c:967
 msgid "Cops"
 msgstr "Poliser"
 
-#: src/gui_client/optdialog.c:962
+#: src/gui_client/optdialog.c:976
 msgid "Server reports to metaserver"
 msgstr "Servern rapporterar till metaservern"
 
-#: src/gui_client/optdialog.c:966
+#: src/gui_client/optdialog.c:980
 msgid "Minimize to System Tray"
 msgstr ""
 
-#: src/gui_client/optdialog.c:970
+#: src/gui_client/optdialog.c:984
 msgid "Metaserver URL"
 msgstr "Metaserver-URL"
 
-#: src/gui_client/optdialog.c:975 src/gui_client/newgamedia.c:460
+#: src/gui_client/optdialog.c:989 src/gui_client/newgamedia.c:461
 msgid "Comment"
 msgstr "Kommentar"
 
-#: src/gui_client/optdialog.c:980
+#: src/gui_client/optdialog.c:994
 msgid "MOTD (welcome message)"
 msgstr "Dagens meddelande (välkomstmeddelande)"
 
 #. Column titles of metaserver information
-#: src/gui_client/optdialog.c:986 src/gui_client/newgamedia.c:456
-#: src/gui_client/newgamedia.c:625
+#: src/gui_client/optdialog.c:1000 src/gui_client/newgamedia.c:457
+#: src/gui_client/newgamedia.c:626
 msgid "Server"
 msgstr "Server"
 
-#: src/gui_client/optdialog.c:993
+#: src/gui_client/optdialog.c:1007
 msgid "Sound name"
 msgstr "Ljudnamn"
 
-#: src/gui_client/optdialog.c:994
+#: src/gui_client/optdialog.c:1008
 msgid "Description"
 msgstr "Beskrivning"
 
-#: src/gui_client/optdialog.c:1020
+#: src/gui_client/optdialog.c:1035
 msgid "Sound file"
 msgstr "Ljudfil"
 
-#: src/gui_client/optdialog.c:1027
+#: src/gui_client/optdialog.c:1043
 msgid "Browse..."
 msgstr "Bläddra..."
 
-#: src/gui_client/optdialog.c:1032
+#: src/gui_client/optdialog.c:1048
 msgid "Play"
 msgstr "Spela"
 
-#: src/gui_client/optdialog.c:1056
+#: src/gui_client/optdialog.c:1072
 msgid "_Help"
 msgstr "_Hjälp"
 
@@ -2757,7 +2757,7 @@ msgid "You can't start the game without giving a name first!"
 msgstr ""
 
 #. Title of 'New Game' dialog
-#: src/gui_client/newgamedia.c:73 src/gui_client/newgamedia.c:540
+#: src/gui_client/newgamedia.c:73 src/gui_client/newgamedia.c:541
 msgid "New Game"
 msgstr "Nytt spel"
 
@@ -2765,120 +2765,120 @@ msgstr "Nytt spel"
 msgid "Status: Waiting for user input"
 msgstr "Status: Väntar på inmatning"
 
-#: src/gui_client/newgamedia.c:114 src/gui_client/newgamedia.c:373
+#: src/gui_client/newgamedia.c:114 src/gui_client/newgamedia.c:374
 #, c-format
 msgid "Status: ERROR: %s"
 msgstr "Status: FEL: %s"
 
-#: src/gui_client/newgamedia.c:181 src/AIPlayer.c:72
+#: src/gui_client/newgamedia.c:182 src/AIPlayer.c:72
 msgid "Connection closed by remote host"
 msgstr "Anslutningen stängdes av fjärrvärden"
 
 #. Error: GTK+ client could not connect to the given dopewars server
-#: src/gui_client/newgamedia.c:185
+#: src/gui_client/newgamedia.c:186
 #, c-format
 msgid "Status: Could not connect (%s)"
 msgstr "Status: Kunde inte ansluta (%s)"
 
 #. Message displayed during the attempted connect to a dopewars server
 #. Message displayed during the attempted connect to the metaserver
-#: src/gui_client/newgamedia.c:213 src/gui_client/newgamedia.c:367
+#: src/gui_client/newgamedia.c:214 src/gui_client/newgamedia.c:368
 #, c-format
 msgid "Status: Attempting to contact %s..."
 msgstr "Status: Försöker kontakta %s..."
 
 #. Displayed if we don't know how many players are logged on to a
 #. server
-#: src/gui_client/newgamedia.c:289
+#: src/gui_client/newgamedia.c:290
 msgid "Unknown"
 msgstr ""
 
 #. e.g. "5 of 20" means 5 players are logged on to a server, out of
 #. a maximum of 20
-#: src/gui_client/newgamedia.c:293
+#: src/gui_client/newgamedia.c:294
 #, c-format
 msgid "%d of %d"
 msgstr ""
 
 #. Tell the user that we've successfully connected to a SOCKS server,
 #. and are now ready to tell it to initiate the "real" connection
-#: src/gui_client/newgamedia.c:326
+#: src/gui_client/newgamedia.c:327
 #, c-format
 msgid "Status: Connected to SOCKS server %s..."
 msgstr ""
 
 #. Tell the user that the SOCKS server is asking us for a username
 #. and password
-#: src/gui_client/newgamedia.c:334
+#: src/gui_client/newgamedia.c:335
 msgid "Status: Authenticating with SOCKS server"
 msgstr ""
 
 #. Tell the user that all necessary SOCKS authentication has been
 #. completed, and now we're going to try to have it connect to
 #. the final destination
-#: src/gui_client/newgamedia.c:341
+#: src/gui_client/newgamedia.c:342
 #, c-format
 msgid "Status: Asking SOCKS for connect to %s..."
 msgstr ""
 
-#: src/gui_client/newgamedia.c:457 src/gui_client/newgamedia.c:604
+#: src/gui_client/newgamedia.c:458 src/gui_client/newgamedia.c:605
 msgid "Port"
 msgstr "Port"
 
-#: src/gui_client/newgamedia.c:458
+#: src/gui_client/newgamedia.c:459
 msgid "Version"
 msgstr ""
 
-#: src/gui_client/newgamedia.c:459
+#: src/gui_client/newgamedia.c:460
 msgid "Players"
 msgstr ""
 
 #. Prompt for player's name in 'New
 #. Game' dialog
-#: src/gui_client/newgamedia.c:557
+#: src/gui_client/newgamedia.c:558
 msgid "Hey dude, what's your _name?"
 msgstr ""
 
 #. Prompt for hostname to connect to in GTK+ new game dialog
-#: src/gui_client/newgamedia.c:585
+#: src/gui_client/newgamedia.c:586
 msgid "Host name"
 msgstr "Värdnamn"
 
 #. Button to connect to a named dopewars server
-#: src/gui_client/newgamedia.c:617 src/gui_client/newgamedia.c:671
+#: src/gui_client/newgamedia.c:618 src/gui_client/newgamedia.c:672
 msgid "_Connect"
 msgstr "_Anslut"
 
 #. Checkbox to activate 'antique mode' in single-player games
-#: src/gui_client/newgamedia.c:634
+#: src/gui_client/newgamedia.c:635
 msgid "_Antique mode"
 msgstr ""
 
 #. Button to start a new single-player (standalone, non-network) game
-#: src/gui_client/newgamedia.c:641
+#: src/gui_client/newgamedia.c:642
 msgid "_Start single-player game"
 msgstr ""
 
 #. Title of 'New Game' dialog notebook tab for single-player mode
-#: src/gui_client/newgamedia.c:648
+#: src/gui_client/newgamedia.c:649
 msgid "Single player"
 msgstr "En spelare"
 
 #. Button to update metaserver information
-#: src/gui_client/newgamedia.c:665
+#: src/gui_client/newgamedia.c:666
 msgid "_Refresh"
 msgstr ""
 
 #. Title of Metaserver notebook tab in New Game dialog
-#: src/gui_client/newgamedia.c:684
+#: src/gui_client/newgamedia.c:685
 msgid "Metaserver"
 msgstr ""
 
-#: src/gui_client/newgamedia.c:764
+#: src/gui_client/newgamedia.c:765
 msgid "SOCKS Authentication Required"
 msgstr ""
 
-#: src/gtkport/gtkport.c:5918
+#: src/gtkport/gtkport.c:5975
 msgid "_Select"
 msgstr ""
 
@@ -2894,11 +2894,11 @@ msgid ""
 msgstr ""
 
 #. Title of dopewars server window (if used)
-#: src/winmain.c:330 src/serverside.c:1815
+#: src/winmain.c:329 src/serverside.c:1821
 msgid "dopewars server"
 msgstr ""
 
-#: src/winmain.c:341
+#: src/winmain.c:340
 msgid ""
 "This binary has been compiled without networking support, and thus cannot "
 "run\n"
@@ -2907,7 +2907,7 @@ msgid ""
 msgstr ""
 
 #. Title of the Windows window used for AI player output
-#: src/winmain.c:351
+#: src/winmain.c:350
 msgid "dopewars AI"
 msgstr ""
 
@@ -2961,7 +2961,7 @@ msgstr ""
 msgid "Failed to connect to metaserver at %s (%s)"
 msgstr ""
 
-#: src/serverside.c:182 src/serverside.c:1192
+#: src/serverside.c:182 src/serverside.c:1196
 #, c-format
 msgid "MetaServer: %s"
 msgstr ""
@@ -2976,33 +2976,35 @@ msgstr ""
 msgid "Waiting for connect to metaserver at %s..."
 msgstr ""
 
-#: src/serverside.c:312
+#: src/serverside.c:314
+#, c-format
 msgid ""
 "You appear to be using an extremely old (version 1.4.x) client.^While this "
 "will probably work, many of the newer features^will be unsupported. Get the "
 "latest version from the^dopewars website, %s."
 msgstr ""
 
-#: src/serverside.c:321
+#: src/serverside.c:325
+#, c-format
 msgid ""
 "Warning: your client is too old to support all of this^server's features. "
 "For the full \"experience\", get^the latest version of dopewars from "
 "the^website, %s."
 msgstr ""
 
-#: src/serverside.c:356
+#: src/serverside.c:362
 #, c-format
 msgid "Ignoring pre-join command '%c'"
 msgstr ""
 
-#: src/serverside.c:430
+#: src/serverside.c:436
 #, c-format
 msgid "MaxClients (%d) exceeded - dropping connection"
 msgstr ""
 
 #. Message sent to a player if the
 #. server is full
-#: src/serverside.c:436
+#: src/serverside.c:442
 msgid ""
 "Sorry, but this server has a limit of 1 player, which has been "
 "reached.^Please try connecting again later."
@@ -3010,7 +3012,7 @@ msgstr ""
 
 #. Message sent to a player if the
 #. server is full
-#: src/serverside.c:443
+#: src/serverside.c:449
 #, c-format
 msgid ""
 "Sorry, but this server has a limit of %d players, which has been "
@@ -3020,243 +3022,243 @@ msgstr ""
 #. A player changed their name during the game (unusual, and not
 #. really properly supported anyway) - notify all players of the
 #. change
-#: src/serverside.c:459
+#: src/serverside.c:465
 #, c-format
 msgid "%s will now be known as %s"
 msgstr ""
 
-#: src/serverside.c:474
+#: src/serverside.c:480
 #, c-format
 msgid "%s: DENIED jet to invalid location %s"
 msgstr ""
 
 #. Message displayed when a player reaches their maximum number of
 #. turns
-#: src/serverside.c:493
+#: src/serverside.c:499
 msgid "Your dealing time is up..."
 msgstr ""
 
 #. A player has tried to jet to a new location, but we don't allow
 #. them to. (e.g. they're still fighting someone, or they're
 #. supposed to be dead)
-#: src/serverside.c:512
+#: src/serverside.c:518
 #, c-format
 msgid "%s: DENIED jet to %s"
 msgstr ""
 
-#: src/serverside.c:571
+#: src/serverside.c:580
 #, c-format
 msgid "%s now spying on %s"
 msgstr ""
 
-#: src/serverside.c:580
+#: src/serverside.c:589
 #, c-format
 msgid "%s spy on %s: DENIED"
 msgstr ""
 
-#: src/serverside.c:587
+#: src/serverside.c:596
 #, c-format
 msgid "%s tipped off the cops to %s"
 msgstr ""
 
-#: src/serverside.c:596
+#: src/serverside.c:605
 #, c-format
 msgid "%s tipoff about %s: DENIED"
 msgstr ""
 
-#: src/serverside.c:612
+#: src/serverside.c:621
 #, c-format
 msgid "Unknown message: %s:%c:%s:%s"
 msgstr ""
 
-#: src/serverside.c:784
+#: src/serverside.c:793
 #, c-format
 msgid "Maintaining pid file %s"
 msgstr ""
 
-#: src/serverside.c:790
+#: src/serverside.c:799
 #, c-format
 msgid "Cannot create pid file %s: %s"
 msgstr ""
 
-#: src/serverside.c:838
+#: src/serverside.c:842
 #, c-format
 msgid "Cannot create server (listening) socket (%s) Aborting."
 msgstr ""
 
-#: src/serverside.c:856
+#: src/serverside.c:860
 #, c-format
 msgid "Cannot bind to port %u (%s) Aborting."
 msgstr ""
 
-#: src/serverside.c:864
+#: src/serverside.c:868
 msgid "Cannot listen to network socket. Aborting."
 msgstr ""
 
-#: src/serverside.c:870
+#: src/serverside.c:874
 #, c-format
 msgid ""
 "dopewars server version %s ready and waiting for connections on port %d."
 msgstr ""
 
 #. Warning messages displayed if we fail to trap various signals
-#: src/serverside.c:883
+#: src/serverside.c:887
 msgid "Cannot install SIGUSR1 interrupt handler!"
 msgstr ""
 
-#: src/serverside.c:889
+#: src/serverside.c:893
 msgid "Cannot install SIGHUP interrupt handler!"
 msgstr ""
 
-#: src/serverside.c:895
+#: src/serverside.c:899
 msgid "Cannot install SIGINT interrupt handler!"
 msgstr ""
 
-#: src/serverside.c:898
+#: src/serverside.c:902
 msgid "Cannot install SIGTERM interrupt handler!"
 msgstr ""
 
-#: src/serverside.c:903
+#: src/serverside.c:907
 msgid "Cannot install pipe handler!"
 msgstr ""
 
-#: src/serverside.c:967
+#: src/serverside.c:971
 #, c-format
 msgid "Configuration file saved OK as %s\n"
 msgstr ""
 
-#: src/serverside.c:1001
+#: src/serverside.c:1005
 msgid "Users currently logged on:-\n"
 msgstr ""
 
-#: src/serverside.c:1009
+#: src/serverside.c:1013
 msgid "No users currently logged on!\n"
 msgstr ""
 
-#: src/serverside.c:1013
+#: src/serverside.c:1017
 #, c-format
 msgid "Pushing %s\n"
 msgstr ""
 
-#: src/serverside.c:1016 src/serverside.c:1030
+#: src/serverside.c:1020 src/serverside.c:1034
 msgid "No such user!\n"
 msgstr ""
 
 #. The named user has been removed from the server following
 #. a "kill" command
-#: src/serverside.c:1022
+#: src/serverside.c:1026
 #, c-format
 msgid "%s killed\n"
 msgstr ""
 
-#: src/serverside.c:1032
+#: src/serverside.c:1036
 msgid "Unknown command - try \"help\" for help...\n"
 msgstr ""
 
-#: src/serverside.c:1052
+#: src/serverside.c:1056
 #, c-format
 msgid "accept() failed: %s"
 msgstr ""
 
-#: src/serverside.c:1059
+#: src/serverside.c:1063
 #, c-format
 msgid "Dropping connection from %s: descriptor %d >= FD_SETSIZE"
 msgstr ""
 
-#: src/serverside.c:1072
+#: src/serverside.c:1076
 #, c-format
 msgid "Dropping connection from %s: too many open connections (%d)"
 msgstr ""
 
-#: src/serverside.c:1077
+#: src/serverside.c:1081
 #, c-format
 msgid "got connection from %s"
 msgstr ""
 
-#: src/serverside.c:1092
+#: src/serverside.c:1096
 msgid "dopewars server terminating."
 msgstr ""
 
-#: src/serverside.c:1102
+#: src/serverside.c:1106
 #, c-format
 msgid "%s leaves the server!"
 msgstr ""
 
-#: src/serverside.c:1195
+#: src/serverside.c:1199
 msgid "MetaServer: (closed)"
 msgstr ""
 
-#: src/serverside.c:1298
+#: src/serverside.c:1304
 msgid ""
 "Could not set up Unix domain socket for admin connections - check "
 "permissions on /tmp!"
 msgstr ""
 
-#: src/serverside.c:1416
+#: src/serverside.c:1422
 #, c-format
 msgid ""
 "dopewars server version %s ready for admin commands; try \"help\" for help"
 msgstr ""
 
-#: src/serverside.c:1419
+#: src/serverside.c:1425
 msgid "New admin connection"
 msgstr ""
 
-#: src/serverside.c:1433
+#: src/serverside.c:1439
 #, c-format
 msgid "Admin command: %s"
 msgstr ""
 
-#: src/serverside.c:1439
+#: src/serverside.c:1445
 msgid "Admin connection closed"
 msgstr ""
 
-#: src/serverside.c:1698 src/serverside.c:1717 src/serverside.c:1724
-#: src/serverside.c:1862
+#: src/serverside.c:1704 src/serverside.c:1723 src/serverside.c:1730
+#: src/serverside.c:1868
 msgid "Failed to set NT Service status"
 msgstr ""
 
-#: src/serverside.c:1704
+#: src/serverside.c:1710
 msgid "Failed to post service notification message"
 msgstr ""
 
-#: src/serverside.c:1713
+#: src/serverside.c:1719
 msgid "Failed to register service handler"
 msgstr ""
 
-#: src/serverside.c:1739
+#: src/serverside.c:1745
 msgid "Failed to start NT Service"
 msgstr ""
 
-#: src/serverside.c:1826
+#: src/serverside.c:1832
 msgid "Command:"
 msgstr ""
 
-#: src/serverside.c:2045
+#: src/serverside.c:2064
 #, c-format
 msgid "Error reading scores from %s."
 msgstr ""
 
-#: src/serverside.c:2050
+#: src/serverside.c:2069
 #, c-format
 msgid ""
 "The high score file %s has been converted to the new format.\n"
 "A backup of the old file has been created as %s.\n"
 msgstr ""
 
-#: src/serverside.c:2058
+#: src/serverside.c:2077
 #, c-format
 msgid ""
 "Cannot create backup (%s) of the\n"
 "high score file: %s."
 msgstr ""
 
-#: src/serverside.c:2067
+#: src/serverside.c:2086
 #, c-format
 msgid "Cannot open high score file %s: %s."
 msgstr ""
 
-#: src/serverside.c:2172
+#: src/serverside.c:2191
 #, c-format
 msgid ""
 "Cannot open high score file %s.\n"
@@ -3265,7 +3267,7 @@ msgid ""
 "-f command line option."
 msgstr ""
 
-#: src/serverside.c:2186
+#: src/serverside.c:2205
 #, c-format
 msgid ""
 "%s does not appear to be a valid\n"
@@ -3275,234 +3277,234 @@ msgid ""
 "from the command line."
 msgstr ""
 
-#: src/serverside.c:2196
+#: src/serverside.c:2215
 msgid ""
 "Errors were encountered during the reading of the configuration file.\n"
 "As as result, some settings may not work as expected. Please consult the\n"
 "file \"dopewars-log.txt\" for further details."
 msgstr ""
 
-#: src/serverside.c:2201
+#: src/serverside.c:2220
 msgid ""
 "Errors were encountered during the reading of the configuration\n"
 "file. As a result, some settings may not work as expected. Please see the\n"
 "messages on standard output for further details."
 msgstr ""
 
-#: src/serverside.c:2278
+#: src/serverside.c:2297
 #, c-format
 msgid "Unable to read high score file %s"
 msgstr ""
 
-#: src/serverside.c:2308
+#: src/serverside.c:2327
 msgid "Congratulations! You made the high scores!"
 msgstr ""
 
-#: src/serverside.c:2321
+#: src/serverside.c:2340
 msgid "You didn't even make the high score table..."
 msgstr ""
 
-#: src/serverside.c:2342
+#: src/serverside.c:2361
 #, c-format
 msgid "Unable to write high score file %s"
 msgstr ""
 
-#: src/serverside.c:2369
+#: src/serverside.c:2388
 msgid "(R.I.P.)"
 msgstr ""
 
-#: src/serverside.c:2412
+#: src/serverside.c:2431
 #, c-format
 msgid "%s: Tipoff from %s"
 msgstr ""
 
-#: src/serverside.c:2420
+#: src/serverside.c:2439
 #, c-format
 msgid "%s: Spy offered by %s"
 msgstr ""
 
-#: src/serverside.c:2434
+#: src/serverside.c:2453
 #, c-format
 msgid "One of your %tde was spying for %s.^The spy %s!"
 msgstr ""
 
-#: src/serverside.c:2443
+#: src/serverside.c:2462
 #, c-format
 msgid "Your spy working with %s has been discovered!^The spy %s!"
 msgstr ""
 
-#: src/serverside.c:2477
+#: src/serverside.c:2496
 #, c-format
 msgid "The lady next to you on the subway said,^ \"%s\"%s"
 msgstr ""
 
-#: src/serverside.c:2481
+#: src/serverside.c:2500
 msgid "^    (at least, you -think- that's what she said)"
 msgstr ""
 
-#: src/serverside.c:2484
+#: src/serverside.c:2503
 #, c-format
 msgid "You hear someone playing %s"
 msgstr ""
 
-#: src/serverside.c:2493 src/serverside.c:2502 src/serverside.c:2511
-#: src/serverside.c:2520
+#: src/serverside.c:2512 src/serverside.c:2521 src/serverside.c:2530
+#: src/serverside.c:2539
 #, c-format
 msgid "YN^Would you like to visit %tde?"
 msgstr ""
 
-#: src/serverside.c:2532
+#: src/serverside.c:2551
 msgid "YN^^Would you like to hire a %tde for %P?"
 msgstr ""
 
-#: src/serverside.c:2545
+#: src/serverside.c:2564
 #, c-format
 msgid "%s^%s is already here!^Do you Attack, or Evade?"
 msgstr ""
 
-#: src/serverside.c:2614
+#: src/serverside.c:2633
 msgid "No cops or guns!"
 msgstr ""
 
-#: src/serverside.c:2620
+#: src/serverside.c:2639
 msgid "Cops cannot attack other cops!"
 msgstr ""
 
-#: src/serverside.c:2661
+#: src/serverside.c:2680
 msgid "Players are already in a fight!"
 msgstr ""
 
-#: src/serverside.c:2665
+#: src/serverside.c:2684
 msgid "Cannot start fight - no guns to use!"
 msgstr ""
 
-#: src/serverside.c:2894 src/serverside.c:3157
+#: src/serverside.c:2913 src/serverside.c:3176
 msgid "You're dead! Game over."
 msgstr ""
 
-#: src/serverside.c:3089
+#: src/serverside.c:3108
 #, c-format
 msgid "%s: tipoff by %s finished OK."
 msgstr ""
 
-#: src/serverside.c:3095
+#: src/serverside.c:3114
 #, c-format
 msgid "Following your tipoff, the cops ambushed %s, who was shot dead!"
 msgstr ""
 
-#: src/serverside.c:3099
+#: src/serverside.c:3118
 #, c-format
 msgid "Following your tipoff, the cops ambushed %s, who escaped with %d %tde. "
 msgstr ""
 
-#: src/serverside.c:3165
+#: src/serverside.c:3184
 msgid "YN^Do you pay a doctor %P to sew you up?"
 msgstr ""
 
-#: src/serverside.c:3194
+#: src/serverside.c:3213
 msgid "You were mugged in the subway!"
 msgstr ""
 
-#: src/serverside.c:3206
+#: src/serverside.c:3225
 #, c-format
 msgid "You meet a friend! He gives you %d %tde."
 msgstr ""
 
-#: src/serverside.c:3212
+#: src/serverside.c:3231
 #, c-format
 msgid "You meet a friend! You give him %d %tde."
 msgstr ""
 
 #. Debugging message: we would normally have a random drug-related
 #. event here, but "Sanitized" mode is turned on
-#: src/serverside.c:3225
+#: src/serverside.c:3244
 msgid "Sanitized away a RandomOffer"
 msgstr ""
 
-#: src/serverside.c:3230
+#: src/serverside.c:3249
 #, c-format
 msgid ""
 "Police dogs chase you for %d blocks! You dropped some %tde! That's a drag, "
 "man!"
 msgstr ""
 
-#: src/serverside.c:3247
+#: src/serverside.c:3266
 #, c-format
 msgid "You find %d %tde on a dead dude in the subway!"
 msgstr ""
 
-#: src/serverside.c:3262
+#: src/serverside.c:3281
 #, c-format
 msgid "Your mama made brownies with some of your %tde! They were great!"
 msgstr ""
 
-#: src/serverside.c:3272
+#: src/serverside.c:3291
 msgid ""
 "YN^There is some weed that smells like paraquat here!^It looks good! Will "
 "you smoke it? "
 msgstr ""
 
-#: src/serverside.c:3279
+#: src/serverside.c:3298
 #, c-format
 msgid "You stopped to %s."
 msgstr ""
 
-#: src/serverside.c:3304
+#: src/serverside.c:3323
 msgid "YN^Would you like to buy a bigger trenchcoat for %P?"
 msgstr ""
 
-#: src/serverside.c:3311
+#: src/serverside.c:3330
 msgid "YN^Hey dude! I'll help carry your %tde for a mere %P. Yes or no?"
 msgstr ""
 
-#: src/serverside.c:3324
+#: src/serverside.c:3343
 msgid "YN^Would you like to buy a %tde for %P?"
 msgstr ""
 
-#: src/serverside.c:3467 src/serverside.c:3583
+#: src/serverside.c:3491 src/serverside.c:3609
 #, c-format
 msgid "%s: offer was on behalf of %s"
 msgstr ""
 
-#: src/serverside.c:3470
+#: src/serverside.c:3494
 #, c-format
 msgid "%s has accepted your %tde!^Use the G key to contact your spy."
 msgstr ""
 
-#: src/serverside.c:3522
+#: src/serverside.c:3548
 msgid ""
 "You hallucinated for three days on the wildest trip you ever imagined!^Then "
 "you died because your brain disintegrated!"
 msgstr ""
 
-#: src/serverside.c:3554
+#: src/serverside.c:3580
 #, c-format
 msgid "Too late - %s has just left!"
 msgstr ""
 
-#: src/serverside.c:3586
+#: src/serverside.c:3612
 #, c-format
 msgid "%s has rejected your %tde!"
 msgstr ""
 
-#: src/serverside.c:3649
+#: src/serverside.c:3675
 #, c-format
 msgid "The cops spot you dropping %tde!"
 msgstr ""
 
-#: src/serverside.c:3899
+#: src/serverside.c:3933
 msgid "Sending pending updates to the metaserver..."
 msgstr ""
 
-#: src/serverside.c:3904
+#: src/serverside.c:3938
 msgid "Sending reminder message to the metaserver..."
 msgstr ""
 
-#: src/serverside.c:3913
+#: src/serverside.c:3947
 msgid "Player removed due to idle timeout"
 msgstr ""
 
-#: src/serverside.c:3926
+#: src/serverside.c:3960
 msgid "Player removed due to connect timeout"
 msgstr ""
 
@@ -3626,150 +3628,150 @@ msgstr ""
 msgid "No servers listed on metaserver"
 msgstr ""
 
-#: src/message.c:1083
+#: src/message.c:1082
 msgid "Do you run?"
 msgstr ""
 
-#: src/message.c:1086
+#: src/message.c:1085
 msgid "Do you run, or fight?"
 msgstr ""
 
-#: src/message.c:1285
+#: src/message.c:1284
 msgid "pitifully armed"
 msgstr ""
 
-#: src/message.c:1286
+#: src/message.c:1285
 msgid "lightly armed"
 msgstr ""
 
-#: src/message.c:1287
+#: src/message.c:1286
 msgid "moderately well armed"
 msgstr ""
 
-#: src/message.c:1288
+#: src/message.c:1287
 msgid "heavily armed"
 msgstr ""
 
-#: src/message.c:1288
+#: src/message.c:1287
 msgid "armed to the teeth"
 msgstr ""
 
-#: src/message.c:1292
+#: src/message.c:1291
 #, c-format
 msgid "%s - %s - is chasing you, man!"
 msgstr ""
 
-#: src/message.c:1296
+#: src/message.c:1295
 #, c-format
 msgid "%s and %d %tde - %s - are chasing you, man!"
 msgstr ""
 
-#: src/message.c:1300
+#: src/message.c:1299
 #, c-format
 msgid "%s arrives with %d %tde, %s!"
 msgstr ""
 
-#: src/message.c:1307
+#: src/message.c:1306
 #, c-format
 msgid "%s stands and takes it"
 msgstr ""
 
-#: src/message.c:1309
+#: src/message.c:1308
 msgid "You stand there like a dummy."
 msgstr ""
 
-#: src/message.c:1314
+#: src/message.c:1313
 #, c-format
 msgid "%s tries to get away, but fails."
 msgstr ""
 
-#: src/message.c:1317
+#: src/message.c:1316
 msgid "Panic! You can't get away!"
 msgstr ""
 
-#: src/message.c:1326
+#: src/message.c:1325
 #, c-format
 msgid "%s has got away to %tde!"
 msgstr ""
 
-#: src/message.c:1329
+#: src/message.c:1328
 #, c-format
 msgid "%s has got away!"
 msgstr ""
 
-#: src/message.c:1332
+#: src/message.c:1331
 msgid "You got away!"
 msgstr ""
 
-#: src/message.c:1338
+#: src/message.c:1337
 msgid "Guns reloaded..."
 msgstr ""
 
-#: src/message.c:1343
+#: src/message.c:1342
 #, c-format
 msgid "%s shoots at %s... and misses!"
 msgstr ""
 
-#: src/message.c:1346
+#: src/message.c:1345
 #, c-format
 msgid "%s shoots at you... and misses!"
 msgstr ""
 
-#: src/message.c:1349
+#: src/message.c:1348
 #, c-format
 msgid "You missed %s!"
 msgstr ""
 
-#: src/message.c:1355
+#: src/message.c:1354
 #, c-format
 msgid "%s shoots %s dead."
 msgstr ""
 
-#: src/message.c:1358
+#: src/message.c:1357
 #, c-format
 msgid "%s shoots at %s and kills a %tde!"
 msgstr ""
 
-#: src/message.c:1361
+#: src/message.c:1360
 #, c-format
 msgid "%s shoots at %s."
 msgstr ""
 
-#: src/message.c:1366
+#: src/message.c:1365
 #, c-format
 msgid "%s wasted you, man! What a drag!"
 msgstr ""
 
-#: src/message.c:1370
+#: src/message.c:1369
 #, c-format
 msgid "%s shoots at you... and kills a %tde!"
 msgstr ""
 
-#: src/message.c:1373
+#: src/message.c:1372
 #, c-format
 msgid "%s hits you, man!"
 msgstr ""
 
-#: src/message.c:1377
+#: src/message.c:1376
 #, c-format
 msgid "You killed %s!"
 msgstr ""
 
-#: src/message.c:1379
+#: src/message.c:1378
 #, c-format
 msgid "You hit %s, and killed a %tde!"
 msgstr ""
 
-#: src/message.c:1382
+#: src/message.c:1381
 #, c-format
 msgid "You hit %s!"
 msgstr ""
 
-#: src/message.c:1385
+#: src/message.c:1384
 msgid " You find %P on the body!"
 msgstr ""
 
-#: src/message.c:1387
+#: src/message.c:1386
 msgid " You loot the body!"
 msgstr ""
 
@@ -3858,7 +3860,7 @@ msgstr ""
 msgid "SOCKS error code %d"
 msgstr ""
 
-#: src/network.c:1276
+#: src/network.c:1287
 msgid "Could not init curl"
 msgstr ""
 
@@ -4031,7 +4033,7 @@ msgid ""
 "Recompile passing --enable-networking to the configure script."
 msgstr ""
 
-#: src/sound.c:193
+#: src/sound.c:198
 #, c-format
 msgid ""
 "Invalid plugin \"%s\" selected.\n"
