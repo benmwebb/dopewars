@@ -88,7 +88,10 @@ class FakeServer(object):
             self.listener = None
 
     def accept(self):
-        """Wait for the client to connect"""
+        """Wait for the client to connect (unless it already has, through
+        a FakeSocksServer)"""
+        if self.conn:
+            return
         self.listener.settimeout(self.timeout)
         sock, _ = self.listener.accept()
         self.conn = LineConnection(sock, self.timeout)
@@ -259,17 +262,18 @@ class FakeMetaServer(object):
         self.url = ('http://127.0.0.1:%d/metaserver.php'
                     % self.httpd.server_address[1])
 
-    def answer(self, terminal):
+    def answer(self, terminal=None):
         """Wait for a request, and answer it. Meanwhile, keep reading
-        what the program in `terminal` (see terminal.py) writes, so that
-        it doesn't block."""
+        what the program in `terminal` (see terminal.py), if any, writes,
+        so that it doesn't block."""
         deadline = time.monotonic() + self.timeout
         before = len(self.requests)
         while len(self.requests) == before:
             if time.monotonic() > deadline:
                 raise TimeoutError("no request to the metaserver; "
                                    "screen:\n%s" % terminal)
-            terminal.settle(0.05)
+            if terminal:
+                terminal.settle(0.05)
             self.httpd.handle_request()
 
     @staticmethod
@@ -343,3 +347,72 @@ HOSTILE_MESSAGES = [
     ('question with non-ASCII answers', '^' + C_NONE + C_QUESTION
      + 'ÄÖ^Pick one'),
 ]
+
+
+class FakeSocksServer(object):
+    """A SOCKS5 proxy that insists on a user name and password (RFC 1928
+    and 1929). Rather than connecting to the server the client asks for,
+    it hands the connection to a FakeServer. The test runs each step of
+    the negotiation itself, as the client may be waiting for the user in
+    between."""
+
+    def __init__(self, timeout=10):
+        self.timeout = timeout
+        self.listener = socket.socket()
+        self.listener.bind(('127.0.0.1', 0))
+        self.listener.listen(1)
+        self.port = self.listener.getsockname()[1]
+        self.sock = None
+        self.methods = None
+        self.user = self.password = None
+        self.host = self.dest_port = None
+
+    def close(self):
+        for s in (self.sock, self.listener):
+            if s:
+                s.close()
+        self.sock = self.listener = None
+
+    def _read(self, n):
+        data = b''
+        while len(data) < n:
+            chunk = self.sock.recv(n - len(data))
+            if not chunk:
+                raise EOFError("client closed the SOCKS connection")
+            data += chunk
+        return data
+
+    def greet(self):
+        """Accept the client and read the methods it offers. If it offers
+        user name/password authentication, ask for that, and return True;
+        otherwise reject it, as no other method is acceptable."""
+        self.listener.settimeout(self.timeout)
+        self.sock, _ = self.listener.accept()
+        self.sock.settimeout(self.timeout)
+        version, nmethods = self._read(2)
+        assert version == 5
+        self.methods = list(self._read(nmethods))
+        if 2 in self.methods:
+            self.sock.sendall(b'\x05\x02')
+            return True
+        self.sock.sendall(b'\x05\xff')
+        return False
+
+    def authenticate(self, accept=True):
+        """Read the user name and password, and accept them or not"""
+        version, = self._read(1)
+        assert version == 1
+        self.user = self._read(self._read(1)[0]).decode()
+        self.password = self._read(self._read(1)[0]).decode()
+        self.sock.sendall(b'\x01\x00' if accept else b'\x01\x01')
+
+    def connect(self, server):
+        """Read the connect request, say it succeeded, and hand the
+        connection to the FakeServer `server`"""
+        version, command, _, addrtype = self._read(4)
+        assert (version, command, addrtype) == (5, 1, 3)  # CONNECT to FQDN
+        self.host = self._read(self._read(1)[0]).decode()
+        self.dest_port = int.from_bytes(self._read(2), 'big')
+        self.sock.sendall(b'\x05\x00\x00\x01' + bytes(6))
+        server.conn = LineConnection(self.sock, server.timeout)
+        self.sock = None

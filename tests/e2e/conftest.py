@@ -19,7 +19,7 @@ import time
 import pytest
 
 import dopeproto
-from fakeserver import FakeMetaServer, FakeServer
+from fakeserver import FakeMetaServer, FakeServer, FakeSocksServer
 
 TOPDIR = os.path.abspath(os.path.join(os.path.dirname(__file__),
                                       os.pardir, os.pardir))
@@ -276,6 +276,14 @@ def server(make_server):
 def fake_server():
     """A fake server (see fakeserver.py) for testing a client"""
     s = FakeServer()
+    yield s
+    s.close()
+
+
+@pytest.fixture
+def fake_socks_server():
+    """A fake SOCKS5 proxy (see fakeserver.py)"""
+    s = FakeSocksServer()
     yield s
     s.close()
 

@@ -632,6 +632,7 @@ void NewGameDialog(Player *play)
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
   gtk_container_set_border_width(GTK_CONTAINER(vbox2), 8);
   stgam.antique = gtk_check_button_new_with_label("");
+  gtk_widget_set_name(stgam.antique, "antique");
 
   /* Checkbox to activate 'antique mode' in single-player games */
   SetAccelerator(stgam.antique, _("_Antique mode"), stgam.antique,
@@ -656,6 +657,7 @@ void NewGameDialog(Player *play)
   gtk_container_set_border_width(GTK_CONTAINER(vbox2), 8);
 
   clist = stgam.metaserv = create_metaserver_view(&scrollwin);
+  gtk_widget_set_name(clist, "metaserver");
   gtk_tree_view_set_headers_clickable(GTK_TREE_VIEW(clist), FALSE);
   gtk_tree_selection_set_mode(
        gtk_tree_view_get_selection(GTK_TREE_VIEW(clist)), GTK_SELECTION_SINGLE);
@@ -693,6 +695,7 @@ void NewGameDialog(Player *play)
   /* Caption of status label in New Game dialog before anything has
    * happened */
   label = stgam.status = gtk_label_new("");
+  gtk_widget_set_name(label, "status");
   gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
 
   gtk_container_add(GTK_CONTAINER(stgam.dialog), vbox);
@@ -786,6 +789,7 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
   dp_gtk_grid_attach(GTK_GRID(grid), label, 0, 0, 1, 1, FALSE);
 
   entry = gtk_entry_new();
+  gtk_widget_set_name(entry, "socks-user");
   g_object_set_data(G_OBJECT(window), "username", (gpointer)entry);
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 0, 1, 1, TRUE);
 
@@ -793,6 +797,7 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
   dp_gtk_grid_attach(GTK_GRID(grid), label, 0, 1, 1, 1, FALSE);
 
   entry = gtk_entry_new();
+  gtk_widget_set_name(entry, "socks-password");
   g_object_set_data(G_OBJECT(window), "password", (gpointer)entry);
 
 #ifdef HAVE_FIXED_GTK
