@@ -1200,25 +1200,49 @@ static void LogMetaReply(CurlConnection *conn)
 }
 
 #ifdef GUI_SERVER
-static gboolean glib_timeout(gpointer userp)
-{
-  CurlConnection *g = userp;
-  int still_running;
-  GError *err = NULL;
-  /* This timer is done; curl may set a new one in the call below */
-  g->timer_event = 0;
-  if (!CurlConnectionSocketAction(g, CURL_SOCKET_TIMEOUT, 0, &still_running,
-                                  &err)) {
-    MetaConnectError(g, err);
-    g_error_free(err);
-  }
-  return G_SOURCE_REMOVE;
-}
-
 static void GuiQuitServer()
 {
   gtk_main_quit();
   StopServer();
+}
+
+/* The metaserver request has finished (with an error, if err is set) */
+static void FinishMetaConnection(CurlConnection *g, GError *err)
+{
+  if (err) {
+    /* The connection has already been closed, so there is no reply */
+    MetaConnectError(g, err);
+    g_error_free(err);
+  } else {
+    LogMetaReply(g);
+  }
+
+  if (g->timer_event) {
+    dp_g_source_remove(g->timer_event);
+    g->timer_event = 0;
+  }
+  CloseCurlConnection(g);
+  if (IsServerShutdown())
+    GuiQuitServer();
+}
+
+static gboolean glib_timeout(gpointer userp)
+{
+  CurlConnection *g = userp;
+  int still_running = 0;
+  GError *err = NULL;
+  /* This timer is done; curl may set a new one in the call below */
+  g->timer_event = 0;
+  if (!g->running) {
+    return G_SOURCE_REMOVE;
+  }
+  /* The request can finish here as well as in glib_socket(), e.g. if
+     curl notices that the connection closed while handling a timeout */
+  if (!CurlConnectionSocketAction(g, CURL_SOCKET_TIMEOUT, 0, &still_running,
+                                  &err) || !still_running) {
+    FinishMetaConnection(g, err);
+  }
+  return G_SOURCE_REMOVE;
 }
 
 /* Called by glib when we get action on a multi socket */
@@ -1233,23 +1257,14 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
     ((condition & G_IO_IN) ? CURL_CSELECT_IN : 0) |
     ((condition & G_IO_OUT) ? CURL_CSELECT_OUT : 0);
 
-  if (!CurlConnectionSocketAction(g, fd, action, &still_running, &err)) {
-    /* The connection has already been closed, so there is no reply */
-    MetaConnectError(g, err);
-    g_error_free(err);
-  } else if (still_running) {
+  if (!g->running) {
     return TRUE;
-  } else {
-    LogMetaReply(g);
   }
-
-  if (g->timer_event) {
-    dp_g_source_remove(g->timer_event);
-    g->timer_event = 0;
+  if (CurlConnectionSocketAction(g, fd, action, &still_running, &err)
+      && still_running) {
+    return TRUE;
   }
-  CloseCurlConnection(g);
-  if (IsServerShutdown())
-    GuiQuitServer();
+  FinishMetaConnection(g, err);
   return FALSE;
 }
 

@@ -116,52 +116,72 @@ static void ReportMetaConnectError(GError *err)
   g_free(str);
 }
 
+/* The metaserver request has finished (with an error, if err is set):
+   show the servers, or the error */
+static void FinishMetaConnection(CurlConnection *g, GError *err)
+{
+  if (g->timer_event) {
+    dp_g_source_remove(g->timer_event);
+    g->timer_event = 0;
+  }
+  if (!err)
+    HandleWaitingMetaServerData(g, &stgam.NewMetaList, &err);
+  if (err) {
+    ReportMetaConnectError(err);
+    g_error_free(err);
+  } else {
+    SetStartGameStatus(NULL);
+  }
+
+  CloseCurlConnection(g);
+  FillMetaServerList(TRUE);
+}
+
+/* TRUE if g is the dialog's request to the metaserver, still running
+   (callbacks can still arrive after the dialog closes it) */
+static gboolean OurMetaConnection(CurlConnection *g)
+{
+  return g == stgam.MetaConn && g->running;
+}
+
 /* Called by glib when we get action on a multi socket */
 static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
                             gpointer data)
 {
   CurlConnection *g = (CurlConnection*) data;
-  int still_running;
+  int still_running = 0;
   GError *err = NULL;
   int fd = g_io_channel_unix_get_fd(ch);
   int action =
     ((condition & G_IO_IN) ? CURL_CSELECT_IN : 0) |
     ((condition & G_IO_OUT) ? CURL_CSELECT_OUT : 0);
 
-  CurlConnectionSocketAction(g, fd, action, &still_running, &err);
-  if (!err && still_running) {
+  if (!OurMetaConnection(g)) {
     return TRUE;
-  } else {
-    if (g->timer_event) {
-      dp_g_source_remove(g->timer_event);
-      g->timer_event = 0;
-    }
-    if (!err)
-      HandleWaitingMetaServerData(stgam.MetaConn, &stgam.NewMetaList, &err);
-    if (err) {
-      ReportMetaConnectError(err);
-      g_error_free(err);
-    } else {
-      SetStartGameStatus(NULL);
-    }
-
-    CloseCurlConnection(stgam.MetaConn);
-    FillMetaServerList(TRUE);
-    return FALSE;
   }
+  if (CurlConnectionSocketAction(g, fd, action, &still_running, &err)
+      && still_running) {
+    return TRUE;
+  }
+  FinishMetaConnection(g, err);
+  return FALSE;
 }
 
 static gboolean glib_timeout(gpointer userp)
 {
   CurlConnection *g = userp;
   GError *err = NULL;
-  int still_running;
+  int still_running = 0;
   /* This timer is done; curl may set a new one in the call below */
   g->timer_event = 0;
+  if (!OurMetaConnection(g)) {
+    return G_SOURCE_REMOVE;
+  }
+  /* The request can finish here as well as in glib_socket(), e.g. if
+     curl notices that the connection closed while handling a timeout */
   if (!CurlConnectionSocketAction(g, CURL_SOCKET_TIMEOUT, 0, &still_running,
-                                  &err)) {
-    ReportMetaConnectError(err);
-    g_error_free(err);
+                                  &err) || !still_running) {
+    FinishMetaConnection(g, err);
   }
   return G_SOURCE_REMOVE;
 }
@@ -701,6 +721,8 @@ void NewGameDialog(Player *play)
   gtk_container_add(GTK_CONTAINER(stgam.dialog), vbox);
 
   gtk_widget_grab_focus(stgam.name);
+  /* (Before UpdateMetaServerList(), which shows its own status) */
+  SetStartGameStatus(NULL);
 #ifdef NETWORKING
   if (UpdateMeta) {
     UpdateMetaServerList(NULL);
@@ -709,7 +731,6 @@ void NewGameDialog(Player *play)
   }
 #endif
 
-  SetStartGameStatus(NULL);
   gtk_widget_show_all(dialog);
   gtk_notebook_set_current_page(GTK_NOTEBOOK(notebook), NewGameType);
 #ifdef NETWORKING
