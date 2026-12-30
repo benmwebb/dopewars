@@ -108,7 +108,7 @@ jobs:
       if: matrix.container == null && !matrix.no_e2e
       run: |
         # The GUI tests need a display; Linux has none, so use Xvfb
-        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS=-v
+        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS="-v --durations=25"
     - name: End-to-end test coverage
       if: matrix.coverage && !matrix.no_e2e
       run: |
@@ -189,7 +189,7 @@ jobs:
         find . -name '*.gcda' -delete
     - name: End-to-end tests
       run: |
-        make check-e2e PYTEST="python -m pytest" PYTEST_ARGS=-v
+        make check-e2e PYTEST="python -m pytest" PYTEST_ARGS="-v --durations=25"
     - name: End-to-end test coverage
       run: |
         mkdir -p coverage-e2e
