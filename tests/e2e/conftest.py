@@ -36,6 +36,26 @@ Log.Level = 4
 """
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        '--shard', metavar='I/N',
+        help="run only every Nth test, starting with the Ith (from 1), so "
+             "that N separate runs can share the tests between them")
+
+
+def pytest_collection_modifyitems(config, items):
+    shard = config.getoption('shard')
+    if not shard:
+        return
+    m = re.match(r'^(\d+)/(\d+)$', shard)
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        raise pytest.UsageError("--shard must be I/N, with 1 <= I <= N")
+    i, n = int(m.group(1)) - 1, int(m.group(2))
+    deselected = [t for k, t in enumerate(items) if k % n != i]
+    items[:] = [t for k, t in enumerate(items) if k % n == i]
+    config.hook.pytest_deselected(items=deselected)
+
+
 def _native_path(path):
     """Convert an MSYS2-style path (/c/foo) to a Windows one (c:/foo)"""
     m = re.match(r'^/([a-zA-Z])(/.*)?$', path)

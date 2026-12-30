@@ -107,8 +107,9 @@ jobs:
     - name: End-to-end tests
       if: matrix.container == null && !matrix.no_e2e
       run: |
-        # The GUI tests need a display; Linux has none, so use Xvfb
-        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS="-v --durations=25"
+        # The GUI tests need a display; Linux has none, so use Xvfb. The
+        # curses tests mostly wait for the client, so run 4 at a time
+        ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} make check-e2e PYTEST=pytest PYTEST_ARGS="-v --durations=25" CURSES_JOBS=4
     - name: End-to-end test coverage
       if: matrix.coverage && !matrix.no_e2e
       run: |
