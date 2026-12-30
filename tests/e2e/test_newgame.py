@@ -312,8 +312,10 @@ def test_metaserver_from_start(fake_metaserver, gui_client):
                    args=['-o', '(MetaServer)'])
     screen = open_new_game(c)
     assert current_tab(screen) == 'Metaserver'
+    c.wait_for('Status: Attempting to contact %s...' % meta.url)
     meta.answer()
     screen = c.wait_for(lambda s: len(s.rows('metaserver')) == 2)
+    assert status(screen) == WAITING
     c.close('New Game')
     c.wait_for(lambda s: s.titles == ['dopewars'])
     c.quit()
