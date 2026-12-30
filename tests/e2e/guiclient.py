@@ -108,6 +108,9 @@ class GUIClient(object):
         self.listener.listen(1)
         env = dopewars_env(workdir)
         env['DOPEWARS_TEST_CTL'] = str(self.listener.getsockname()[1])
+        # What the network code did (see dp_debug_log() in network.c)
+        self.debug_log_file = os.path.join(workdir, 'debug.log')
+        env['DOPEWARS_DEBUG_LOG'] = self.debug_log_file
         # Software rendering (for Xvfb), and no accessibility bus
         env['GSK_RENDERER'] = 'cairo'
         env['NO_AT_BRIDGE'] = '1'
@@ -145,6 +148,23 @@ class GUIClient(object):
         with open(self.output_file, errors='replace') as fh:
             return fh.read()
 
+    @property
+    def debug_log(self):
+        """What the client's network code logged, if anything"""
+        try:
+            with open(self.debug_log_file, errors='replace') as fh:
+                return fh.read()
+        except FileNotFoundError:
+            return ''
+
+    def describe(self, screen):
+        """The screen, and the debug log if there is one, for errors"""
+        text = str(screen)
+        log = self.debug_log
+        if log:
+            text += "\nnetwork debug log:\n" + log
+        return text
+
     # Commands
 
     def command(self, *args):
@@ -175,7 +195,8 @@ class GUIClient(object):
                 return
             if time.monotonic() > deadline:
                 raise AssertionError("%s: %s; screen:\n%s"
-                                     % (' '.join(args), reply, self.dump()))
+                                     % (' '.join(args), reply,
+                                        self.describe(self.dump())))
             time.sleep(0.05)
 
     def click(self, selector, timeout=None):
@@ -211,7 +232,8 @@ class GUIClient(object):
             if condition(screen):
                 return screen
             if time.monotonic() > deadline:
-                raise TimeoutError("timed out waiting; screen:\n%s" % screen)
+                raise TimeoutError("timed out waiting; screen:\n%s"
+                                   % self.describe(screen))
             time.sleep(0.05)
 
     def wait_for_window(self, title, timeout=None):
@@ -244,7 +266,7 @@ class GUIClient(object):
                 self.command('click', button)
             if time.monotonic() > deadline:
                 raise TimeoutError("timed out dismissing dialogs; screen:\n%s"
-                                   % screen)
+                                   % self.describe(screen))
             time.sleep(0.05)
 
     @staticmethod

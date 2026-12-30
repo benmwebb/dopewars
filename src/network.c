@@ -51,10 +51,16 @@
 #include <errno.h>              /* For errno and Unix error codes */
 #include <stdlib.h>             /* For exit() and atoi() */
 #include <stdio.h>              /* For perror() */
+#include <stdarg.h>             /* For dp_debug_log() */
 
 #include "error.h"
 #include "network.h"
 #include "nls.h"
+
+#ifdef TEST_HOOKS
+static int CurlDebugFunc(CURL *handle, curl_infotype type, char *data,
+                         size_t size, void *userp);
+#endif
 
 /* Maximum sizes (in bytes) of read and write buffers - connections should
  * be dropped if either buffer is filled */
@@ -1168,6 +1174,8 @@ gboolean HandleCurlMultiReturn(CurlConnection *conn, CURLMcode mres,
 {
   struct CURLMsg *m;
   if (mres != CURLM_OK && mres != CURLM_CALL_MULTI_PERFORM) {
+    DP_DEBUG_LOG(("curl multi error %d: %s", (int)mres,
+                  curl_multi_strerror(mres)));
     CloseCurlConnection(conn);
     g_set_error_literal(err, DOPE_CURLM_ERROR, mres, curl_multi_strerror(mres));
     return FALSE;
@@ -1176,6 +1184,12 @@ gboolean HandleCurlMultiReturn(CurlConnection *conn, CURLMcode mres,
   do {
     int msgq = 0;
     m = curl_multi_info_read(conn->multi, &msgq);
+    if (m) {
+      DP_DEBUG_LOG(("curl message %d, result %d (%s)", (int)m->msg,
+                    (int)m->data.result,
+                    m->msg == CURLMSG_DONE
+                    ? curl_easy_strerror(m->data.result) : "-"));
+    }
     if (m && m->msg == CURLMSG_DONE && m->data.result != CURLE_OK) {
       CloseCurlConnection(conn);
       g_set_error_literal(err, DOPE_CURL_ERROR, m->data.result,
@@ -1200,6 +1214,9 @@ gboolean CurlConnectionSocketAction(CurlConnection *conn, curl_socket_t fd,
 {
   CURLMcode mres = curl_multi_socket_action(conn->multi, fd, action,
                                             still_running);
+  DP_DEBUG_LOG(("curl socket action on %ld, action %d: code %d, "
+                "%d still running", (long)fd, action, (int)mres,
+                *still_running));
   return HandleCurlMultiReturn(conn, mres, err);
 }
 
@@ -1274,6 +1291,13 @@ gboolean OpenCurlConnection(CurlConnection *conn, char *URL, char *body,
       return FALSE;
     }
 
+#ifdef TEST_HOOKS
+    if (getenv("DOPEWARS_DEBUG_LOG")) {
+      curl_easy_setopt(conn->h, CURLOPT_VERBOSE, 1L);
+      curl_easy_setopt(conn->h, CURLOPT_DEBUGFUNCTION, CurlDebugFunc);
+    }
+#endif
+    DP_DEBUG_LOG(("curl open %s", URL));
     mres = curl_multi_add_handle(conn->multi, conn->h);
     if (mres != CURLM_OK && mres != CURLM_CALL_MULTI_PERFORM) {
       g_set_error_literal(err, DOPE_CURLM_ERROR, mres,
@@ -1322,6 +1346,8 @@ static int timer_function(CURLM *multi, long timeout_ms, void *userp)
 {
   CurlConnection *g = userp;
 
+  DP_DEBUG_LOG(("curl asks for a timer of %ld ms (replacing %u)",
+                timeout_ms, g->timer_event));
   if (g->timer_event) {
     dp_g_source_remove(g->timer_event);
     g->timer_event = 0;
@@ -1330,6 +1356,7 @@ static int timer_function(CURLM *multi, long timeout_ms, void *userp)
   /* -1 means we should just delete our timer. */
   if (timeout_ms >= 0) {
     g->timer_event = dp_g_timeout_add(timeout_ms, g->timer_cb, g);
+    DP_DEBUG_LOG(("timer %u set", g->timer_event));
   }
   return 0;
 }
@@ -1359,6 +1386,8 @@ static void setsock(SockData *f, curl_socket_t s, CURL *e, int act,
     dp_g_source_remove(f->ev);
   }
   f->ev = dp_g_io_add_watch(f->ch, kind, g->socket_cb, g);
+  DP_DEBUG_LOG(("watch %u set on socket %ld for condition %d",
+                f->ev, (long)s, (int)kind));
 }
 
 /* Initialize a new SockData structure */
@@ -1380,6 +1409,8 @@ static int socket_function(CURL *easy, curl_socket_t s, int  what, void *userp,
 {
   CurlConnection *g = userp;
   SockData *fdp = socketp;
+  DP_DEBUG_LOG(("curl asks to watch socket %ld for %d (watch %u)",
+                (long)s, what, fdp ? fdp->ev : 0));
   if (what == CURL_POLL_REMOVE) {
     remsock(fdp);
   } else if (!fdp) {
@@ -1533,5 +1564,51 @@ gboolean FinishConnect(int fd, LastError **error)
   }
 #endif /* CYGWIN */
 }
+
+#ifdef TEST_HOOKS
+void dp_debug_log(const char *format, ...)
+{
+  static const char *path = NULL;
+  static gboolean checked = FALSE;
+  va_list args;
+  FILE *fp;
+  int saved_errno = errno;
+#ifdef CYGWIN
+  /* Don't disturb an error from a socket message (see gtkport.c) */
+  int saved_wsa = WSAGetLastError();
+#endif
+
+  if (!checked) {
+    path = getenv("DOPEWARS_DEBUG_LOG");
+    checked = TRUE;
+  }
+  if (path && (fp = fopen(path, "a"))) {
+    fprintf(fp, "%.3f ", g_get_monotonic_time() / 1e6);
+    va_start(args, format);
+    vfprintf(fp, format, args);
+    va_end(args);
+    fputc('\n', fp);
+    fclose(fp);
+  }
+  errno = saved_errno;
+#ifdef CYGWIN
+  WSASetLastError(saved_wsa);
+#endif
+}
+
+/* curl's own description of what it is doing (CURLOPT_VERBOSE) */
+static int CurlDebugFunc(CURL *handle, curl_infotype type, char *data,
+                         size_t size, void *userp)
+{
+  if (type == CURLINFO_TEXT) {
+    /* (The text usually ends in a newline) */
+    while (size > 0 && (data[size - 1] == '\n' || data[size - 1] == '\r')) {
+      size--;
+    }
+    dp_debug_log("curl: %.*s", (int)size, data);
+  }
+  return 0;
+}
+#endif /* TEST_HOOKS */
 
 #endif /* NETWORKING */

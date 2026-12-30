@@ -652,11 +652,21 @@ GObject *GtkNewObject(GtkClass *klass)
   return newObj;
 }
 
+#if defined(TEST_HOOKS) && defined(NETWORKING)
+/* In network.c */
+void dp_debug_log(const char *format, ...) G_GNUC_PRINTF(1, 2);
+#define DP_WIN_LOG(args) dp_debug_log args
+#else
+#define DP_WIN_LOG(args)
+#endif
+
 static void DispatchSocketEvent(SOCKET sock, long event)
 {
   GSList *list;
   OurSource *s;
 
+  DP_WIN_LOG(("win32: socket %ld has event 0x%lx, error %d",
+              (long)sock, event, WSAGetLastError()));
   for (list = OurSources; list; list = g_slist_next(list)) {
     s = (OurSource *)(list->data);
     if (s->socket == sock) {
@@ -665,9 +675,10 @@ static void DispatchSocketEvent(SOCKET sock, long event)
                            G_IO_IN : 0) |
                           (event & (FD_WRITE | FD_CONNECT) ?
                            G_IO_OUT : 0), s->data);
-      break;
+      return;
     }
   }
+  DP_WIN_LOG(("win32: no watch on socket %ld", (long)sock));
 }
 
 static void DispatchTimeoutEvent(UINT id)
@@ -680,6 +691,8 @@ static void DispatchTimeoutEvent(UINT id)
     if (s->id == id) {
       if (s->timeout_function) {
         if (!(*s->timeout_function) (s->data)) {
+          /* (Repeating timers, like the test hook's, aren't logged) */
+          DP_WIN_LOG(("win32: one-shot timer %u fired", id));
           dp_g_source_remove(s->id);
         }
       }
@@ -1086,6 +1099,10 @@ static BOOL HandleWinMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam,
       /* Make any error available by the usual WSAGetLastError() mechanism */
       WSASetLastError(WSAGETSELECTERROR(lParam));
       DispatchSocketEvent((SOCKET)wParam, WSAGETSELECTEVENT(lParam));
+    } else {
+      DP_WIN_LOG(("win32: ignored event 0x%lx on socket %ld (recursion "
+                  "level %u)", (long)WSAGETSELECTEVENT(lParam),
+                  (long)wParam, RecurseLevel));
     }
     break;
   case WM_TIMER:
@@ -5224,6 +5241,7 @@ guint dp_g_timeout_add(guint interval, GSourceFunc function, gpointer data)
   source->timeout_function = function;
   source->data = data;
   id = add_our_source(source);
+  DP_WIN_LOG(("win32: timer %u of %u ms", id, interval));
   if (SetTimer(TopLevel, id, interval, NULL) == 0) {
     g_warning("Failed to create timer!");
   }
@@ -5239,9 +5257,13 @@ guint dp_g_io_add_watch(GIOChannel *channel, GIOCondition condition,
   source->io_function = func;
   source->socket = g_io_channel_unix_get_fd(channel);
   source->data = user_data;
-  WSAAsyncSelect(source->socket, TopLevel, MYWM_SOCKETDATA,
-                 (condition & G_IO_IN ? FD_READ | FD_CLOSE | FD_ACCEPT : 0)
-                 | (condition & G_IO_OUT ? FD_WRITE | FD_CONNECT : 0));
+  if (WSAAsyncSelect(source->socket, TopLevel, MYWM_SOCKETDATA,
+                     (condition & G_IO_IN ? FD_READ | FD_CLOSE | FD_ACCEPT : 0)
+                     | (condition & G_IO_OUT ? FD_WRITE | FD_CONNECT : 0))
+      != 0) {
+    DP_WIN_LOG(("win32: WSAAsyncSelect on socket %ld failed: %d",
+                (long)source->socket, WSAGetLastError()));
+  }
   return add_our_source(source);
 }
 

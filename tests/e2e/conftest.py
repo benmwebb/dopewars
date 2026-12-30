@@ -365,7 +365,9 @@ def gui_client(tmp_path):
     running = [c for c in clients if c.kill()]
     if running:
         pytest.fail("GUI client still running at the end of the test:\n"
-                    + running[0].output)
+                    + running[0].output
+                    + ("\nnetwork debug log:\n" + running[0].debug_log
+                       if running[0].debug_log else ''))
     # GTK+ criticals are usually bugs, such as using a destroyed widget
     for c in clients:
         if '-CRITICAL **' in c.output:

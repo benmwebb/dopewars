@@ -120,6 +120,8 @@ static void ReportMetaConnectError(GError *err)
    show the servers, or the error */
 static void FinishMetaConnection(CurlConnection *g, GError *err)
 {
+  DP_DEBUG_LOG(("New Game: metaserver request finished: %s",
+                err ? err->message : "OK"));
   if (g->timer_event) {
     dp_g_source_remove(g->timer_event);
     g->timer_event = 0;
@@ -156,6 +158,8 @@ static gboolean glib_socket(GIOChannel *ch, GIOCondition condition,
     ((condition & G_IO_IN) ? CURL_CSELECT_IN : 0) |
     ((condition & G_IO_OUT) ? CURL_CSELECT_OUT : 0);
 
+  DP_DEBUG_LOG(("New Game: socket %d has condition %d%s", fd,
+                (int)condition, OurMetaConnection(g) ? "" : " (ignored)"));
   if (!OurMetaConnection(g)) {
     return TRUE;
   }
@@ -174,6 +178,8 @@ static gboolean glib_timeout(gpointer userp)
   int still_running = 0;
   /* This timer is done; curl may set a new one in the call below */
   g->timer_event = 0;
+  DP_DEBUG_LOG(("New Game: timer%s",
+                OurMetaConnection(g) ? "" : " (ignored)"));
   if (!OurMetaConnection(g)) {
     return G_SOURCE_REMOVE;
   }

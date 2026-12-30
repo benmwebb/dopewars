@@ -221,6 +221,15 @@ void SetReuse(int sock);
 void SetBlocking(int sock, gboolean blocking);
 #endif
 
+#ifdef TEST_HOOKS
+/* Append a line to the file named by the DOPEWARS_DEBUG_LOG environment
+   variable, if it is set, so tests can see what the network code did */
+void dp_debug_log(const char *format, ...) G_GNUC_PRINTF(1, 2);
+#define DP_DEBUG_LOG(args) dp_debug_log args
+#else
+#define DP_DEBUG_LOG(args)
+#endif
+
 #endif /* NETWORKING */
 
 #endif /* __DP_NETWORK_H__ */
