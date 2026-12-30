@@ -12,6 +12,7 @@ SendPlayerData() in message.c), using the game described by a Game.
 
 import http.server
 import socket
+import socketserver
 import time
 
 from dopeproto import *
@@ -250,10 +251,13 @@ class FakeMetaServer(object):
                 pass
 
         self.reply = reply
-        self.httpd = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+        # Not http.server.HTTPServer, which looks up the host name of the
+        # address, and that can take 30s or more (e.g. on macOS CI runners)
+        self.httpd = socketserver.TCPServer(('127.0.0.1', 0), Handler)
         self.httpd.timeout = 0.05
         self.timeout = timeout
-        self.url = 'http://127.0.0.1:%d/metaserver.php' % self.httpd.server_port
+        self.url = ('http://127.0.0.1:%d/metaserver.php'
+                    % self.httpd.server_address[1])
 
     def answer(self, terminal):
         """Wait for a request, and answer it. Meanwhile, keep reading
