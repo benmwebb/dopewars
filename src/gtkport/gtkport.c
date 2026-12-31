@@ -1899,7 +1899,8 @@ GtkWidget *gtk_radio_button_new_with_label_from_widget(GtkRadioButton *group,
 {
   GSList *list;
 
-  list = gtk_radio_button_get_group(group);
+  /* As in GTK+, no group widget means a new group */
+  list = group ? gtk_radio_button_get_group(group) : NULL;
   return (gtk_radio_button_new_with_label(list, label));
 }
 
