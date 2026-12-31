@@ -509,7 +509,6 @@ void gtk_paned_pack2(GtkPaned *paned, GtkWidget *child, gboolean resize,
                      gboolean shrink);
 void gtk_paned_set_position(GtkPaned *paned, gint position);
 
-#define gtk_container_border_width gtk_container_set_border_width
 GtkWidget *gtk_button_box_new(GtkOrientation orientation);
 void gtk_box_set_spacing(GtkBox *box, gint spacing);
 #define gtk_button_box_set_layout(box, layout) {}
