@@ -1238,7 +1238,7 @@ GtkWidget *gtk_scrolled_tree_view_new(GtkWidget **pack_widg)
   gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrollwin),
                                  GTK_POLICY_AUTOMATIC,
                                  GTK_POLICY_AUTOMATIC);
-  gtk_container_add(GTK_CONTAINER(scrollwin), clist);
+  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrollwin), clist);
   *pack_widg = scrollwin;
   return clist;
 }

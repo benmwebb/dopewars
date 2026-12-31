@@ -641,7 +641,7 @@ static void OKCallback(GtkWidget *widget, GtkWidget *dialog)
   unicode_check = GTK_CHECK_BUTTON(g_object_get_data(G_OBJECT(dialog),
                                                      "unicode_check"));
   UpdateConfigFile(NULL, gtk_check_button_get_active(unicode_check));
-  gtk_widget_destroy(dialog);
+  gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 static gchar *GetHelpPage(const gchar *pagename)
@@ -732,7 +732,8 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
     gtk_list_store_append(store, &iter);
     gtk_list_store_set(store, &iter, 0, *GetGlobalString(ind, i), -1);
   }
-  gtk_box_pack_start(GTK_BOX(vbox), scrollwin, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(scrollwin, TRUE);
+  gtk_box_append(GTK_BOX(vbox), scrollwin);
 
   hbbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
   gtk_box_set_homogeneous(GTK_BOX(hbbox), TRUE);
@@ -742,7 +743,8 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
   g_object_set_data(G_OBJECT(button), "treeview", tv);
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(list_new), structname);
-  gtk_box_pack_start(GTK_BOX(hbbox), button, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_box_append(GTK_BOX(hbbox), button);
 
   button = gtk_button_new_with_label(_("Delete"));
   gtk_widget_set_sensitive(button, FALSE);
@@ -752,7 +754,8 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
                     GINT_TO_POINTER(minlistlength));
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(list_delete), structname);
-  gtk_box_pack_start(GTK_BOX(hbbox), button, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_box_append(GTK_BOX(hbbox), button);
 
   button = gtk_button_new_with_label(_("Up"));
   gtk_widget_set_sensitive(button, FALSE);
@@ -760,7 +763,8 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
   g_object_set_data(G_OBJECT(store), "up", button);
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(list_up), structname);
-  gtk_box_pack_start(GTK_BOX(hbbox), button, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_box_append(GTK_BOX(hbbox), button);
 
   button = gtk_button_new_with_label(_("Down"));
   gtk_widget_set_sensitive(button, FALSE);
@@ -768,10 +772,11 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
   g_object_set_data(G_OBJECT(store), "down", button);
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(list_down), structname);
-  gtk_box_pack_start(GTK_BOX(hbbox), button, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_box_append(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), hbbox, FALSE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(hbox), vbox, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hbbox);
+  gtk_box_append(GTK_BOX(hbox), vbox);
 
   grid = dp_gtk_grid_new(nummembers + 1, 2, FALSE);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
@@ -782,7 +787,8 @@ static GtkWidget *CreateList(gchar *structname, struct ConfigMembers *members)
     AddStructConfig(grid, i + 1, structname, &members[i]);
   }
 
-  gtk_box_pack_start(GTK_BOX(hbox), grid, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(grid, TRUE);
+  gtk_box_append(GTK_BOX(hbox), grid);
 
   return hbox;
 }
@@ -816,7 +822,6 @@ void OptDialog(GtkWidget *widget, gpointer data)
   GtkWidget *dialog, *notebook, *label, *check, *entry, *grid;
   GtkWidget *hbox, *vbox, *vbox2, *hsep, *button, *hbbox, *outer, *tv;
   GtkWidget *scrollwin;
-  GtkAccelGroup *accel_group;
   gchar *sound_titles[2];
   GtkCellRenderer *renderer;
   GtkListStore *store;
@@ -852,13 +857,10 @@ void OptDialog(GtkWidget *widget, gpointer data)
     { NULL, NULL }
   };
 
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
+  dialog = gtk_window_new();
 
   gtk_window_set_title(GTK_WINDOW(dialog), _("Options"));
   my_set_dialog_position(GTK_WINDOW(dialog));
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
@@ -921,24 +923,25 @@ void OptDialog(GtkWidget *widget, gpointer data)
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 7, 2, 1, TRUE);
 #endif
 
-  gtk_container_set_border_width(GTK_CONTAINER(grid), 7);
+  dp_widget_set_margins(grid, 7);
   label = gtk_label_new(_("General"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid, label);
 
   hbox = CreateList("Location", locmembers);
-  gtk_container_set_border_width(GTK_CONTAINER(hbox), 7);
+  dp_widget_set_margins(hbox, 7);
 
   label = gtk_label_new(_("Locations"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), hbox, label);
 
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox2), 7);
+  dp_widget_set_margins(vbox2, 7);
 
   hbox = CreateList("Drug", drugmembers);
-  gtk_box_pack_start(GTK_BOX(vbox2), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox2), hbox);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox2), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), hsep);
 
   grid = dp_gtk_grid_new(2, 2, FALSE);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
@@ -952,18 +955,18 @@ void OptDialog(GtkWidget *widget, gpointer data)
   dp_gtk_grid_attach(GTK_GRID(grid), label, 0, 1, 1, 1, FALSE);
   entry = NewConfigEntry("Drugs.ExpensiveStr2");
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 1, 1, 1, TRUE);
-  gtk_box_pack_start(GTK_BOX(vbox2), grid, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), grid);
 
   label = gtk_label_new(_("Drugs"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox2, label);
 
   hbox = CreateList("Gun", gunmembers);
-  gtk_container_set_border_width(GTK_CONTAINER(hbox), 7);
+  dp_widget_set_margins(hbox, 7);
   label = gtk_label_new(_("Guns"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), hbox, label);
 
   hbox = CreateList("Cop", copmembers);
-  gtk_container_set_border_width(GTK_CONTAINER(hbox), 7);
+  dp_widget_set_margins(hbox, 7);
   label = gtk_label_new(_("Cops"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), hbox, label);
 
@@ -996,13 +999,13 @@ void OptDialog(GtkWidget *widget, gpointer data)
   entry = NewConfigEntry("ServerMOTD");
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 5, 3, 1, TRUE);
 
-  gtk_container_set_border_width(GTK_CONTAINER(grid), 7);
+  dp_widget_set_margins(grid, 7);
   label = gtk_label_new(_("Server"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid, label);
 #endif
 
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox2), 7);
+  dp_widget_set_margins(vbox2, 7);
 
   sound_titles[0] = _("Sound name");
   sound_titles[1] = _("Description");
@@ -1029,38 +1032,41 @@ void OptDialog(GtkWidget *widget, gpointer data)
 
   clists = g_slist_append(clists, tv);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), scrollwin, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(scrollwin, TRUE);
+  gtk_box_append(GTK_BOX(vbox2), scrollwin);
 
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
   label = gtk_label_new(_("Sound file"));
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
 
   entry = gtk_entry_new();
   gtk_widget_set_name(entry, "sound-file");
   g_object_set_data(G_OBJECT(store), "entry", entry);
-  gtk_box_pack_start(GTK_BOX(hbox), entry, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(entry, TRUE);
+  gtk_box_append(GTK_BOX(hbox), entry);
 
   button = gtk_button_new_with_label(_("Browse..."));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
                            G_CALLBACK(BrowseSound), G_OBJECT(entry));
-  gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), button);
 
   button = gtk_button_new_with_label(_("Play"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
                            G_CALLBACK(TestPlaySound), G_OBJECT(entry));
-  gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), hbox, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), hbox);
 
   label = gtk_label_new(_("Sounds"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox2, label);
 
   gtk_notebook_set_current_page(GTK_NOTEBOOK(notebook), 0);
 
-  gtk_box_pack_start(GTK_BOX(vbox), notebook, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(notebook, TRUE);
+  gtk_box_append(GTK_BOX(vbox), notebook);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -1076,15 +1082,16 @@ void OptDialog(GtkWidget *widget, gpointer data)
 
   button = gtk_button_new_with_mnemonic(_("_Cancel"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   g_signal_connect(G_OBJECT(dialog), "destroy",
                    G_CALLBACK(FinishOptDialog), NULL);
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), outer);
 
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
 
-  gtk_widget_show_all(dialog);
+  gtk_window_present(GTK_WINDOW(dialog));
 }

@@ -92,7 +92,7 @@ static void RememberNewGameType(void)
 static void DestroyNewGameDia(void)
 {
   RememberNewGameType();
-  gtk_widget_destroy(stgam.dialog);
+  gtk_window_destroy(GTK_WINDOW(stgam.dialog));
 }
 
 #if GTK_MAJOR_VERSION >= 4
@@ -533,7 +533,7 @@ void NewGameDialog(Player *play)
 {
   GtkWidget *vbox, *vbox2, *hbox, *label, *entry, *notebook;
   GtkWidget *button, *dialog;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
 #if GTK_MAJOR_VERSION == 2
   guint AccelKey;
 #endif
@@ -552,7 +552,7 @@ void NewGameDialog(Player *play)
 #endif /* NETWORKING */
 
   stgam.play = play;
-  stgam.dialog = dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  stgam.dialog = dialog = gtk_window_new();
   g_signal_connect(G_OBJECT(dialog), "destroy",
                    G_CALLBACK(CloseNewGameDia), NULL);
   g_signal_connect(G_OBJECT(dialog), DP_DELETE_EVENT,
@@ -563,13 +563,11 @@ void NewGameDialog(Player *play)
 #ifdef NETWORKING
   gtk_window_set_default_size(GTK_WINDOW(dialog), 500, 300);
 #endif
-  accel_group = gtk_accel_group_new();
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(dialog));
 
   /* Title of 'New Game' dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("New Game"));
   my_set_dialog_position(GTK_WINDOW(dialog));
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7);
@@ -584,28 +582,29 @@ void NewGameDialog(Player *play)
                                    /* Prompt for player's name in 'New
                                       Game' dialog */
                                    _("Hey dude, what's your _name?"));
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
 
   /* Widget names are used by tests (see gtkport/testhook.c) */
   entry = stgam.name = gtk_entry_new();
   gtk_widget_set_name(entry, "name");
 #if GTK_MAJOR_VERSION == 2
-  gtk_widget_add_accelerator(entry, "grab-focus", accel_group, AccelKey,
-                             GDK_MOD1_MASK, GTK_ACCEL_VISIBLE);
+  dp_widget_add_shortcut(entry, "grab-focus", accel_group, AccelKey,
+                         GDK_MOD1_MASK);
 #else
   gtk_label_set_mnemonic_widget(GTK_LABEL(label), entry);
 #endif
   set_initial_player_name(GTK_EDITABLE(entry), stgam.play);
-  gtk_box_pack_start(GTK_BOX(hbox), entry, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(entry, TRUE);
+  gtk_box_append(GTK_BOX(hbox), entry);
 
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   notebook = stgam.notebook = gtk_notebook_new();
   gtk_widget_set_name(notebook, "game-type");
 
 #ifdef NETWORKING
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox2), 8);
+  dp_widget_set_margins(vbox2, 8);
   grid = dp_gtk_grid_new(2, 2, FALSE);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 4);
   gtk_grid_set_column_spacing(GTK_GRID(grid), 4);
@@ -639,7 +638,7 @@ void NewGameDialog(Player *play)
   g_free(text);
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 1, 1, 1, TRUE);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), grid, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), grid);
 
   button = gtk_button_new_with_label("");
   /* Button to connect to a named dopewars server */
@@ -647,8 +646,7 @@ void NewGameDialog(Player *play)
   gtk_widget_set_name(button, "connect");
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(ConnectToServer), NULL);
-  gtk_box_pack_start(GTK_BOX(vbox2), button, FALSE, FALSE, 0);
-  gtk_widget_set_can_default(button, TRUE);
+  gtk_box_append(GTK_BOX(vbox2), button);
   defbutton = button;
   
   label = gtk_label_new(_("Server"));
@@ -656,7 +654,7 @@ void NewGameDialog(Player *play)
 #endif /* NETWORKING */
 
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox2), 8);
+  dp_widget_set_margins(vbox2, 8);
   stgam.antique = gtk_check_button_new_with_label("");
   gtk_widget_set_name(stgam.antique, "antique");
 
@@ -664,7 +662,7 @@ void NewGameDialog(Player *play)
   SetAccelerator(stgam.antique, _("_Antique mode"), stgam.antique,
                  "clicked", accel_group, TRUE);
   gtk_check_button_set_active(GTK_CHECK_BUTTON(stgam.antique), WantAntique);
-  gtk_box_pack_start(GTK_BOX(vbox2), stgam.antique, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), stgam.antique);
   button = gtk_button_new_with_label("");
 
   /* Button to start a new single-player (standalone, non-network) game */
@@ -673,14 +671,14 @@ void NewGameDialog(Player *play)
 
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(StartSinglePlayer), NULL);
-  gtk_box_pack_start(GTK_BOX(vbox2), button, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), button);
   /* Title of 'New Game' dialog notebook tab for single-player mode */
   label = gtk_label_new(_("Single player"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox2, label);
 
 #ifdef NETWORKING
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox2), 8);
+  dp_widget_set_margins(vbox2, 8);
 
   clist = stgam.metaserv = create_metaserver_view(&scrollwin);
   gtk_widget_set_name(clist, "metaserver");
@@ -688,7 +686,8 @@ void NewGameDialog(Player *play)
   gtk_tree_selection_set_mode(
        gtk_tree_view_get_selection(GTK_TREE_VIEW(clist)), GTK_SELECTION_SINGLE);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), scrollwin, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(scrollwin, TRUE);
+  gtk_box_append(GTK_BOX(vbox2), scrollwin);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -709,22 +708,24 @@ void NewGameDialog(Player *play)
                    button);
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox2), outer);
 
   /* Title of Metaserver notebook tab in New Game dialog */
   label = gtk_label_new(_("Metaserver"));
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox2, label);
 #endif /* NETWORKING */
 
-  gtk_box_pack_start(GTK_BOX(vbox), notebook, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(notebook, TRUE);
+  gtk_box_append(GTK_BOX(vbox), notebook);
 
   /* Caption of status label in New Game dialog before anything has
    * happened */
   label = stgam.status = gtk_label_new("");
   gtk_widget_set_name(label, "status");
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
-  gtk_container_add(GTK_CONTAINER(stgam.dialog), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(stgam.dialog), vbox);
 
   gtk_widget_grab_focus(stgam.name);
   /* (Before UpdateMetaServerList(), which shows its own status) */
@@ -737,11 +738,11 @@ void NewGameDialog(Player *play)
   }
 #endif
 
-  gtk_widget_show_all(dialog);
-  gtk_notebook_set_current_page(GTK_NOTEBOOK(notebook), NewGameType);
 #ifdef NETWORKING
-  gtk_widget_grab_default(defbutton);
+  gtk_window_set_default_widget(GTK_WINDOW(dialog), defbutton);
 #endif
+  gtk_window_present(GTK_WINDOW(dialog));
+  gtk_notebook_set_current_page(GTK_NOTEBOOK(notebook), NewGameType);
 }
 
 #ifdef NETWORKING
@@ -762,7 +763,7 @@ static void OKSocksAuth(GtkWidget *widget, GtkWidget *window)
                     gtk_editable_get_chars(GTK_EDITABLE(userentry), 0, -1));
   g_object_set_data(G_OBJECT(window), "authpassword",
                     gtk_editable_get_chars(GTK_EDITABLE(passwdentry), 0, -1));
-  gtk_widget_destroy(window);
+  gtk_window_destroy(GTK_WINDOW(window));
 }
 
 /* Send the user name and password (or NULL, if OK wasn't pressed) */
@@ -786,11 +787,8 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
 {
   GtkWidget *window, *button, *hsep, *vbox, *label, *entry, *grid, *hbbox,
             *outer;
-  GtkAccelGroup *accel_group;
 
-  window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
+  window = gtk_window_new();
 
   g_signal_connect(G_OBJECT(window), "destroy",
                    G_CALLBACK(DestroySocksAuth), NULL);
@@ -804,7 +802,6 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
   gtk_window_set_modal(GTK_WINDOW(window), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(window),
                                GTK_WINDOW(MainWindow));
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
 
@@ -831,10 +828,11 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
 
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 1, 1, 1, TRUE);
 
-  gtk_box_pack_start(GTK_BOX(vbox), grid, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(grid, TRUE);
+  gtk_box_append(GTK_BOX(vbox), grid);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -845,14 +843,16 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
 
   button = gtk_button_new_with_mnemonic(_("_Cancel"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(window));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(outer, TRUE);
+  gtk_box_append(GTK_BOX(vbox), outer);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox);
-  gtk_widget_show_all(window);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 #endif /* NETWORKING */

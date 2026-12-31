@@ -29,7 +29,7 @@
 /* No need to reimplement functions if we have GTK+2 */
 #if GTK_MAJOR_VERSION == 2
 GtkItemFactory *dp_gtk_item_factory_new(const gchar *path,
-                                        GtkAccelGroup *accel_group)
+                                        GtkShortcutController *accel_group)
 {
   return gtk_item_factory_new(GTK_TYPE_MENU_BAR, path, accel_group);
 }
@@ -46,7 +46,6 @@ typedef struct _OurAccel OurAccel;
 struct _OurAccel {
   guint key;
   GdkModifierType mods;
-  GtkAccelFlags flags;
 };
 #endif
 
@@ -72,7 +71,7 @@ struct _DPGtkItemFactoryChild {
 };
 
 DPGtkItemFactory *dp_gtk_item_factory_new(const gchar *path,
-                                          GtkAccelGroup *accel_group)
+                                          GtkShortcutController *accel_group)
 {
   DPGtkItemFactory *new_fac;
 
@@ -177,7 +176,6 @@ static gboolean gtk_item_factory_parse_accel(DPGtkItemFactory *ifactory,
 #else
   accel->key = 0;
   accel->mods = 0;
-  accel->flags = GTK_ACCEL_VISIBLE;
 #endif
 
   /* Modifiers can be given in any order, e.g. "<shift><control>L" */
@@ -435,9 +433,8 @@ void dp_gtk_item_factory_create_item(DPGtkItemFactory *ifactory,
     GTK_MENU_ITEM(menu_item)->accelind =
         gtk_accel_group_add(ifactory->accel_group, &accel);
 #else
-    gtk_widget_add_accelerator(menu_item, "activate", ifactory->accel_group,
-		               gdk_keyval_to_lower(accel.key), accel.mods,
-		               accel.flags);
+    dp_widget_add_shortcut(menu_item, "activate", ifactory->accel_group,
+                           gdk_keyval_to_lower(accel.key), accel.mods);
 #endif
   }
 

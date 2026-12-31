@@ -132,7 +132,7 @@ static void DisplayFightMessage(char *Data);
 static GtkWidget *CreateStatusWidgets(struct StatusWidgets *Status);
 static void DisplayStats(Player *Play, struct StatusWidgets *Status);
 static void UpdateStatus(Player *Play);
-static void SetJetButtonTitle(GtkAccelGroup *accel_group);
+static void SetJetButtonTitle(GtkShortcutController *accel_group);
 static void UpdateInventory(struct InventoryWidgets *Inven,
                             Inventory *Objects, int NumObjects,
                             gboolean AreDrugs);
@@ -164,7 +164,7 @@ static void GunShopDialog(void);
 static void NewNameDialog(void);
 static void UpdatePlayerLists(void);
 static void CreateInventory(GtkWidget *hbox, gchar *Objects,
-                            GtkAccelGroup *accel_group,
+                            GtkShortcutController *accel_group,
                             gboolean CreateButtons, gboolean CreateHere,
                             struct InventoryWidgets *widgets,
                             GCallback CallBack);
@@ -231,7 +231,7 @@ static void LogMessage(const gchar *log_domain, GLogLevelFlags log_level,
                 log_level & G_LOG_LEVEL_WARNING ? _("Warning") :
                 log_level & G_LOG_LEVEL_CRITICAL ? _("Error") :
                 _("Message"), GTK_MESSAGE_INFO,
-                MB_OK | (gtk_main_level() > 0 ? MB_IMMRETURN : 0));
+                MB_OK | (dp_main_level() > 0 ? MB_IMMRETURN : 0));
 }
 
 /*
@@ -254,23 +254,24 @@ GtkWidget *my_hbbox_new(GtkWidget **outer)
      we cannot use gtk_box_pack_end here as that is not currently
      supported by gtkport */
   spacer = gtk_label_new("");
-  gtk_box_pack_start(GTK_BOX(*outer), spacer, TRUE, TRUE, 0);
-  gtk_box_pack_start(GTK_BOX(*outer), hbbox, FALSE, FALSE, 0);
+  gtk_widget_set_hexpand(spacer, TRUE);
+  gtk_box_append(GTK_BOX(*outer), spacer);
+  gtk_box_append(GTK_BOX(*outer), hbbox);
   return hbbox;
 }
 
 /*
- * Do the equivalent of gtk_box_pack_start_defaults().
- * This has been removed from GTK+3.
+ * Adds a button to a (horizontal) button box, such as one from
+ * my_hbbox_new(). (This was once gtk_box_pack_start_defaults().)
  */
 void my_gtk_box_pack_start_defaults(GtkBox *box, GtkWidget *child)
 {
-#ifdef CYGWIN
-  /* For compatibility with older dopewars */
-  gtk_box_pack_start(box, child, FALSE, FALSE, 0);
-#else
-  gtk_box_pack_start(box, child, TRUE, TRUE, 0);
+#ifndef CYGWIN
+  /* (On Windows, buttons don't expand, for compatibility with older
+     dopewars) */
+  gtk_widget_set_hexpand(child, TRUE);
 #endif
+  gtk_box_append(box, child);
 }
 
 /*
@@ -293,13 +294,13 @@ void QuitGame(GtkWidget *widget, gpointer data)
                                /* Title of 'quit game' dialog */
                                _("Quit Game"), GTK_MESSAGE_QUESTION,
                                MB_YESNO) == IDYES) {
-    gtk_main_quit();
+    dp_main_quit();
   }
 }
 
 void DestroyGtk(GtkWidget *widget, gpointer data)
 {
-  gtk_main_quit();
+  dp_main_quit();
 }
 
 #if GTK_MAJOR_VERSION >= 4
@@ -366,15 +367,14 @@ void ListScores(GtkWidget *widget, gpointer data)
 void ListInventory(GtkWidget *widget, gpointer data)
 {
   GtkWidget *window, *button, *hsep, *vbox, *hbox, *hbbox, *outer;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
 
   if (IsShowingInventory)
     return;
-  window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  window = gtk_window_new();
   AddGameDialog(window);
   gtk_window_set_default_size(GTK_WINDOW(window), 550, 120);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(window));
 
   /* Title of inventory window */
   gtk_window_set_title(GTK_WINDOW(window), _("Inventory"));
@@ -384,7 +384,6 @@ void ListInventory(GtkWidget *widget, gpointer data)
 
   gtk_window_set_transient_for(GTK_WINDOW(window),
                                GTK_WINDOW(ClientData.window));
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
 
@@ -394,27 +393,29 @@ void ListInventory(GtkWidget *widget, gpointer data)
   CreateInventory(hbox, Names.Guns, accel_group, FALSE, FALSE,
                   &ClientData.InvenGun, NULL);
 
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(window));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), outer);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
 
   UpdateInventory(&ClientData.InvenDrug, ClientData.Play->Drugs, NumDrug,
                   TRUE);
   UpdateInventory(&ClientData.InvenGun, ClientData.Play->Guns, NumGun,
                   FALSE);
 
-  gtk_widget_show_all(window);
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 #ifdef NETWORKING
@@ -644,7 +645,7 @@ void HandleClientMessage(char *pt, Player *Play)
       UpdateInventory(&ClientData.InvenDrug, Play->Drugs, NumDrug, TRUE);
     }
     if (IsShowingDealDrugs) {
-      gtk_widget_destroy(DealDialog.dialog);
+      gtk_window_destroy(GTK_WINDOW(DealDialog.dialog));
     }
     break;
   default:
@@ -658,7 +659,7 @@ void HandleClientMessage(char *pt, Player *Play)
 
 struct HiScoreDiaStruct {
   GtkWidget *dialog, *grid, *vbox;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
 };
 static struct HiScoreDiaStruct HiScoreDialog = { NULL, NULL, NULL, NULL };
 
@@ -682,11 +683,10 @@ void PrepareHighScoreDialog(void)
   if (HiScoreDialog.dialog)
     return;
 
-  HiScoreDialog.dialog = dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  HiScoreDialog.dialog = dialog = gtk_window_new();
   g_signal_connect(G_OBJECT(dialog), "destroy",
                    G_CALLBACK(DestroyHighScoreDialog), NULL);
-  HiScoreDialog.accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), HiScoreDialog.accel_group);
+  HiScoreDialog.accel_group = dp_window_add_shortcuts(GTK_WINDOW(dialog));
 
   /* Title of the GTK+ high score dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("High Scores"));
@@ -694,7 +694,6 @@ void PrepareHighScoreDialog(void)
   gtk_window_set_default_size(GTK_WINDOW(dialog), 250, 100);
   my_set_dialog_position(GTK_WINDOW(dialog));
 
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                GTK_WINDOW(ClientData.window));
@@ -704,11 +703,13 @@ void PrepareHighScoreDialog(void)
   gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
   gtk_grid_set_column_spacing(GTK_GRID(grid), 30);
 
-  gtk_box_pack_start(GTK_BOX(vbox), grid, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(grid, TRUE);
+  gtk_box_append(GTK_BOX(vbox), grid);
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  gtk_box_append(GTK_BOX(vbox), hsep);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 /* 
@@ -748,9 +749,9 @@ void AddScoreToDialog(char *Data)
     return;
   }
   label = make_bold_label(spl1[0], bold);
-  set_label_alignment(label, 1.0, 0.5);
+  gtk_label_set_xalign(GTK_LABEL(label), 1.0);
+  gtk_label_set_yalign(GTK_LABEL(label), 0.5);
   dp_gtk_grid_attach(GTK_GRID(HiScoreDialog.grid), label, 0, index, 1, 1, TRUE);
-  gtk_widget_show(label);
 
   /* Remove any leading whitespace from the remainder, since g_strsplit
    * will split at every space character, not at a run of them */
@@ -765,9 +766,9 @@ void AddScoreToDialog(char *Data)
     return;
   }
   label = make_bold_label(spl2[0], bold);
-  set_label_alignment(label, 0.5, 0.5);
+  gtk_label_set_xalign(GTK_LABEL(label), 0.5);
+  gtk_label_set_yalign(GTK_LABEL(label), 0.5);
   dp_gtk_grid_attach(GTK_GRID(HiScoreDialog.grid), label, 1, index, 1, 1, TRUE);
-  gtk_widget_show(label);
 
   /* The remainder is the name, terminated with (R.I.P.) if the player
    * died, and '<' for the 'current' score */
@@ -783,19 +784,19 @@ void AddScoreToDialog(char *Data)
   /* Check for (R.I.P.) suffix, and add it to the 4th column if found */
   if (slen > 8 && spl2[1][slen - 1] == ')' && spl2[1][slen - 8] == '(') {
     label = make_bold_label(&spl2[1][slen - 8], bold);
-    set_label_alignment(label, 0.5, 0.5);
+    gtk_label_set_xalign(GTK_LABEL(label), 0.5);
+    gtk_label_set_yalign(GTK_LABEL(label), 0.5);
     dp_gtk_grid_attach(GTK_GRID(HiScoreDialog.grid), label, 3, index, 1, 1,
                        TRUE);
-    gtk_widget_show(label);
     spl2[1][slen - 8] = '\0';   /* Remove suffix from the player name */
   }
 
   /* Finally, add in what's left of the player name */
   g_strchomp(spl2[1]);
   label = make_bold_label(spl2[1], bold);
-  set_label_alignment(label, 0, 0.5);
+  gtk_label_set_xalign(GTK_LABEL(label), 0);
+  gtk_label_set_yalign(GTK_LABEL(label), 0.5);
   dp_gtk_grid_attach(GTK_GRID(HiScoreDialog.grid), label, 2, index, 1, 1, TRUE);
-  gtk_widget_show(label);
 
   g_strfreev(spl1);
   g_strfreev(spl2);
@@ -829,7 +830,7 @@ void CompleteHighScoreDialog(gboolean AtEnd)
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   if (AtEnd) {
     InGame = FALSE;
@@ -840,11 +841,9 @@ void CompleteHighScoreDialog(gboolean AtEnd)
                      G_CALLBACK(EndHighScore), NULL);
   }
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
-  gtk_box_pack_start(GTK_BOX(HiScoreDialog.vbox), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(HiScoreDialog.vbox), outer);
 
-  gtk_widget_set_can_default(button, TRUE);
-  gtk_widget_grab_default(button);
-  gtk_widget_show_all(outer);
+  gtk_window_set_default_widget(GTK_WINDOW(dialog), button);
 
   /* OK, we're done - allow the creation of new high score dialogs */
   HiScoreDialog.dialog = NULL;
@@ -887,10 +886,10 @@ static void FightCallback(GtkWidget *widget, gpointer data)
   Play = ClientData.Play;
   switch (Answer) {
   case 'D':
-    gtk_widget_hide(FightDialog);
+    gtk_widget_set_visible(FightDialog, FALSE);
     if (!(Play->Flags & FIGHTING)) {
       FreeCombatants();
-      gtk_widget_destroy(FightDialog);
+      gtk_window_destroy(GTK_WINDOW(FightDialog));
       FightDialog = NULL;
       if (HaveAbility(Play, A_DONEFIGHT)) {
         SendClientMessage(Play, C_NONE, C_DONE, NULL, NULL);
@@ -919,7 +918,8 @@ static void FightCallback(GtkWidget *widget, gpointer data)
  * (if any) is added to "accel_group". "Answer" gives the identifier
  * passed to FightCallback, above.
  */
-static GtkWidget *AddFightButton(gchar *Text, GtkAccelGroup *accel_group,
+static GtkWidget *AddFightButton(gchar *Text,
+                                 GtkShortcutController *accel_group,
                                  GtkBox *box, gint Answer)
 {
   GtkWidget *button;
@@ -929,12 +929,10 @@ static GtkWidget *AddFightButton(gchar *Text, GtkAccelGroup *accel_group,
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(FightCallback),
                    GINT_TO_POINTER(Answer));
-  gtk_box_pack_start(box, button, TRUE, TRUE, 0);
-#if GTK_MAJOR_VERSION >= 4
-  /* Widgets are visible by default in GTK4; the buttons are shown as
-     needed by DisplayFightMessage() */
-  gtk_widget_hide(button);
-#endif
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_box_append(box, button);
+  /* The buttons are shown as needed by DisplayFightMessage() */
+  gtk_widget_set_visible(button, FALSE);
   return button;
 }
 
@@ -954,19 +952,17 @@ static void CreateFightDialog(void)
 {
   GtkWidget *dialog, *vbox, *button, *hbox, *hbbox, *hsep, *text, *grid;
   GtkWidget *outer;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   GArray *combatants;
   gchar *buf;
 
-  FightDialog = dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  FightDialog = dialog = gtk_window_new();
   gtk_window_set_default_size(GTK_WINDOW(dialog), 350, 250);
   g_signal_connect(G_OBJECT(dialog), DP_DELETE_EVENT,
                    G_CALLBACK(DisallowDelete), NULL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(dialog));
   gtk_window_set_title(GTK_WINDOW(dialog), _("Fight"));
   my_set_dialog_position(GTK_WINDOW(dialog));
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
 
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
@@ -980,8 +976,7 @@ static void CreateFightDialog(void)
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
   dp_gtk_grid_attach(GTK_GRID(grid), hsep, 0, 1, 3, 1, TRUE);
-  gtk_widget_show_all(grid);
-  gtk_box_pack_start(GTK_BOX(vbox), grid, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), grid);
   g_object_set_data(G_OBJECT(dialog), "grid", grid);
 
   combatants = g_array_new(FALSE, TRUE, sizeof(struct combatant));
@@ -994,12 +989,11 @@ static void CreateFightDialog(void)
   gtk_text_view_set_editable(GTK_TEXT_VIEW(text), FALSE);
   gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(text), GTK_WRAP_WORD);
   g_object_set_data(G_OBJECT(dialog), "text", text);
-  gtk_widget_show_all(hbox);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
-  gtk_widget_show(hsep);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -1023,13 +1017,10 @@ static void CreateFightDialog(void)
   button = AddFightButton(_("_Run"), accel_group, GTK_BOX(hbbox), 'R');
   g_object_set_data(G_OBJECT(dialog), "run", button);
 
-  gtk_widget_show(hsep);
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_widget_show(hbbox);
-  gtk_widget_show(outer);
-  gtk_widget_show(vbox);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show(dialog);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 /* 
@@ -1127,10 +1118,6 @@ static void UpdateCombatant(gchar *DefendName, int DefendBitches,
     compt->healthlabel = gtk_label_new(HealthText);
     dp_gtk_grid_attach(GTK_GRID(grid), compt->healthlabel, 3, RowIndex, 1, 1,
                        FALSE);
-    gtk_widget_show(compt->name);
-    gtk_widget_show(compt->bitches);
-    gtk_widget_show(compt->healthprog);
-    gtk_widget_show(compt->healthlabel);
   }
 
   g_free(BitchText);
@@ -1155,9 +1142,9 @@ static void EnableFightButton(GtkWidget *button, gboolean enable)
 {
   if (enable) {
     gtk_widget_set_sensitive(button, TRUE);
-    gtk_widget_show(button);
+    gtk_widget_set_visible(button, TRUE);
   } else {
-    gtk_widget_hide(button);
+    gtk_widget_set_visible(button, FALSE);
     gtk_widget_set_sensitive(button, FALSE);
   }
 }
@@ -1172,7 +1159,7 @@ static void EnableFightButton(GtkWidget *button, gboolean enable)
 void DisplayFightMessage(char *Data)
 {
   Player *Play;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   GtkWidget *Deal, *Fight, *Stand, *Run;
   GtkTextView *textview;
   gchar *AttackName, *DefendName, *BitchName, *Message;
@@ -1183,17 +1170,17 @@ void DisplayFightMessage(char *Data)
   if (!Data) {
     if (FightDialog) {
       FreeCombatants();
-      gtk_widget_destroy(FightDialog);
+      gtk_window_destroy(GTK_WINDOW(FightDialog));
       FightDialog = NULL;
     }
     return;
   }
   if (FightDialog) {
     if (IsShowingDealDrugs) {
-      gtk_widget_destroy(DealDialog.dialog);
+      gtk_window_destroy(GTK_WINDOW(DealDialog.dialog));
     }
     if (!gtk_widget_get_visible(FightDialog)) {
-      gtk_widget_show(FightDialog);
+      gtk_window_present(GTK_WINDOW(FightDialog));
     }
   } else {
     CreateFightDialog();
@@ -1233,7 +1220,7 @@ void DisplayFightMessage(char *Data)
     default:
       break;
     }
-    accel_group = (GtkAccelGroup *)
+    accel_group = (GtkShortcutController *)
         g_object_get_data(G_OBJECT(ClientData.window), "accel_group");
     SetJetButtonTitle(accel_group);
   } else {
@@ -1328,11 +1315,11 @@ void DisplayStats(Player *Play, struct StatusWidgets *Status)
  */
 void UpdateStatus(Player *Play)
 {
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
 
   DisplayStats(Play, &ClientData.Status);
   UpdateInventory(&ClientData.Drug, ClientData.Play->Drugs, NumDrug, TRUE);
-  accel_group = (GtkAccelGroup *)
+  accel_group = (GtkShortcutController *)
       g_object_get_data(G_OBJECT(ClientData.window), "accel_group");
   SetJetButtonTitle(accel_group);
   if (IsShowingGunShop) {
@@ -1493,7 +1480,7 @@ static void JetCallback(GtkWidget *widget, gpointer data)
 
   JetDialog = GTK_WIDGET(g_object_get_data(G_OBJECT(widget), "dialog"));
   NewLocation = GPOINTER_TO_INT(data);
-  gtk_widget_destroy(JetDialog);
+  gtk_window_destroy(GTK_WINDOW(JetDialog));
   text = g_strdup_printf("%d", NewLocation);
   SendClientMessage(ClientData.Play, C_NONE, C_REQUESTJET, NULL, text);
   g_free(text);
@@ -1513,20 +1500,17 @@ void JetButtonPressed(GtkWidget *widget, gpointer data)
 void Jet(GtkWidget *parent)
 {
   GtkWidget *dialog, *grid, *button, *label, *vbox;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   gint boxsize, i, row, col;
   gchar *name, AccelChar;
 
-  accel_group = gtk_accel_group_new();
-
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = gtk_window_new();
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(dialog));
   AddGameDialog(dialog);
   /* Title of 'Jet' dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("Jet to location"));
   my_set_dialog_position(GTK_WINDOW(dialog));
 
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                parent ? GTK_WINDOW(parent)
@@ -1536,7 +1520,7 @@ void Jet(GtkWidget *parent)
 
   /* Prompt in 'Jet' dialog */
   label = gtk_label_new(_("Where to, dude ? "));
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   /* Generate a square box of buttons for all locations */
   boxsize = 1;
@@ -1578,9 +1562,8 @@ void Jet(GtkWidget *parent)
       SetAccelerator(button, name, button, "clicked", accel_group, FALSE);
       /* Add keypad shortcuts as well */
       if (i < 9) {
-        gtk_widget_add_accelerator(button, "clicked", accel_group,
-                                   GDK_KEY_KP_1 + i, 0,
-                                   GTK_ACCEL_VISIBLE);
+        dp_widget_add_shortcut(button, "clicked", accel_group,
+                               GDK_KEY_KP_1 + i, 0);
       }
       g_free(name);
     }
@@ -1590,10 +1573,12 @@ void Jet(GtkWidget *parent)
                      G_CALLBACK(JetCallback), GINT_TO_POINTER(i));
     dp_gtk_grid_attach(GTK_GRID(grid), button, col, row, 1, 1, TRUE);
   }
-  gtk_box_pack_start(GTK_BOX(vbox), grid, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(grid, TRUE);
+  gtk_box_append(GTK_BOX(vbox), grid);
 
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 static void UpdateDealDialog(void)
@@ -1683,7 +1668,7 @@ static void DealOKCallback(GtkWidget *widget, gpointer data)
   text = g_strdup_printf("drug^%d^%d", DealDialog.DrugInd,
                          data == BT_BUY ? amount : -amount);
 
-  gtk_widget_destroy(DealDialog.dialog);
+  gtk_window_destroy(GTK_WINDOW(DealDialog.dialog));
 
   SendClientMessage(ClientData.Play, C_NONE, C_BUYOBJECT, NULL, text);
   g_free(text);
@@ -1697,7 +1682,6 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   GtkTreeIter iter;
   GtkCellRenderer *renderer;
   GtkAdjustment *spin_adj;
-  GtkAccelGroup *accel_group;
   GtkWidget *tv;
   gchar *Action;
   GString *text;
@@ -1758,14 +1742,11 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   }
 
   text = g_string_new(NULL);
-  accel_group = gtk_accel_group_new();
 
-  dialog = DealDialog.dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = DealDialog.dialog = gtk_window_new();
   AddGameDialog(dialog);
   gtk_window_set_title(GTK_WINDOW(dialog), Action);
   my_set_dialog_position(GTK_WINDOW(dialog));
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                GTK_WINDOW(ClientData.window));
@@ -1776,7 +1757,7 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7);
 
   label = gtk_label_new(Action);
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
 
   store = gtk_list_store_new(DEAL_NUM_COLS, G_TYPE_STRING, G_TYPE_INT);
   SelIndex = -1;
@@ -1802,23 +1783,24 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(combo_box), renderer,
                                  "text", DEAL_COL_NAME, NULL);
   gtk_combo_box_set_active(GTK_COMBO_BOX(combo_box), SelIndex);
-  gtk_box_pack_start(GTK_BOX(hbox), combo_box, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(combo_box, TRUE);
+  gtk_box_append(GTK_BOX(hbox), combo_box);
 
   DealDialog.DrugInd = DrugInd;
 
   label = DealDialog.cost = gtk_label_new(NULL);
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   label = DealDialog.carrying = gtk_label_new(NULL);
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   label = DealDialog.space = gtk_label_new(NULL);
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   if (data == BT_BUY) {
     label = DealDialog.afford = gtk_label_new(NULL);
-    gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+    gtk_box_append(GTK_BOX(vbox), label);
   }
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7);
   if (data == BT_BUY) {
@@ -1830,7 +1812,7 @@ void DealDrugs(GtkWidget *widget, gpointer data)
     g_string_printf(text, _("Drop how many?"));
   }
   label = gtk_label_new(text->str);
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
   spin_adj = (GtkAdjustment *)gtk_adjustment_new(1.0, 0.0, 2.0,
                                                  1.0, 10.0, 0.0);
   spinner = DealDialog.amount = gtk_spin_button_new(spin_adj, 1.0, 0);
@@ -1843,28 +1825,28 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   g_signal_connect(G_OBJECT(spinner), "activate",
                    G_CALLBACK(DealOKCallback), data);
 #endif
-  gtk_box_pack_start(GTK_BOX(hbox), spinner, FALSE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), spinner);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_OK"));
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(DealOKCallback), data);
-  gtk_widget_set_can_default(button, TRUE);
   defbutton = button;
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
   button = gtk_button_new_with_mnemonic(_("_Cancel"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
 
   g_signal_connect(G_OBJECT(combo_box), "changed",
                    G_CALLBACK(DealSelectCallback), NULL);
@@ -1872,8 +1854,8 @@ void DealDrugs(GtkWidget *widget, gpointer data)
   g_string_free(text, TRUE);
   UpdateDealDialog();
 
-  gtk_widget_show_all(dialog);
-  gtk_widget_grab_default(defbutton);
+  gtk_window_set_default_widget(GTK_WINDOW(dialog), defbutton);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 void DealGuns(GtkWidget *widget, gpointer data)
@@ -1959,13 +1941,13 @@ static void QuestionCallback(GtkWidget *widget, gpointer data)
     SendClientMessage(ClientData.Play, C_NONE, C_ANSWER, To, text);
   }
 
-  gtk_widget_destroy(dialog);
+  gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void QuestionDialog(char *Data, Player *From)
 {
   GtkWidget *dialog, *label, *vbox, *hsep, *hbbox, *button, *outer;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   gchar *Responses, **split, *LabelText, *trword, *underline;
 
   /* Button titles that correspond to the single-keypress options provided
@@ -1988,9 +1970,9 @@ void QuestionDialog(char *Data, Player *From)
   Responses = split[0];
   LabelText = split[1];
 
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = gtk_window_new();
   AddGameDialog(dialog);
-  accel_group = gtk_accel_group_new();
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(dialog));
   g_signal_connect(G_OBJECT(dialog), DP_DELETE_EVENT,
                    G_CALLBACK(DisallowDelete), NULL);
   g_object_set_data(G_OBJECT(dialog), "From", (gpointer)From);
@@ -1999,8 +1981,6 @@ void QuestionDialog(char *Data, Player *From)
   gtk_window_set_title(GTK_WINDOW(dialog), _("Question"));
   my_set_dialog_position(GTK_WINDOW(dialog));
 
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                GTK_WINDOW(ClientData.window));
@@ -2009,10 +1989,10 @@ void QuestionDialog(char *Data, Player *From)
   while (*LabelText == '\n')
     LabelText++;
   label = gtk_label_new(LabelText);
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -2047,9 +2027,11 @@ void QuestionDialog(char *Data, Player *From)
                      GINT_TO_POINTER((gint)Responses[i]));
     my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
   }
-  gtk_box_pack_start(GTK_BOX(vbox), outer, TRUE, TRUE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  gtk_widget_set_vexpand(outer, TRUE);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 
   g_strfreev(split);
 }
@@ -2070,8 +2052,8 @@ void GuiStartGame(void)
   SendAbilities(Play);
   SendNullClientMessage(Play, C_NONE, C_NAME, NULL, GetPlayerName(Play));
   UpdateMenus();
-  gtk_widget_hide(ClientData.NewGameBox);
-  gtk_widget_show_all(ClientData.vbox);
+  gtk_widget_set_visible(ClientData.NewGameBox, FALSE);
+  gtk_widget_set_visible(ClientData.vbox, TRUE);
   UpdatePlayerLists();
   SoundPlay(Sounds.StartGame);
 }
@@ -2104,7 +2086,7 @@ static void CloseGameDialogs(void)
   while (GameDialogs) {
     dialog = GTK_WIDGET(GameDialogs->data);
     GameDialogs = g_slist_remove(GameDialogs, dialog);
-    gtk_widget_destroy(dialog);
+    gtk_window_destroy(GTK_WINDOW(dialog));
   }
 }
 
@@ -2115,8 +2097,8 @@ void EndGame(void)
   InGame = FALSE;
   CloseGameDialogs();
   DisplayFightMessage(NULL);
-  gtk_widget_hide(ClientData.vbox);
-  gtk_widget_show_all(ClientData.NewGameBox);
+  gtk_widget_set_visible(ClientData.vbox, FALSE);
+  gtk_widget_set_visible(ClientData.NewGameBox, TRUE);
   TextViewClear(GTK_TEXT_VIEW(ClientData.messages));
   ShutdownNetwork(ClientData.Play);
   UpdatePlayerLists();
@@ -2215,7 +2197,7 @@ GtkWidget *CreateStatusWidgets(struct StatusWidgets *Status)
   grid = dp_gtk_grid_new(3, 6, FALSE);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 3);
   gtk_grid_set_column_spacing(GTK_GRID(grid), 3);
-  gtk_container_set_border_width(GTK_CONTAINER(grid), 3);
+  dp_widget_set_margins(grid, 3);
 
   label = Status->Location = gtk_label_new(NULL);
   dp_gtk_grid_attach(GTK_GRID(grid), label, 0, 0, 2, 1, TRUE);
@@ -2270,7 +2252,7 @@ GtkWidget *CreateStatusWidgets(struct StatusWidgets *Status)
   return grid;
 }
 
-void SetJetButtonTitle(GtkAccelGroup *accel_group)
+void SetJetButtonTitle(GtkShortcutController *accel_group)
 {
   GtkWidget *button;
   guint accel_key;
@@ -2280,7 +2262,7 @@ void SetJetButtonTitle(GtkAccelGroup *accel_group)
   accel_key = ClientData.JetAccel;
 
   if (accel_key) {
-    gtk_widget_remove_accelerator(button, accel_group, accel_key, 0);
+    dp_widget_remove_shortcut(button, accel_group, accel_key, 0);
   }
 
   if (ClientData.Play && ClientData.Play->Flags & FIGHTING) {
@@ -2353,7 +2335,7 @@ gboolean GtkLoop(int *argc, char **argv[],
 {
   GtkWidget *window, *vbox, *vbox2, *hbox, *frame, *grid, *text,
       *vpaned, *button, *tv;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   GtkTreeSortable *sortable;
   int i;
   DPGtkItemFactory *item_factory;
@@ -2419,7 +2401,7 @@ gboolean GtkLoop(int *argc, char **argv[],
     SetPlayerName(ClientData.Play, PlayerName);
   }
 
-  window = MainWindow = ClientData.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  window = MainWindow = ClientData.window = gtk_window_new();
 
   /* Title of main window in GTK+ client */
   gtk_window_set_title(GTK_WINDOW(window), _("dopewars"));
@@ -2429,7 +2411,7 @@ gboolean GtkLoop(int *argc, char **argv[],
   g_signal_connect(G_OBJECT(window), "destroy",
                    G_CALLBACK(DestroyGtk), NULL);
 
-  accel_group = gtk_accel_group_new();
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(window));
   g_object_set_data(G_OBJECT(window), "accel_group", accel_group);
   item_factory = ClientData.Menu = dp_gtk_item_factory_new("<main>",
                                                            accel_group);
@@ -2442,7 +2424,6 @@ gboolean GtkLoop(int *argc, char **argv[],
 
   dp_gtk_item_factory_create_items(item_factory, nmenu_items, menu_items,
                                    NULL);
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
 
   vbox2 = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 #ifdef MAC_MENUBAR
@@ -2458,8 +2439,7 @@ gboolean GtkLoop(int *argc, char **argv[],
                               dp_gtk_item_factory_get_model(item_factory));
 #else
   menubar = dp_gtk_item_factory_get_widget(item_factory, "<main>");
-  gtk_box_pack_start(GTK_BOX(vbox2), menubar, FALSE, FALSE, 0);
-  gtk_widget_show_all(menubar);
+  gtk_box_append(GTK_BOX(vbox2), menubar);
 #endif
   UpdateMenus();
   SoundEnable(UseSounds);
@@ -2468,7 +2448,7 @@ gboolean GtkLoop(int *argc, char **argv[],
 
   vbox = ClientData.vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
   frame = gtk_frame_new(_("Stats"));
-  gtk_container_set_border_width(GTK_CONTAINER(frame), 3);
+  dp_widget_set_margins(frame, 3);
 
   grid = CreateStatusWidgets(&ClientData.Status);
   /* Widget names are used by tests (see gtkport/testhook.c) */
@@ -2482,9 +2462,9 @@ gboolean GtkLoop(int *argc, char **argv[],
   gtk_widget_set_name(ClientData.Status.BitchesValue, "bitches");
   gtk_widget_set_name(ClientData.Status.HealthValue, "health");
 
-  gtk_container_add(GTK_CONTAINER(frame), grid);
+  gtk_frame_set_child(GTK_FRAME(frame), grid);
 
-  gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), frame);
 
   vpaned = gtk_paned_new(GTK_ORIENTATION_VERTICAL);
 
@@ -2494,7 +2474,7 @@ gboolean GtkLoop(int *argc, char **argv[],
   gtk_widget_set_size_request(text, 100, 80);
   gtk_text_view_set_editable(GTK_TEXT_VIEW(text), FALSE);
   gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(text), GTK_WRAP_WORD);
-  gtk_paned_pack1(GTK_PANED(vpaned), hbox, TRUE, TRUE);
+  gtk_paned_set_start_child(GTK_PANED(vpaned), hbox);
 
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7);
   CreateInventory(hbox, Names.Drugs, accel_group, TRUE, TRUE,
@@ -2513,44 +2493,48 @@ gboolean GtkLoop(int *argc, char **argv[],
   ClientData.JetAccel = 0;
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(JetButtonPressed), NULL);
-  gtk_box_pack_start(GTK_BOX(ClientData.Drug.vbbox), button, TRUE, FALSE, 0);
+  gtk_widget_set_vexpand(button, TRUE);
+  gtk_widget_set_valign(button, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(ClientData.Drug.vbbox), button);
   SetJetButtonTitle(accel_group);
 
 #ifdef CYGWIN
   /* GtkFrames don't look quite right in Win32 yet */
-  gtk_paned_pack2(GTK_PANED(vpaned), hbox, TRUE, TRUE);
+  gtk_paned_set_end_child(GTK_PANED(vpaned), hbox);
 #else
   frame = gtk_frame_new(NULL);
+#if GTK_MAJOR_VERSION < 4
+  /* (GTK4 frames have no shadow types) */
   gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
-  gtk_container_add(GTK_CONTAINER(frame), hbox);
-  gtk_paned_pack2(GTK_PANED(vpaned), frame, TRUE, TRUE);
+#endif
+  gtk_frame_set_child(GTK_FRAME(frame), hbox);
+  gtk_paned_set_end_child(GTK_PANED(vpaned), frame);
 #endif
 
-  gtk_box_pack_start(GTK_BOX(vbox), vpaned, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(vpaned, TRUE);
+  gtk_box_append(GTK_BOX(vbox), vpaned);
 
-  gtk_box_pack_start(GTK_BOX(vbox2), vbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(vbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox2), vbox);
 
   /* Shown in place of the main game widgets when no game is in progress */
   hbox = ClientData.NewGameBox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   /* Caption of button in main window to start a new game */
   button = gtk_button_new_with_mnemonic(_("_New Game..."));
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(NewGame), NULL);
-  gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox2), hbox, TRUE, FALSE, 0);
-  gtk_widget_show_all(hbox);
+  gtk_widget_set_hexpand(button, TRUE);
+  gtk_widget_set_halign(button, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(hbox), button);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_widget_set_valign(hbox, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(vbox2), hbox);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox2);
+  gtk_window_set_child(GTK_WINDOW(window), vbox2);
 
   /* Just show the window, not the vbox - we'll do that when the game
    * starts */
-#if GTK_MAJOR_VERSION >= 4
-  gtk_widget_hide(vbox);
-#endif
-  gtk_widget_show(vbox2);
-  gtk_widget_show(window);
-#if GTK_MAJOR_VERSION >= 4
+  gtk_widget_set_visible(vbox, FALSE);
   gtk_window_present(GTK_WINDOW(window));
-#endif
 
   gtk_widget_realize(window);
 
@@ -2564,7 +2548,7 @@ gboolean GtkLoop(int *argc, char **argv[],
   CurlInit(&MetaConn);
 #endif
 
-  gtk_main();
+  dp_main();
 
 #ifdef NETWORKING
   CurlCleanup(&MetaConn);
@@ -2589,14 +2573,17 @@ static void PackCentredURL(GtkWidget *vbox, gchar *title, gchar *target,
    * can't think of one... */
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   label = gtk_label_new("");
-  gtk_box_pack_start(GTK_BOX(hbox), label, TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(label, TRUE);
+  gtk_box_append(GTK_BOX(hbox), label);
 
   url = gtk_url_new(title, target, browser);
-  gtk_box_pack_start(GTK_BOX(hbox), url, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), url);
 
   label = gtk_label_new("");
-  gtk_box_pack_start(GTK_BOX(hbox), label, TRUE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
+  gtk_widget_set_hexpand(label, TRUE);
+  gtk_widget_set_halign(label, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(hbox), label);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 }
 
 void display_intro(GtkWidget *widget, gpointer data)
@@ -2605,7 +2592,6 @@ void display_intro(GtkWidget *widget, gpointer data)
   gchar *VersionStr, *docindex;
   const int rows = 8, cols = 3;
   int i, j;
-  GtkAccelGroup *accel_group;
   gchar *table_data[8][3] = {
     /* Credits labels in GTK+ 'about' dialog */
     {N_("English Translation"), N_("Ben Webb"), NULL},
@@ -2620,9 +2606,7 @@ void display_intro(GtkWidget *widget, gpointer data)
     {N_("Unconstructive Criticism"), "James Matthews", NULL}
   };
 
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
+  dialog = gtk_window_new();
 
   /* Title of GTK+ 'about' dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("About dopewars"));
@@ -2631,7 +2615,6 @@ void display_intro(GtkWidget *widget, gpointer data)
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                GTK_WINDOW(ClientData.window));
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 10);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
 
@@ -2646,7 +2629,7 @@ void display_intro(GtkWidget *widget, gpointer data)
                           "money as possible (and stay alive)! You\n"
                           "have one month of game time to make "
                           "your fortune.\n"));
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   /* Version and copyright notice in GTK+ 'about' dialog */
   VersionStr = g_strdup_printf(_("Version %s     "
@@ -2656,7 +2639,7 @@ void display_intro(GtkWidget *widget, gpointer data)
                                  "GNU General Public License\n"), VERSION,
                                  DOPEWARS_EMAIL);
   label = gtk_label_new(VersionStr);
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
   g_free(VersionStr);
 
   grid = dp_gtk_grid_new(rows, cols, FALSE);
@@ -2676,14 +2659,14 @@ void display_intro(GtkWidget *widget, gpointer data)
       }
     }
   }
-  gtk_box_pack_start(GTK_BOX(vbox), grid, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), grid);
 
   /* Label at the bottom of GTK+ 'about' dialog */
   label = gtk_label_new(_("\nFor information on the command line "
                           "options, type dopewars -h at your\n"
                           "Unix prompt. This will display a help "
                           "screen, listing the available options.\n"));
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   docindex = GetDocIndex();
   PackCentredURL(vbox, _("Local HTML documentation"), docindex, OurWebBrowser);
@@ -2692,22 +2675,22 @@ void display_intro(GtkWidget *widget, gpointer data)
   PackCentredURL(vbox, DOPEWARS_URL, DOPEWARS_URL, OurWebBrowser);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   OKButton = gtk_button_new_with_mnemonic(_("_OK"));
   g_signal_connect_swapped(G_OBJECT(OKButton), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), OKButton);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 10);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
 
-  gtk_widget_set_can_default(OKButton, TRUE);
-  gtk_widget_grab_default(OKButton);
+  gtk_window_set_default_widget(GTK_WINDOW(dialog), OKButton);
 
-  gtk_widget_show_all(dialog);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 static void SendDoneMessage(GtkWidget *widget, gpointer data)
@@ -2724,7 +2707,7 @@ static void TransferPayAll(GtkWidget *widget, GtkWidget *dialog)
   text = pricetostr(ClientData.Play->Debt);
   SendClientMessage(ClientData.Play, C_NONE, C_PAYLOAN, NULL, text);
   g_free(text);
-  gtk_widget_destroy(dialog);
+  gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 static void TransferOK(GtkWidget *widget, GtkWidget *dialog)
@@ -2772,7 +2755,7 @@ static void TransferOK(GtkWidget *widget, GtkWidget *dialog)
     SendClientMessage(ClientData.Play, C_NONE,
                       Debt ? C_PAYLOAN : C_DEPOSIT, NULL, text);
     g_free(text);
-    gtk_widget_destroy(dialog);
+    gtk_window_destroy(GTK_WINDOW(dialog));
   }
   g_free(title);
 }
@@ -2781,15 +2764,12 @@ void TransferDialog(gboolean Debt)
 {
   GtkWidget *dialog, *button, *label, *radio, *deposit, *grid, *vbox;
   GtkWidget *hbbox, *hsep, *entry, *outer;
-  GtkAccelGroup *accel_group;
   GString *text;
 
   text = g_string_new("");
 
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = gtk_window_new();
   AddGameDialog(dialog);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
 
   /* Clear IsShowingBank/IsShowingLoanShark before telling the server
      we're done, in case it replies (in single-player mode, straight away)
@@ -2808,7 +2788,6 @@ void TransferDialog(gboolean Debt)
   }
   gtk_window_set_title(GTK_WINDOW(dialog), text->str);
   my_set_dialog_position(GTK_WINDOW(dialog));
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
                                GTK_WINDOW(ClientData.window));
@@ -2840,13 +2819,12 @@ void TransferDialog(gboolean Debt)
     dp_gtk_grid_attach(GTK_GRID(grid), label, 0, 2, 1, 2, FALSE);
   } else {
     /* Radio button selected if you want to pay money into the bank */
-    deposit = gtk_radio_button_new_with_label(NULL, _("Deposit"));
+    deposit = dp_radio_button_new_with_label(NULL, _("Deposit"));
     g_object_set_data(G_OBJECT(dialog), "deposit", deposit);
     dp_gtk_grid_attach(GTK_GRID(grid), deposit, 0, 2, 1, 1, FALSE);
 
     /* Radio button selected if you want to withdraw money from the bank */
-    radio = gtk_radio_button_new_with_label_from_widget(
-                                 GTK_RADIO_BUTTON(deposit), _("Withdraw"));
+    radio = dp_radio_button_new_with_label(deposit, _("Withdraw"));
     dp_gtk_grid_attach(GTK_GRID(grid), radio, 0, 3, 1, 1, FALSE);
   }
   label = gtk_label_new(Currency.Symbol);
@@ -2865,10 +2843,11 @@ void TransferDialog(gboolean Debt)
     dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 2, 1, 2, TRUE);
   }
 
-  gtk_box_pack_start(GTK_BOX(vbox), grid, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(grid, TRUE);
+  gtk_box_append(GTK_BOX(vbox), grid);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_OK"));
@@ -2885,14 +2864,15 @@ void TransferDialog(gboolean Debt)
   }
   button = gtk_button_new_with_mnemonic(_("_Cancel"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), outer);
 
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
 
-  gtk_widget_show_all(dialog);
+  gtk_window_present(GTK_WINDOW(dialog));
 
   g_string_free(text, TRUE);
 }
@@ -2900,21 +2880,17 @@ void TransferDialog(gboolean Debt)
 void ListPlayers(GtkWidget *widget, gpointer data)
 {
   GtkWidget *dialog, *clist, *button, *vbox, *hsep, *hbbox, *outer;
-  GtkAccelGroup *accel_group;
 
   if (IsShowingPlayerList)
     return;
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = gtk_window_new();
   AddGameDialog(dialog);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
 
   /* Title of player list dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("Player List"));
   my_set_dialog_position(GTK_WINDOW(dialog));
 
   gtk_window_set_default_size(GTK_WINDOW(dialog), 200, 180);
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
 
   gtk_window_set_modal(GTK_WINDOW(dialog), FALSE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
@@ -2925,21 +2901,23 @@ void ListPlayers(GtkWidget *widget, gpointer data)
 
   clist = ClientData.PlayerList = CreatePlayerList();
   UpdatePlayerList(clist, FALSE);
-  gtk_box_pack_start(GTK_BOX(vbox), clist, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(clist, TRUE);
+  gtk_box_append(GTK_BOX(vbox), clist);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 struct TalkStruct {
@@ -3011,22 +2989,18 @@ void TalkDialog(gboolean TalkToAll)
 {
   GtkWidget *dialog, *clist, *button, *entry, *label, *vbox, *hsep,
       *checkbutton, *hbbox, *outer;
-  GtkAccelGroup *accel_group;
   static struct TalkStruct TalkData;
 
   if (IsShowingTalkList)
     return;
-  dialog = TalkData.dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = TalkData.dialog = gtk_window_new();
   AddGameDialog(dialog);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
 
   /* Title of talk dialog */
   gtk_window_set_title(GTK_WINDOW(dialog), _("Talk to player(s)"));
   my_set_dialog_position(GTK_WINDOW(dialog));
 
   gtk_window_set_default_size(GTK_WINDOW(dialog), 200, 190);
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
 
   gtk_window_set_modal(GTK_WINDOW(dialog), FALSE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
@@ -3040,28 +3014,29 @@ void TalkDialog(gboolean TalkToAll)
   gtk_tree_selection_set_mode(
           gtk_tree_view_get_selection(GTK_TREE_VIEW(clist)),
           GTK_SELECTION_MULTIPLE);
-  gtk_box_pack_start(GTK_BOX(vbox), clist, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(clist, TRUE);
+  gtk_box_append(GTK_BOX(vbox), clist);
 
   checkbutton = TalkData.checkbutton =
       /* Checkbutton set if you want to talk to all players */
       gtk_check_button_new_with_label(_("Talk to all players"));
 
   gtk_check_button_set_active(GTK_CHECK_BUTTON(checkbutton), TalkToAll);
-  gtk_box_pack_start(GTK_BOX(vbox), checkbutton, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), checkbutton);
 
   /* Prompt for you to enter the message to be sent to other players */
   label = gtk_label_new(_("Message:-"));
 
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   entry = TalkData.entry = gtk_entry_new();
   gtk_widget_set_name(entry, "message");
   g_signal_connect(G_OBJECT(entry), "activate",
                    G_CALLBACK(TalkSend), (gpointer)&TalkData);
-  gtk_box_pack_start(GTK_BOX(vbox), entry, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), entry);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
 
@@ -3074,14 +3049,15 @@ void TalkDialog(gboolean TalkToAll)
 
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), outer);
 
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 GtkWidget *CreatePlayerList(void)
@@ -3157,7 +3133,7 @@ static void ErrandOK(GtkWidget *widget, GtkWidget *clist)
         SendClientMessage(ClientData.Play, C_NONE, C_TIPOFF, Play, NULL);
       }
     }
-    gtk_widget_destroy(dialog);
+    gtk_window_destroy(GTK_WINDOW(dialog));
   }
 }
 
@@ -3174,18 +3150,13 @@ void TipOff(GtkWidget *widget, gpointer data)
 void ErrandDialog(gint ErrandType)
 {
   GtkWidget *dialog, *clist, *button, *vbox, *hbbox, *hsep, *label, *outer;
-  GtkAccelGroup *accel_group;
   gchar *text;
 
   if (IsShowingErrandList)
     return;
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  dialog = gtk_window_new();
   AddGameDialog(dialog);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
   SetShowing(dialog, &IsShowingErrandList);
-
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
 
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(dialog),
@@ -3232,14 +3203,15 @@ void ErrandDialog(gint ErrandType)
   }
   my_set_dialog_position(GTK_WINDOW(dialog));
 
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   clist = ClientData.ErrandList = CreatePlayerList();
   UpdatePlayerList(clist, FALSE);
-  gtk_box_pack_start(GTK_BOX(vbox), clist, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(clist, TRUE);
+  gtk_box_append(GTK_BOX(vbox), clist);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_OK"));
@@ -3251,13 +3223,14 @@ void ErrandDialog(gint ErrandType)
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
   button = gtk_button_new_with_mnemonic(_("_Cancel"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(dialog));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
 }
 
 void SackBitch(GtkWidget *widget, gpointer data)
@@ -3289,8 +3262,9 @@ void SackBitch(GtkWidget *widget, gpointer data)
 }
 
 void CreateInventory(GtkWidget *hbox, gchar *Objects,
-                     GtkAccelGroup *accel_group, gboolean CreateButtons,
-                     gboolean CreateHere, struct InventoryWidgets *widgets,
+                     GtkShortcutController *accel_group,
+                     gboolean CreateButtons, gboolean CreateHere,
+                     struct InventoryWidgets *widgets,
                      GCallback CallBack)
 {
   GtkWidget *scrollwin, *tv, *vbbox, *frame[2], *button[3];
@@ -3334,7 +3308,7 @@ void CreateInventory(GtkWidget *hbox, gchar *Objects,
   for (i = mini; i < 2; i++) {
     GtkWidget *hbox2 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_box_set_homogeneous(GTK_BOX(hbox2), TRUE);
-    gtk_container_set_border_width(GTK_CONTAINER(frame[i]), 3);
+    dp_widget_set_margins(frame[i], 3);
 
     tv = gtk_scrolled_tree_view_new(&scrollwin);
     renderer = gtk_cell_renderer_text_new();
@@ -3360,9 +3334,10 @@ void CreateInventory(GtkWidget *hbox, gchar *Objects,
     gtk_tree_view_set_headers_clickable(GTK_TREE_VIEW(tv), FALSE);
     treesel = gtk_tree_view_get_selection(GTK_TREE_VIEW(tv));
     gtk_tree_selection_set_mode(treesel, GTK_SELECTION_SINGLE);
-    gtk_box_pack_start(GTK_BOX(hbox2), scrollwin, TRUE, TRUE, 0);
-    gtk_container_set_border_width(GTK_CONTAINER(hbox2), 3);
-    gtk_container_add(GTK_CONTAINER(frame[i]), hbox2);
+    gtk_widget_set_hexpand(scrollwin, TRUE);
+    gtk_box_append(GTK_BOX(hbox2), scrollwin);
+    dp_widget_set_margins(hbox2, 3);
+    gtk_frame_set_child(GTK_FRAME(frame[i]), hbox2);
     /* Widget names are used by tests (see gtkport/testhook.c) */
     if (i == 0) {
       widgets->HereList = tv;
@@ -3373,7 +3348,8 @@ void CreateInventory(GtkWidget *hbox, gchar *Objects,
     }
   }
   if (CreateHere) {
-    gtk_box_pack_start(GTK_BOX(hbox), frame[0], TRUE, TRUE, 0);
+    gtk_widget_set_hexpand(frame[0], TRUE);
+    gtk_box_append(GTK_BOX(hbox), frame[0]);
   }
 
   if (CreateButtons) {
@@ -3387,17 +3363,20 @@ void CreateInventory(GtkWidget *hbox, gchar *Objects,
         g_signal_connect(G_OBJECT(button[i]), "clicked",
                          G_CALLBACK(CallBack), button_type[i]);
       }
-      gtk_box_pack_start(GTK_BOX(vbbox), button[i], TRUE, FALSE, 0);
+      gtk_widget_set_vexpand(button[i], TRUE);
+      gtk_widget_set_valign(button[i], GTK_ALIGN_CENTER);
+      gtk_box_append(GTK_BOX(vbbox), button[i]);
     }
     widgets->BuyButton = button[0];
     widgets->SellButton = button[1];
     widgets->DropButton = button[2];
-    gtk_box_pack_start(GTK_BOX(hbox), vbbox, FALSE, FALSE, 0);
+    gtk_box_append(GTK_BOX(hbox), vbbox);
   } else {
     widgets->vbbox = NULL;
   }
 
-  gtk_box_pack_start(GTK_BOX(hbox), frame[1], TRUE, TRUE, 0);
+  gtk_widget_set_hexpand(frame[1], TRUE);
+  gtk_box_append(GTK_BOX(hbox), frame[1]);
   g_string_free(text, TRUE);
 }
 
@@ -3430,7 +3409,7 @@ static void NewNameOK(GtkWidget *widget, GtkWidget *window)
     StripTerminators(text);
     SetPlayerName(ClientData.Play, text);
     SendNullClientMessage(ClientData.Play, C_NONE, C_NAME, NULL, text);
-    gtk_widget_destroy(window);
+    gtk_window_destroy(GTK_WINDOW(window));
   }
   g_free(text);
 }
@@ -3438,12 +3417,9 @@ static void NewNameOK(GtkWidget *widget, GtkWidget *window)
 void NewNameDialog(void)
 {
   GtkWidget *window, *button, *hsep, *vbox, *label, *entry;
-  GtkAccelGroup *accel_group;
 
-  window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  window = gtk_window_new();
   AddGameDialog(window);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
 
   /* Title of dialog for changing a player's name */
   gtk_window_set_title(GTK_WINDOW(window), _("Change Name"));
@@ -3452,7 +3428,6 @@ void NewNameDialog(void)
   gtk_window_set_modal(GTK_WINDOW(window), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(window),
                                GTK_WINDOW(ClientData.window));
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
   g_signal_connect(G_OBJECT(window), DP_DELETE_EVENT,
                    G_CALLBACK(DisallowDelete), NULL);
 
@@ -3461,7 +3436,7 @@ void NewNameDialog(void)
   /* Informational text to prompt the player to change his/her name */
   label = gtk_label_new(_("Unfortunately, somebody else is already "
                           "using \"your\" name. Please change it:-"));
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), label);
 
   entry = gtk_entry_new();
   gtk_widget_set_name(entry, "name");
@@ -3469,22 +3444,23 @@ void NewNameDialog(void)
   g_signal_connect(G_OBJECT(entry), "activate",
                    G_CALLBACK(NewNameOK), window);
   gtk_editable_set_text(GTK_EDITABLE(entry), GetPlayerName(ClientData.Play));
-  gtk_box_pack_start(GTK_BOX(vbox), entry, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), entry);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   button = gtk_button_new_with_mnemonic(_("_OK"));
   g_signal_connect(G_OBJECT(button), "clicked",
                    G_CALLBACK(NewNameOK), window);
-  gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), button);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
 
-  /* The button must be in the window before it can be the default */
-  gtk_widget_set_can_default(button, TRUE);
-  gtk_widget_grab_default(button);
-  gtk_widget_show_all(window);
+  /* (In older GTK+, the button must be in the window before it can be the
+     default) */
+  gtk_window_set_default_widget(GTK_WINDOW(window), button);
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 #if GTK_MAJOR_VERSION >= 4
@@ -3499,10 +3475,10 @@ gint DisallowDelete(GtkWidget *widget, GdkEvent *event, gpointer data)
 void GunShopDialog(void)
 {
   GtkWidget *window, *button, *hsep, *vbox, *hbox, *hbbox, *outer;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   gchar *text;
 
-  window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  window = gtk_window_new();
   AddGameDialog(window);
   gtk_window_set_default_size(GTK_WINDOW(window), 600, 190);
   /* Clear IsShowingGunShop before telling the server we're done (see
@@ -3510,8 +3486,7 @@ void GunShopDialog(void)
   SetShowing(window, &IsShowingGunShop);
   g_signal_connect(G_OBJECT(window), "destroy",
                    G_CALLBACK(SendDoneMessage), NULL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(window));
 
   /* Title of 'gun shop' dialog in GTK+ client (%Tde="Dan's House of Guns"
      by default) */
@@ -3523,7 +3498,6 @@ void GunShopDialog(void)
   gtk_window_set_modal(GTK_WINDOW(window), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(window),
                                GTK_WINDOW(ClientData.window));
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
 
@@ -3531,23 +3505,25 @@ void GunShopDialog(void)
   CreateInventory(hbox, Names.Guns, accel_group, TRUE, TRUE,
                   &ClientData.Gun, G_CALLBACK(DealGuns));
 
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   hbbox = my_hbbox_new(&outer);
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(window));
   my_gtk_box_pack_start_defaults(GTK_BOX(hbbox), button);
 
-  gtk_box_pack_start(GTK_BOX(vbox), outer, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(window), vbox);
+  gtk_box_append(GTK_BOX(vbox), outer);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
 
   UpdateInventory(&ClientData.Gun, ClientData.Play->Guns, NumGun, FALSE);
-  gtk_widget_show_all(window);
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 void UpdatePlayerLists(void)
@@ -3576,13 +3552,12 @@ static void DestroySpyReports(GtkWidget *widget, gpointer data)
 static void CreateSpyReports(void)
 {
   GtkWidget *window, *button, *vbox, *notebook;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
 
-  SpyReportsDialog = window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  SpyReportsDialog = window = gtk_window_new();
   AddGameDialog(window);
-  accel_group = gtk_accel_group_new();
+  accel_group = dp_window_add_shortcuts(GTK_WINDOW(window));
   g_object_set_data(G_OBJECT(window), "accel_group", accel_group);
-  gtk_window_add_accel_group(GTK_WINDOW(window), accel_group);
 
   /* Title of window to display reports from spies with other players */
   gtk_window_set_title(GTK_WINDOW(window), _("Spy reports"));
@@ -3591,7 +3566,6 @@ static void CreateSpyReports(void)
   gtk_window_set_modal(GTK_WINDOW(window), TRUE);
   gtk_window_set_transient_for(GTK_WINDOW(window),
                                GTK_WINDOW(ClientData.window));
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
   g_signal_connect(G_OBJECT(window), "destroy",
                    G_CALLBACK(DestroySpyReports), NULL);
 
@@ -3599,23 +3573,25 @@ static void CreateSpyReports(void)
   notebook = gtk_notebook_new();
   g_object_set_data(G_OBJECT(window), "notebook", notebook);
 
-  gtk_box_pack_start(GTK_BOX(vbox), notebook, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(notebook, TRUE);
+  gtk_box_append(GTK_BOX(vbox), notebook);
 
   button = gtk_button_new_with_mnemonic(_("_Close"));
   g_signal_connect_swapped(G_OBJECT(button), "clicked",
-                           G_CALLBACK(gtk_widget_destroy),
+                           G_CALLBACK(gtk_window_destroy),
                            G_OBJECT(window));
-  gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), button);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
 
-  gtk_widget_show_all(window);
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 void DisplaySpyReports(Player *Play)
 {
   GtkWidget *dialog, *notebook, *vbox, *hbox, *frame, *label, *grid;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   struct StatusWidgets Status;
   struct InventoryWidgets SpyDrugs, SpyGuns;
 
@@ -3623,14 +3599,14 @@ void DisplaySpyReports(Player *Play)
     CreateSpyReports();
   dialog = SpyReportsDialog;
   notebook = GTK_WIDGET(g_object_get_data(G_OBJECT(dialog), "notebook"));
-  accel_group =
-      (GtkAccelGroup *)(g_object_get_data(G_OBJECT(dialog), "accel_group"));
+  accel_group = (GtkShortcutController *)g_object_get_data(G_OBJECT(dialog),
+                                                          "accel_group");
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
   frame = gtk_frame_new("Stats");
-  gtk_container_set_border_width(GTK_CONTAINER(frame), 3);
+  dp_widget_set_margins(frame, 3);
   grid = CreateStatusWidgets(&Status);
-  gtk_container_add(GTK_CONTAINER(frame), grid);
-  gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 0);
+  gtk_frame_set_child(GTK_FRAME(frame), grid);
+  gtk_box_append(GTK_BOX(vbox), frame);
 
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
   CreateInventory(hbox, Names.Drugs, accel_group, FALSE, FALSE, &SpyDrugs,
@@ -3638,7 +3614,8 @@ void DisplaySpyReports(Player *Play)
   CreateInventory(hbox, Names.Guns, accel_group, FALSE, FALSE, &SpyGuns,
                   NULL);
 
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbox);
   label = gtk_label_new(GetPlayerName(Play));
 
   DisplayStats(Play, &Status);
@@ -3646,6 +3623,4 @@ void DisplaySpyReports(Player *Play)
   UpdateInventory(&SpyGuns, Play->Guns, NumGun, FALSE);
 
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox, label);
-
-  gtk_widget_show_all(notebook);
 }

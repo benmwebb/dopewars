@@ -1202,7 +1202,7 @@ static void LogMetaReply(CurlConnection *conn)
 #ifdef GUI_SERVER
 static void GuiQuitServer()
 {
-  gtk_main_quit();
+  dp_main_quit();
   StopServer();
 }
 
@@ -1827,7 +1827,7 @@ void GuiServerLoop(struct CMDLINE *cmdline, gboolean is_service)
     InitConfiguration(cmdline);
   }
 
-  window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  window = gtk_window_new();
   g_signal_connect(G_OBJECT(window), DP_DELETE_EVENT,
                    G_CALLBACK(GuiRequestDelete), NULL);
   gtk_window_set_default_size(GTK_WINDOW(window), 500, 250);
@@ -1835,25 +1835,26 @@ void GuiServerLoop(struct CMDLINE *cmdline, gboolean is_service)
   /* Title of dopewars server window (if used) */
   gtk_window_set_title(GTK_WINDOW(window), _("dopewars server"));
 
-  gtk_container_set_border_width(GTK_CONTAINER(window), 7);
-
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
   TextOutput = text = gtk_scrolled_text_view_new(&hbox);
   gtk_text_view_set_editable(GTK_TEXT_VIEW(text), FALSE);
   gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(text), GTK_WRAP_WORD);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+  gtk_widget_set_vexpand(hbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
   label = gtk_label_new(_("Command:"));
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(hbox), label);
   entry = gtk_entry_new();
   g_signal_connect(G_OBJECT(entry), "activate",
                    G_CALLBACK(GuiDoCommand), NULL);
-  gtk_box_pack_start(GTK_BOX(hbox), entry, TRUE, TRUE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
+  gtk_widget_set_hexpand(entry, TRUE);
+  gtk_box_append(GTK_BOX(hbox), entry);
+  gtk_box_append(GTK_BOX(vbox), hbox);
 
-  gtk_container_add(GTK_CONTAINER(window), vbox);
-  gtk_widget_show_all(window);
+  dp_widget_set_margins(vbox, 7);
+  gtk_window_set_child(GTK_WINDOW(window), vbox);
+  gtk_window_present(GTK_WINDOW(window));
 
   if (is_service) {
 #ifdef CYGWIN
@@ -1884,7 +1885,7 @@ void GuiServerLoop(struct CMDLINE *cmdline, gboolean is_service)
     return;
   }
 #endif
-  gtk_main();
+  dp_main();
 #ifdef CYGWIN
   SetupTaskBarIcon(NULL);
 #endif

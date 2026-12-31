@@ -99,7 +99,7 @@ static void gtk_window_size_request(GtkWidget *widget,
                                     GtkRequisition *requisition);
 static void gtk_window_set_size(GtkWidget *widget,
                                 GtkAllocation *allocation);
-static void gtk_window_destroy(GtkWidget *widget);
+static void gtk_window_destroy_handler(GtkWidget *widget);
 static void gtk_window_set_menu(GtkWindow *window, GtkMenuBar *menu_bar);
 static GtkWidget *gtk_window_get_menu_ID(GtkWindow *window, gint ID);
 static gboolean gtk_window_wndproc(GtkWidget *widget, UINT msg, WPARAM wParam,
@@ -610,7 +610,7 @@ static GtkSignalType GtkWindowSignals[] = {
    G_CALLBACK(gtk_window_size_request)},
   {"set_size", gtk_marshal_VOID__GPOIN, G_CALLBACK(gtk_window_set_size)},
   {"realize", gtk_marshal_VOID__VOID, G_CALLBACK(gtk_window_realize)},
-  {"destroy", gtk_marshal_VOID__VOID, G_CALLBACK(gtk_window_destroy)},
+  {"destroy", gtk_marshal_VOID__VOID, G_CALLBACK(gtk_window_destroy_handler)},
   {"show", gtk_marshal_VOID__VOID, G_CALLBACK(gtk_window_show)},
   {"hide", gtk_marshal_VOID__VOID, G_CALLBACK(gtk_window_hide)},
   {"delete_event", gtk_marshal_BOOL__GPOIN,
@@ -1620,7 +1620,8 @@ void gtk_widget_set_size(GtkWidget *widget, GtkAllocation *allocation)
   }
 }
 
-GtkWidget *gtk_window_new(GtkWindowType type)
+/* (In parentheses, as gtkport.h defines gtk_window_new() for the GTK4 API) */
+GtkWidget *(gtk_window_new)(GtkWindowType type)
 {
   GtkWindow *win;
 
@@ -2285,7 +2286,7 @@ static void EnableParent(GtkWindow *window)
   }
 }
 
-void gtk_window_destroy(GtkWidget *widget)
+void gtk_window_destroy_handler(GtkWidget *widget)
 {
   GtkWindow *window = GTK_WINDOW(widget);
 
@@ -4009,8 +4010,9 @@ GtkWidget *gtk_notebook_new()
   return GTK_WIDGET(notebook);
 }
 
-void gtk_notebook_append_page(GtkNotebook *notebook, GtkWidget *child,
-                              GtkWidget *tab_label)
+/* (In parentheses, as gtkport.h replaces it with dp_notebook_append_page) */
+void (gtk_notebook_append_page)(GtkNotebook *notebook, GtkWidget *child,
+                                GtkWidget *tab_label)
 {
   gtk_notebook_insert_page(notebook, child, tab_label, -1);
 }
@@ -5481,7 +5483,7 @@ GtkWidget *gtk_paned_new(GtkOrientation orientation)
 /* Stack of nested main loops, innermost first */
 static GSList *main_loops = NULL;
 
-void gtk_main(void)
+void dp_main(void)
 {
   GMainLoop *loop = g_main_loop_new(NULL, FALSE);
 
@@ -5491,256 +5493,16 @@ void gtk_main(void)
   g_main_loop_unref(loop);
 }
 
-void gtk_main_quit(void)
+void dp_main_quit(void)
 {
   if (main_loops) {
     g_main_loop_quit((GMainLoop *)main_loops->data);
   }
 }
 
-guint gtk_main_level(void)
+guint dp_main_level(void)
 {
   return g_slist_length(main_loops);
-}
-
-void gtk_widget_destroy(GtkWidget *widget)
-{
-  if (GTK_IS_WINDOW(widget)) {
-    gtk_window_destroy(GTK_WINDOW(widget));
-  } else {
-    gtk_widget_unparent(widget);
-  }
-}
-
-void gtk_widget_show_all(GtkWidget *widget)
-{
-  /* Child widgets are visible by default in GTK4 */
-  if (GTK_IS_WINDOW(widget)) {
-    gtk_window_present(GTK_WINDOW(widget));
-  } else {
-    gtk_widget_set_visible(widget, TRUE);
-  }
-}
-
-void gtk_widget_grab_default(GtkWidget *widget)
-{
-  GtkRoot *root = gtk_widget_get_root(widget);
-
-  if (GTK_IS_WINDOW(root)) {
-    gtk_window_set_default_widget(GTK_WINDOW(root), widget);
-  }
-}
-
-/* Add "border" pixels of space around "widget" */
-static void add_widget_margins(GtkWidget *widget, guint border)
-{
-  gtk_widget_set_margin_start(widget,
-                              gtk_widget_get_margin_start(widget) + border);
-  gtk_widget_set_margin_end(widget,
-                            gtk_widget_get_margin_end(widget) + border);
-  gtk_widget_set_margin_top(widget,
-                            gtk_widget_get_margin_top(widget) + border);
-  gtk_widget_set_margin_bottom(widget,
-                               gtk_widget_get_margin_bottom(widget) + border);
-}
-
-void gtk_container_add(GtkContainer *container, GtkWidget *widget)
-{
-  if (GTK_IS_WINDOW(container)) {
-    /* Windows can't have margins, so apply any border to the child */
-    add_widget_margins(widget, GPOINTER_TO_UINT(
-                g_object_get_data(G_OBJECT(container), "border_width")));
-    gtk_window_set_child(GTK_WINDOW(container), widget);
-  } else if (GTK_IS_FRAME(container)) {
-    gtk_frame_set_child(GTK_FRAME(container), widget);
-  } else if (GTK_IS_SCROLLED_WINDOW(container)) {
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(container), widget);
-  } else if (GTK_IS_BUTTON(container)) {
-    gtk_button_set_child(GTK_BUTTON(container), widget);
-  } else if (GTK_IS_BOX(container)) {
-    gtk_box_append(GTK_BOX(container), widget);
-  } else {
-    g_warning("gtk_container_add: cannot add to a %s",
-              G_OBJECT_TYPE_NAME(container));
-  }
-}
-
-void gtk_container_set_border_width(GtkContainer *container,
-                                    guint border_width)
-{
-  if (GTK_IS_WINDOW(container)) {
-    /* Applied to the child when it is added */
-    g_object_set_data(G_OBJECT(container), "border_width",
-                      GUINT_TO_POINTER(border_width));
-  } else {
-    gtk_widget_set_margin_start(container, border_width);
-    gtk_widget_set_margin_end(container, border_width);
-    gtk_widget_set_margin_top(container, border_width);
-    gtk_widget_set_margin_bottom(container, border_width);
-  }
-}
-
-void gtk_box_pack_start(GtkBox *box, GtkWidget *child, gboolean expand,
-                        gboolean fill, guint padding)
-{
-  if (gtk_orientable_get_orientation(GTK_ORIENTABLE(box))
-      == GTK_ORIENTATION_HORIZONTAL) {
-    gtk_widget_set_hexpand(child, expand);
-    if (expand && !fill) {
-      gtk_widget_set_halign(child, GTK_ALIGN_CENTER);
-    }
-    /* Add to, rather than replace, any border the child already has */
-    gtk_widget_set_margin_start(child,
-                                gtk_widget_get_margin_start(child) + padding);
-    gtk_widget_set_margin_end(child,
-                              gtk_widget_get_margin_end(child) + padding);
-  } else {
-    gtk_widget_set_vexpand(child, expand);
-    if (expand && !fill) {
-      gtk_widget_set_valign(child, GTK_ALIGN_CENTER);
-    }
-    gtk_widget_set_margin_top(child,
-                              gtk_widget_get_margin_top(child) + padding);
-    gtk_widget_set_margin_bottom(child,
-                                 gtk_widget_get_margin_bottom(child) + padding);
-  }
-  gtk_box_append(box, child);
-}
-
-void gtk_paned_pack1(GtkPaned *paned, GtkWidget *child, gboolean resize,
-                     gboolean shrink)
-{
-  gtk_paned_set_start_child(paned, child);
-  gtk_paned_set_resize_start_child(paned, resize);
-  gtk_paned_set_shrink_start_child(paned, shrink);
-}
-
-void gtk_paned_pack2(GtkPaned *paned, GtkWidget *child, gboolean resize,
-                     gboolean shrink)
-{
-  gtk_paned_set_end_child(paned, child);
-  gtk_paned_set_resize_end_child(paned, resize);
-  gtk_paned_set_shrink_end_child(paned, shrink);
-}
-
-GtkWidget *gtk_radio_button_new_with_label(GSList *group,
-                                           const gchar *label)
-{
-  GtkWidget *radio = gtk_check_button_new_with_label(label);
-
-  if (group) {
-    gtk_check_button_set_group(GTK_CHECK_BUTTON(radio),
-                               GTK_CHECK_BUTTON(group->data));
-  } else {
-    /* The first button in a new group is active, as in GTK+3 */
-    gtk_check_button_set_active(GTK_CHECK_BUTTON(radio), TRUE);
-  }
-  return radio;
-}
-
-GtkWidget *gtk_radio_button_new_with_label_from_widget(GtkRadioButton *group,
-                                                       const gchar *label)
-{
-  GSList list = { group, NULL };
-
-  return gtk_radio_button_new_with_label(group ? &list : NULL, label);
-}
-
-GtkAccelGroup *gtk_accel_group_new(void)
-{
-  GtkEventController *controller = gtk_shortcut_controller_new();
-
-  /* As in GTK+3, accelerators take priority over the focus widget */
-  gtk_event_controller_set_propagation_phase(controller, GTK_PHASE_CAPTURE);
-  return GTK_SHORTCUT_CONTROLLER(controller);
-}
-
-void gtk_window_add_accel_group(GtkWindow *window,
-                                GtkAccelGroup *accel_group)
-{
-  /* The window takes ownership of the controller */
-  gtk_widget_add_controller(GTK_WIDGET(window),
-                            GTK_EVENT_CONTROLLER(accel_group));
-}
-
-/* The widget and signal to emit when an accelerator is activated */
-struct AccelData {
-  GtkWidget *widget;
-  gchar *signal;
-};
-
-static void FreeAccelData(gpointer data)
-{
-  struct AccelData *accel = data;
-
-  if (accel->widget) {
-    g_object_remove_weak_pointer(G_OBJECT(accel->widget),
-                                 (gpointer *)&accel->widget);
-  }
-  g_free(accel->signal);
-  g_free(accel);
-}
-
-static gboolean ActivateAccel(GtkWidget *window, GVariant *args,
-                              gpointer data)
-{
-  struct AccelData *accel = data;
-
-  if (accel->widget && gtk_widget_is_sensitive(accel->widget)
-      && gtk_widget_get_mapped(accel->widget)) {
-    g_signal_emit_by_name(accel->widget, accel->signal);
-    return TRUE;
-  }
-  return FALSE;
-}
-
-void gtk_widget_add_accelerator(GtkWidget *widget,
-                                const gchar *accel_signal,
-                                GtkAccelGroup *accel_group,
-                                guint accel_key, GdkModifierType accel_mods,
-                                GtkAccelFlags accel_flags)
-{
-  GtkShortcut *shortcut;
-  struct AccelData *accel = g_new(struct AccelData, 1);
-
-  accel->widget = widget;
-  accel->signal = g_strdup(accel_signal);
-  g_object_add_weak_pointer(G_OBJECT(widget), (gpointer *)&accel->widget);
-
-  shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(accel_key, accel_mods),
-                              gtk_callback_action_new(ActivateAccel, accel,
-                                                      FreeAccelData));
-  g_object_set_data(G_OBJECT(shortcut), "accel_widget", widget);
-  gtk_shortcut_controller_add_shortcut(accel_group, shortcut);
-}
-
-void gtk_widget_remove_accelerator(GtkWidget *widget,
-                                   GtkAccelGroup *accel_group,
-                                   guint accel_key,
-                                   GdkModifierType accel_mods)
-{
-  GListModel *shortcuts = G_LIST_MODEL(accel_group);
-  guint i;
-
-  for (i = 0; i < g_list_model_get_n_items(shortcuts); i++) {
-    GtkShortcut *shortcut = g_list_model_get_item(shortcuts, i);
-    GtkShortcutTrigger *trigger = gtk_shortcut_get_trigger(shortcut);
-    gboolean match =
-        g_object_get_data(G_OBJECT(shortcut), "accel_widget") == widget
-        && GTK_IS_KEYVAL_TRIGGER(trigger)
-        && gtk_keyval_trigger_get_keyval(GTK_KEYVAL_TRIGGER(trigger))
-           == gdk_keyval_to_lower(accel_key)
-        && gtk_keyval_trigger_get_modifiers(GTK_KEYVAL_TRIGGER(trigger))
-           == accel_mods;
-
-    if (match) {
-      gtk_shortcut_controller_remove_shortcut(accel_group, shortcut);
-    }
-    g_object_unref(shortcut);
-    if (match) {
-      break;
-    }
-  }
 }
 
 /* Replacement for gtk_dialog_run(), which was removed in GTK4 */
@@ -5765,7 +5527,7 @@ static void DialogRunDestroy(GtkWidget *widget, gpointer data)
   g_main_loop_quit(run->loop);
 }
 
-static gint gtk_dialog_run(GtkDialog *dialog)
+gint dp_dialog_run(GtkDialog *dialog)
 {
   struct DialogRunData run;
 
@@ -5787,11 +5549,99 @@ static gint gtk_dialog_run(GtkDialog *dialog)
   g_main_loop_unref(run.loop);
   return run.response;
 }
+
+GtkShortcutController *dp_window_add_shortcuts(GtkWindow *window)
+{
+  GtkEventController *controller = gtk_shortcut_controller_new();
+
+  /* As in older GTK+, shortcuts take priority over the focus widget */
+  gtk_event_controller_set_propagation_phase(controller, GTK_PHASE_CAPTURE);
+  /* The window takes ownership of the controller */
+  gtk_widget_add_controller(GTK_WIDGET(window), controller);
+  return GTK_SHORTCUT_CONTROLLER(controller);
+}
+
+/* The widget and signal to emit when a shortcut is activated */
+struct ShortcutData {
+  GtkWidget *widget;
+  gchar *signal;
+};
+
+static void FreeShortcutData(gpointer data)
+{
+  struct ShortcutData *shortcut = data;
+
+  if (shortcut->widget) {
+    g_object_remove_weak_pointer(G_OBJECT(shortcut->widget),
+                                 (gpointer *)&shortcut->widget);
+  }
+  g_free(shortcut->signal);
+  g_free(shortcut);
+}
+
+static gboolean ActivateShortcut(GtkWidget *window, GVariant *args,
+                                 gpointer data)
+{
+  struct ShortcutData *shortcut = data;
+
+  if (shortcut->widget && gtk_widget_is_sensitive(shortcut->widget)
+      && gtk_widget_get_mapped(shortcut->widget)) {
+    g_signal_emit_by_name(shortcut->widget, shortcut->signal);
+    return TRUE;
+  }
+  return FALSE;
+}
+
+void dp_widget_add_shortcut(GtkWidget *widget, const gchar *signal,
+                            GtkShortcutController *shortcuts,
+                            guint key, guint mods)
+{
+  GtkShortcut *shortcut;
+  struct ShortcutData *data = g_new(struct ShortcutData, 1);
+
+  data->widget = widget;
+  data->signal = g_strdup(signal);
+  g_object_add_weak_pointer(G_OBJECT(widget), (gpointer *)&data->widget);
+
+  shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(key, mods),
+                              gtk_callback_action_new(ActivateShortcut, data,
+                                                      FreeShortcutData));
+  g_object_set_data(G_OBJECT(shortcut), "shortcut_widget", widget);
+  gtk_shortcut_controller_add_shortcut(shortcuts, shortcut);
+}
+
+void dp_widget_remove_shortcut(GtkWidget *widget,
+                               GtkShortcutController *shortcuts,
+                               guint key, guint mods)
+{
+  GListModel *list = G_LIST_MODEL(shortcuts);
+  guint i;
+
+  for (i = 0; i < g_list_model_get_n_items(list); i++) {
+    GtkShortcut *shortcut = g_list_model_get_item(list, i);
+    GtkShortcutTrigger *trigger = gtk_shortcut_get_trigger(shortcut);
+    gboolean match =
+        g_object_get_data(G_OBJECT(shortcut), "shortcut_widget") == widget
+        && GTK_IS_KEYVAL_TRIGGER(trigger)
+        && gtk_keyval_trigger_get_keyval(GTK_KEYVAL_TRIGGER(trigger))
+           == gdk_keyval_to_lower(key)
+        && gtk_keyval_trigger_get_modifiers(GTK_KEYVAL_TRIGGER(trigger))
+           == mods;
+
+    if (match) {
+      gtk_shortcut_controller_remove_shortcut(shortcuts, shortcut);
+    }
+    g_object_unref(shortcut);
+    if (match) {
+      break;
+    }
+  }
+}
 #endif
 
 guint SetAccelerator(GtkWidget *labelparent, gchar *Text,
                      GtkWidget *sendto, gchar *signal,
-                     GtkAccelGroup *accel_group, gboolean needalt)
+                     GtkShortcutController *shortcuts, gboolean needalt)
 {
 #if GTK_MAJOR_VERSION == 2
   guint AccelKey;
@@ -5799,9 +5649,8 @@ guint SetAccelerator(GtkWidget *labelparent, gchar *Text,
   AccelKey =
       gtk_label_parse_uline(GTK_LABEL(GTK_BIN(labelparent)->child), Text);
   if (sendto && AccelKey) {
-    gtk_widget_add_accelerator(sendto, signal, accel_group, AccelKey,
-                               needalt ? GDK_MOD1_MASK : 0,
-                               GTK_ACCEL_VISIBLE);
+    dp_widget_add_shortcut(sendto, signal, shortcuts, AccelKey,
+                           needalt ? GDK_MOD1_MASK : 0);
   }
   return AccelKey;
 #elif GTK_MAJOR_VERSION >= 4
@@ -5832,7 +5681,10 @@ GtkWidget *gtk_scrolled_text_view_new(GtkWidget **pack_widg)
   textview = gtk_text_view_new();
 
   frame = gtk_frame_new(NULL);
+#if GTK_MAJOR_VERSION < 4
+  /* (GTK4 frames have no shadow types) */
   gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
+#endif
 
 #if GTK_MAJOR_VERSION >= 4
   scrollwin = gtk_scrolled_window_new();
@@ -5841,8 +5693,8 @@ GtkWidget *gtk_scrolled_text_view_new(GtkWidget **pack_widg)
 #endif
   gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrollwin),
                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-  gtk_container_add(GTK_CONTAINER(scrollwin), textview);
-  gtk_container_add(GTK_CONTAINER(frame), scrollwin);
+  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrollwin), textview);
+  gtk_frame_set_child(GTK_FRAME(frame), scrollwin);
 
   *pack_widg = frame;
   return textview;
@@ -5876,7 +5728,7 @@ void TextViewClear(GtkTextView *textview)
 
 static void DestroyGtkMessageBox(GtkWidget *widget, gpointer data)
 {
-  gtk_main_quit();
+  dp_main_quit();
 }
 
 static void GtkMessageBoxCallback(GtkWidget *widget, gpointer data)
@@ -5888,14 +5740,13 @@ static void GtkMessageBoxCallback(GtkWidget *widget, gpointer data)
   retval = (gint *)g_object_get_data(G_OBJECT(widget), "retval");
   if (retval)
     *retval = GPOINTER_TO_INT(data);
-  gtk_widget_destroy(dialog);
+  gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 gint OldGtkMessageBox(GtkWidget *parent, const gchar *Text,
                       const gchar *Title, gint Options)
 {
   GtkWidget *dialog, *button, *label, *vbox, *hbbox, *hsep;
-  GtkAccelGroup *accel_group;
   gint i;
   static gint retval;
   gboolean imm_return;
@@ -5904,11 +5755,8 @@ gint OldGtkMessageBox(GtkWidget *parent, const gchar *Text,
   };
 
   imm_return = Options & MB_IMMRETURN;
-  dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  accel_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(dialog), accel_group);
+  dialog = gtk_window_new();
   gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-  gtk_container_set_border_width(GTK_CONTAINER(dialog), 7);
   if (parent)
     gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(parent));
   if (!imm_return) {
@@ -5919,14 +5767,15 @@ gint OldGtkMessageBox(GtkWidget *parent, const gchar *Text,
     gtk_window_set_title(GTK_WINDOW(dialog), Title);
 
   vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 7);
+  dp_widget_set_margins(vbox, 7);
 
   if (Text) {
     label = gtk_label_new(Text);
-    gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+    gtk_box_append(GTK_BOX(vbox), label);
   }
 
   hsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_box_pack_start(GTK_BOX(vbox), hsep, FALSE, FALSE, 0);
+  gtk_box_append(GTK_BOX(vbox), hsep);
 
   retval = MB_CANCEL;
 
@@ -5941,14 +5790,16 @@ gint OldGtkMessageBox(GtkWidget *parent, const gchar *Text,
       g_signal_connect(G_OBJECT(button), "clicked",
                        G_CALLBACK(GtkMessageBoxCallback),
                        GINT_TO_POINTER(1 << i));
-      gtk_box_pack_start(GTK_BOX(hbbox), button, TRUE, TRUE, 0);
+      gtk_widget_set_hexpand(button, TRUE);
+      gtk_box_append(GTK_BOX(hbbox), button);
     }
   }
-  gtk_box_pack_start(GTK_BOX(vbox), hbbox, TRUE, TRUE, 0);
-  gtk_container_add(GTK_CONTAINER(dialog), vbox);
-  gtk_widget_show_all(dialog);
+  gtk_widget_set_vexpand(hbbox, TRUE);
+  gtk_box_append(GTK_BOX(vbox), hbbox);
+  gtk_window_set_child(GTK_WINDOW(dialog), vbox);
+  gtk_window_present(GTK_WINDOW(dialog));
   if (!imm_return)
-    gtk_main();
+    dp_main();
   return retval;
 }
 
@@ -5972,8 +5823,8 @@ gint GtkMessageBox(GtkWidget *parent, const gchar *Text,
                                   type, buttons, "%s", Text);
   if (Title) gtk_window_set_title(GTK_WINDOW(dialog), Title);
 
-  retval = gtk_dialog_run(GTK_DIALOG(dialog));
-  gtk_widget_destroy(dialog);
+  retval = dp_dialog_run(GTK_DIALOG(dialog));
+  gtk_window_destroy(GTK_WINDOW(dialog));
   return retval;
 }
 
@@ -6039,7 +5890,7 @@ gchar *GtkGetFile(const GtkWidget *parent, const gchar *oldname,
 #else
   gtk_file_chooser_set_filename(chooser, oldname);
 #endif
-  res = gtk_dialog_run(GTK_DIALOG(dialog));
+  res = dp_dialog_run(GTK_DIALOG(dialog));
   ret = NULL;
   if (res == GTK_RESPONSE_ACCEPT) {
 #if GTK_MAJOR_VERSION >= 4
@@ -6052,11 +5903,15 @@ gchar *GtkGetFile(const GtkWidget *parent, const gchar *oldname,
     ret = gtk_file_chooser_get_filename(chooser);
 #endif
   }
-  gtk_widget_destroy(dialog);
+  gtk_window_destroy(GTK_WINDOW(dialog));
   return ret;
 }
 
 #endif /* CYGWIN */
+
+#if CYGWIN || GTK_MAJOR_VERSION < 4
+static void ShowNewChild(GtkWidget *parent, GtkWidget *child);
+#endif
 
 /* Make a new GtkLabel, with the text possibly bold */
 GtkWidget *make_bold_label(const char *text, gboolean bold)
@@ -6095,10 +5950,13 @@ void dp_gtk_grid_attach(GtkGrid *grid, GtkWidget *child,
                         gint left, gint top,
 			gint width, gint height, gboolean expand)
 {
-  gtk_grid_attach(grid, child, left, top, width, height);
   if (expand) {
     gtk_widget_set_hexpand(child, TRUE);
   }
+  gtk_grid_attach(grid, child, left, top, width, height);
+#if GTK_MAJOR_VERSION < 4
+  ShowNewChild(GTK_WIDGET(grid), child);
+#endif
 }
 #else
 /* Implementation for older GTK or Win32, using GtkTable */
@@ -6115,20 +5973,7 @@ void dp_gtk_grid_attach(GtkGrid *grid, GtkWidget *child,
   gtk_table_attach(grid, child, left, left + width, top, top + height,
 		   expand ? (GTK_EXPAND | GTK_FILL) : GTK_SHRINK,
 		   expand ? (GTK_EXPAND | GTK_FILL) : GTK_SHRINK, 0, 0);
-}
-#endif
-
-#if !CYGWIN && \
-  (GTK_MAJOR_VERSION > 3 || (GTK_MAJOR_VERSION == 3 && GTK_MINOR_VERSION >= 2))
-void set_label_alignment(GtkWidget *widget, gfloat xalign, gfloat yalign)
-{
-  gtk_label_set_xalign(GTK_LABEL(widget), xalign);
-  gtk_label_set_yalign(GTK_LABEL(widget), yalign);
-}
-#else
-void set_label_alignment(GtkWidget *widget, gfloat xalign, gfloat yalign)
-{
-  gtk_misc_set_alignment(GTK_MISC(widget), xalign, yalign);
+  ShowNewChild(GTK_WIDGET(grid), child);
 }
 #endif
 
@@ -6154,3 +5999,295 @@ void TextViewClear(GtkTextView *textview)
   gtk_editable_delete_text(GTK_EDITABLE(textview), 0, -1);
 }
 #endif
+
+#if CYGWIN || GTK_MAJOR_VERSION < 4
+/* The parts of the GTK4 API that dopewars uses, for older GTK+ and for
+   our Win32 emulation (see gtkport.h) */
+
+/* Widgets hidden with gtk_widget_set_visible(), which stay hidden when
+   their window or a parent is shown (as in GTK4) */
+static GSList *hidden_widgets = NULL;
+
+static void ForgetHiddenWidget(GtkWidget *widget, gpointer data)
+{
+  hidden_widgets = g_slist_remove(hidden_widgets, widget);
+}
+
+static gboolean IsHiddenWidget(GtkWidget *widget)
+{
+  return g_slist_find(hidden_widgets, widget) != NULL;
+}
+
+static GtkWidget *ParentWidget(GtkWidget *widget)
+{
+#ifdef CYGWIN
+  return widget->parent;
+#else
+  return gtk_widget_get_parent(widget);
+#endif
+}
+
+/* TRUE if "widget" is somewhere inside "ancestor" */
+static gboolean IsInsideWidget(GtkWidget *widget, GtkWidget *ancestor)
+{
+  for (widget = ParentWidget(widget); widget; widget = ParentWidget(widget)) {
+    if (widget == ancestor) {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/* Show "widget" and everything inside it, except hidden widgets */
+static void ShowAllButHidden(GtkWidget *widget)
+{
+  GSList *list;
+
+  gtk_widget_show_all(widget);
+  for (list = hidden_widgets; list; list = g_slist_next(list)) {
+    GtkWidget *hidden = list->data;
+
+    if (IsInsideWidget(hidden, widget)) {
+      gtk_widget_hide(hidden);
+    }
+  }
+}
+
+/* TRUE if "widget" is on screen, or will be when its window is */
+static gboolean IsShowingWidget(GtkWidget *widget)
+{
+#ifdef CYGWIN
+  /* (Win32 widgets can only be shown once they are in a window) */
+  return GTK_WIDGET_REALIZED(widget) && gtk_widget_get_visible(widget);
+#else
+  return gtk_widget_get_visible(widget);
+#endif
+}
+
+/* Show a child just added to "parent", if the parent is showing (GTK4
+   widgets are visible unless hidden) */
+static void ShowNewChild(GtkWidget *parent, GtkWidget *child)
+{
+  if (child && !IsHiddenWidget(child) && IsShowingWidget(parent)) {
+    ShowAllButHidden(child);
+  }
+}
+
+void dp_widget_set_visible(GtkWidget *widget, gboolean visible)
+{
+  if (visible) {
+    hidden_widgets = g_slist_remove(hidden_widgets, widget);
+    ShowAllButHidden(widget);
+  } else {
+    if (!IsHiddenWidget(widget)) {
+      hidden_widgets = g_slist_prepend(hidden_widgets, widget);
+      if (!g_object_get_data(G_OBJECT(widget), "dp-forget-hidden")) {
+        g_signal_connect(G_OBJECT(widget), "destroy",
+                         G_CALLBACK(ForgetHiddenWidget), NULL);
+        g_object_set_data(G_OBJECT(widget), "dp-forget-hidden",
+                          GINT_TO_POINTER(TRUE));
+      }
+    }
+    gtk_widget_hide(widget);
+  }
+}
+
+#if CYGWIN || GTK_MAJOR_VERSION < 3
+void gtk_widget_set_hexpand(GtkWidget *widget, gboolean expand)
+{
+  g_object_set_data(G_OBJECT(widget), "dp-hexpand", GINT_TO_POINTER(expand));
+}
+
+void gtk_widget_set_vexpand(GtkWidget *widget, gboolean expand)
+{
+  g_object_set_data(G_OBJECT(widget), "dp-vexpand", GINT_TO_POINTER(expand));
+}
+
+void gtk_widget_set_halign(GtkWidget *widget, GtkAlign align)
+{
+  g_object_set_data(G_OBJECT(widget), "dp-halign", GINT_TO_POINTER(align));
+}
+
+void gtk_widget_set_valign(GtkWidget *widget, GtkAlign align)
+{
+  g_object_set_data(G_OBJECT(widget), "dp-valign", GINT_TO_POINTER(align));
+}
+
+static gboolean BoxIsHorizontal(GtkBox *box)
+{
+#ifdef CYGWIN
+  return G_OBJECT(box)->klass == &GtkHBoxClass;
+#else
+  return GTK_IS_HBOX(box) || GTK_IS_HBUTTON_BOX(box);
+#endif
+}
+#endif
+
+void gtk_box_append(GtkBox *box, GtkWidget *child)
+{
+#if CYGWIN || GTK_MAJOR_VERSION < 3
+  gboolean horizontal = BoxIsHorizontal(box);
+  gboolean expand = GPOINTER_TO_INT(g_object_get_data(
+                G_OBJECT(child), horizontal ? "dp-hexpand" : "dp-vexpand"));
+  GtkAlign align = GPOINTER_TO_INT(g_object_get_data(
+                G_OBJECT(child), horizontal ? "dp-halign" : "dp-valign"));
+
+  gtk_box_pack_start(box, child, expand, align == GTK_ALIGN_FILL, 0);
+#else
+  /* GTK+3 boxes also use the child's own expand and align properties */
+  gtk_box_pack_start(box, child, FALSE, TRUE, 0);
+#endif
+  ShowNewChild(GTK_WIDGET(box), child);
+}
+
+void gtk_window_set_child(GtkWindow *window, GtkWidget *child)
+{
+  gtk_container_add(GTK_CONTAINER(window), child);
+  ShowNewChild(GTK_WIDGET(window), child);
+}
+
+void gtk_frame_set_child(GtkFrame *frame, GtkWidget *child)
+{
+  gtk_container_add(GTK_CONTAINER(frame), child);
+  ShowNewChild(GTK_WIDGET(frame), child);
+}
+
+/* (Both children of a GTK4 paned resize and shrink, by default) */
+void gtk_paned_set_start_child(GtkPaned *paned, GtkWidget *child)
+{
+  gtk_paned_pack1(paned, child, TRUE, TRUE);
+  ShowNewChild(GTK_WIDGET(paned), child);
+}
+
+void gtk_paned_set_end_child(GtkPaned *paned, GtkWidget *child)
+{
+  gtk_paned_pack2(paned, child, TRUE, TRUE);
+  ShowNewChild(GTK_WIDGET(paned), child);
+}
+
+#if !CYGWIN
+void gtk_scrolled_window_set_child(GtkScrolledWindow *scrolled_window,
+                                   GtkWidget *child)
+{
+  gtk_container_add(GTK_CONTAINER(scrolled_window), child);
+  ShowNewChild(GTK_WIDGET(scrolled_window), child);
+}
+#endif
+
+gint dp_notebook_append_page(GtkNotebook *notebook, GtkWidget *child,
+                             GtkWidget *tab_label)
+{
+  gint page;
+
+  /* (In parentheses, to call the real function, not our macro) */
+#ifdef CYGWIN
+  (gtk_notebook_append_page)(notebook, child, tab_label);
+  page = 0;
+#else
+  page = (gtk_notebook_append_page)(notebook, child, tab_label);
+#endif
+  ShowNewChild(GTK_WIDGET(notebook), child);
+  ShowNewChild(GTK_WIDGET(notebook), tab_label);
+  return page;
+}
+
+void gtk_window_destroy(GtkWindow *window)
+{
+  gtk_widget_destroy(GTK_WIDGET(window));
+}
+
+void dp_window_present(GtkWindow *window)
+{
+  ShowAllButHidden(GTK_WIDGET(window));
+#ifndef CYGWIN
+  (gtk_window_present)(window);
+#endif
+}
+
+void gtk_window_set_default_widget(GtkWindow *window, GtkWidget *widget)
+{
+  gtk_widget_set_can_default(widget, TRUE);
+  gtk_widget_grab_default(widget);
+}
+
+GtkShortcutController *dp_window_add_shortcuts(GtkWindow *window)
+{
+  GtkAccelGroup *accel_group = gtk_accel_group_new();
+
+  gtk_window_add_accel_group(window, accel_group);
+  return accel_group;
+}
+
+void dp_widget_add_shortcut(GtkWidget *widget, const gchar *signal,
+                            GtkShortcutController *shortcuts,
+                            guint key, guint mods)
+{
+  gtk_widget_add_accelerator(widget, signal, shortcuts, key, mods,
+                             GTK_ACCEL_VISIBLE);
+}
+
+void dp_widget_remove_shortcut(GtkWidget *widget,
+                               GtkShortcutController *shortcuts,
+                               guint key, guint mods)
+{
+  gtk_widget_remove_accelerator(widget, shortcuts, key, mods);
+}
+#endif /* CYGWIN || GTK_MAJOR_VERSION < 4 */
+
+/* (GTK_CHECK_VERSION isn't defined for Win32, so nest these tests) */
+#ifndef CYGWIN
+#if !GTK_CHECK_VERSION(3, 16, 0)
+void gtk_label_set_xalign(GtkLabel *label, gfloat xalign)
+{
+  gfloat yalign;
+
+  gtk_misc_get_alignment(GTK_MISC(label), NULL, &yalign);
+  gtk_misc_set_alignment(GTK_MISC(label), xalign, yalign);
+}
+
+void gtk_label_set_yalign(GtkLabel *label, gfloat yalign)
+{
+  gfloat xalign;
+
+  gtk_misc_get_alignment(GTK_MISC(label), &xalign, NULL);
+  gtk_misc_set_alignment(GTK_MISC(label), xalign, yalign);
+}
+#endif
+#endif
+
+void dp_widget_set_margins(GtkWidget *widget, guint margin)
+{
+#if CYGWIN || GTK_MAJOR_VERSION < 3
+  gtk_container_set_border_width(GTK_CONTAINER(widget), margin);
+#else
+#if GTK_CHECK_VERSION(3, 12, 0)
+  gtk_widget_set_margin_start(widget, margin);
+  gtk_widget_set_margin_end(widget, margin);
+#else
+  gtk_widget_set_margin_left(widget, margin);
+  gtk_widget_set_margin_right(widget, margin);
+#endif
+  gtk_widget_set_margin_top(widget, margin);
+  gtk_widget_set_margin_bottom(widget, margin);
+#endif
+}
+
+GtkWidget *dp_radio_button_new_with_label(GtkWidget *group,
+                                          const gchar *label)
+{
+#if CYGWIN || GTK_MAJOR_VERSION < 4
+  return gtk_radio_button_new_with_label_from_widget(
+                group ? GTK_RADIO_BUTTON(group) : NULL, label);
+#else
+  GtkWidget *radio = gtk_check_button_new_with_label(label);
+
+  if (group) {
+    gtk_check_button_set_group(GTK_CHECK_BUTTON(radio),
+                               GTK_CHECK_BUTTON(group));
+  } else {
+    /* The first button in a new group is active, as in GTK+3 */
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(radio), TRUE);
+  }
+  return radio;
+#endif
+}

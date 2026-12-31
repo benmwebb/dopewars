@@ -578,76 +578,16 @@ void MapWidgetOrigin(GtkWidget *widget, POINT *pt);
 
 /* Include standard GTK+ headers on Unix systems */
 
-/* We'd like to do this under GTK+2, but we can't until we get rid of
-   clists, gtk_object, etc.
-   #define GTK_DISABLE_DEPRECATED 1
- */
 #include <gtk/gtk.h>
 #include <gdk/gdkkeysyms.h>
 
-/* Provide compatibility functions for GTK+2 so we can use GTK+3 syntax */
+/* Provide compatibility functions for GTK+2 so we can use GTK+3/GTK4
+   syntax */
 #if GTK_MAJOR_VERSION == 2
 GtkWidget *gtk_button_box_new(GtkOrientation orientation);
 GtkWidget *gtk_box_new(GtkOrientation orientation, gint spacing);
 GtkWidget *gtk_separator_new(GtkOrientation orientation);
 GtkWidget *gtk_paned_new(GtkOrientation orientation);
-#endif
-
-/* GTK4 removed a number of functions and types that we use. Provide
-   compatible replacements so we can continue to use GTK+3 syntax */
-#if GTK_MAJOR_VERSION >= 4
-/* Containers are just widgets in GTK4 */
-typedef GtkWidget GtkContainer;
-#define GTK_CONTAINER(obj) GTK_WIDGET(obj)
-
-/* Radio buttons are grouped check buttons in GTK4 */
-typedef GtkCheckButton GtkRadioButton;
-#define GTK_RADIO_BUTTON(obj) GTK_CHECK_BUTTON(obj)
-
-/* Accelerator groups are replaced with shortcut controllers in GTK4 */
-typedef GtkShortcutController GtkAccelGroup;
-typedef guint GtkAccelFlags;
-#define GTK_ACCEL_VISIBLE 1
-
-/* All windows are toplevel in GTK4 */
-#define GTK_WINDOW_TOPLEVEL 0
-#define gtk_window_new(type) gtk_window_new()
-
-/* No equivalent in GTK4, so these are no-ops */
-#define gtk_widget_set_can_default(widget, can_default) ((void)0)
-#define gtk_frame_set_shadow_type(frame, type) ((void)0)
-
-void gtk_main(void);
-void gtk_main_quit(void);
-guint gtk_main_level(void);
-void gtk_widget_destroy(GtkWidget *widget);
-void gtk_widget_show_all(GtkWidget *widget);
-void gtk_widget_grab_default(GtkWidget *widget);
-void gtk_container_add(GtkContainer *container, GtkWidget *widget);
-void gtk_container_set_border_width(GtkContainer *container,
-                                    guint border_width);
-void gtk_box_pack_start(GtkBox *box, GtkWidget *child, gboolean expand,
-                        gboolean fill, guint padding);
-void gtk_paned_pack1(GtkPaned *paned, GtkWidget *child, gboolean resize,
-                     gboolean shrink);
-void gtk_paned_pack2(GtkPaned *paned, GtkWidget *child, gboolean resize,
-                     gboolean shrink);
-GtkWidget *gtk_radio_button_new_with_label(GSList *group,
-                                           const gchar *label);
-GtkWidget *gtk_radio_button_new_with_label_from_widget(GtkRadioButton *group,
-                                                       const gchar *label);
-GtkAccelGroup *gtk_accel_group_new(void);
-void gtk_window_add_accel_group(GtkWindow *window,
-                                GtkAccelGroup *accel_group);
-void gtk_widget_add_accelerator(GtkWidget *widget,
-                                const gchar *accel_signal,
-                                GtkAccelGroup *accel_group,
-                                guint accel_key, GdkModifierType accel_mods,
-                                GtkAccelFlags accel_flags);
-void gtk_widget_remove_accelerator(GtkWidget *widget,
-                                   GtkAccelGroup *accel_group,
-                                   guint accel_key,
-                                   GdkModifierType accel_mods);
 #endif
 
 /* Defines for GtkMessageBox options */
@@ -674,6 +614,119 @@ struct _GtkUrl {
 };
 
 #endif /* CYGWIN */
+
+/* The rest of dopewars is written for the GTK4 API. For GTK+2, GTK+3 and
+   our Win32 emulation of GTK+, provide the parts of that API that it uses,
+   in terms of their own. (Where GTK4 has nothing equivalent, dopewars
+   uses the dp_ helpers declared further below.) */
+#if CYGWIN || GTK_MAJOR_VERSION < 4
+
+#if CYGWIN || GTK_MAJOR_VERSION < 3
+/* How a widget expands and is aligned in a box. Unlike in GTK4, these
+   are only used when it is added to the box (see gtk_box_append), so
+   must be set before that. */
+typedef enum {
+  GTK_ALIGN_FILL,
+  GTK_ALIGN_START,
+  GTK_ALIGN_END,
+  GTK_ALIGN_CENTER
+} GtkAlign;
+void gtk_widget_set_hexpand(GtkWidget *widget, gboolean expand);
+void gtk_widget_set_vexpand(GtkWidget *widget, gboolean expand);
+void gtk_widget_set_halign(GtkWidget *widget, GtkAlign align);
+void gtk_widget_set_valign(GtkWidget *widget, GtkAlign align);
+#endif
+
+/* Each kind of container has its own function to add a child in GTK4.
+   As GTK4 widgets are visible unless hidden, the child is shown if its
+   new parent is already on screen (otherwise it will be shown along
+   with its window: see gtk_window_present) */
+void gtk_box_append(GtkBox *box, GtkWidget *child);
+void gtk_window_set_child(GtkWindow *window, GtkWidget *child);
+void gtk_frame_set_child(GtkFrame *frame, GtkWidget *child);
+void gtk_paned_set_start_child(GtkPaned *paned, GtkWidget *child);
+void gtk_paned_set_end_child(GtkPaned *paned, GtkWidget *child);
+#if !CYGWIN
+void gtk_scrolled_window_set_child(GtkScrolledWindow *scrolled_window,
+                                   GtkWidget *child);
+#endif
+gint dp_notebook_append_page(GtkNotebook *notebook, GtkWidget *child,
+                             GtkWidget *tab_label);
+#define gtk_notebook_append_page(notebook, child, tab_label) \
+    dp_notebook_append_page(notebook, child, tab_label)
+
+/* Show a widget (and everything in it, except what was hidden with
+   gtk_widget_set_visible) or hide it */
+void dp_widget_set_visible(GtkWidget *widget, gboolean visible);
+#define gtk_widget_set_visible(widget, visible) \
+    dp_widget_set_visible(widget, visible)
+
+/* All windows are toplevel in GTK4 */
+#define gtk_window_new() gtk_window_new(GTK_WINDOW_TOPLEVEL)
+void gtk_window_destroy(GtkWindow *window);
+
+/* Show a window, and everything in it (except what was hidden with
+   gtk_widget_set_visible) */
+void dp_window_present(GtkWindow *window);
+#define gtk_window_present(window) dp_window_present(window)
+
+void gtk_window_set_default_widget(GtkWindow *window, GtkWidget *widget);
+
+/* Keyboard shortcuts are accelerators in older GTK+ */
+typedef GtkAccelGroup GtkShortcutController;
+
+/* There is no GTK4 main loop function; see dp_main() below */
+#define dp_main() gtk_main()
+#define dp_main_quit() gtk_main_quit()
+#define dp_main_level() gtk_main_level()
+#if !CYGWIN
+#define dp_dialog_run(dialog) gtk_dialog_run(dialog)
+#endif
+
+#endif /* CYGWIN || GTK_MAJOR_VERSION < 4 */
+
+#ifdef CYGWIN
+/* (Label alignment is not supported by our Win32 emulation) */
+#define gtk_label_set_xalign(label, xalign) ((void)0)
+#define gtk_label_set_yalign(label, yalign) ((void)0)
+#else
+#if !GTK_CHECK_VERSION(3, 16, 0)
+void gtk_label_set_xalign(GtkLabel *label, gfloat xalign);
+void gtk_label_set_yalign(GtkLabel *label, gfloat yalign);
+#endif
+#endif
+
+#if !CYGWIN && GTK_MAJOR_VERSION >= 4
+/* Run a (possibly nested) main loop, until dp_main_quit() is called */
+void dp_main(void);
+void dp_main_quit(void);
+guint dp_main_level(void);
+gint dp_dialog_run(GtkDialog *dialog);
+#endif
+
+/* Helpers for things that GTK4 does differently, or not at all */
+
+/* Space of "margin" pixels around a widget (a container, in older GTK+ and
+   Win32, where this is its border) */
+void dp_widget_set_margins(GtkWidget *widget, guint margin);
+
+/* A radio button, in the same group as "group" (or in a new group, and
+   active, if NULL) */
+GtkWidget *dp_radio_button_new_with_label(GtkWidget *group,
+                                          const gchar *label);
+
+/* Keyboard shortcuts for a window; shortcuts added to them take priority
+   over the focus widget */
+GtkShortcutController *dp_window_add_shortcuts(GtkWindow *window);
+
+/* When "key" (with modifiers "mods") is pressed in the window, emit
+   "signal" on "widget" (if it can be used) */
+void dp_widget_add_shortcut(GtkWidget *widget, const gchar *signal,
+                            GtkShortcutController *shortcuts,
+                            guint key, guint mods);
+void dp_widget_remove_shortcut(GtkWidget *widget,
+                               GtkShortcutController *shortcuts,
+                               guint key, guint mods);
 
 #if CYGWIN
 typedef enum
@@ -714,7 +767,7 @@ gint GtkMessageBox(GtkWidget *parent, const gchar *Text,
                    const gchar *Title, GtkMessageType type, gint Options);
 guint SetAccelerator(GtkWidget *labelparent, gchar *Text,
                      GtkWidget *sendto, gchar *signal,
-                     GtkAccelGroup *accel_group, gboolean needalt);
+                     GtkShortcutController *shortcuts, gboolean needalt);
 GtkWidget *gtk_scrolled_text_view_new(GtkWidget **pack_widg);
 void TextViewAppend(GtkTextView *textview, const gchar *text,
                     const gchar *tagname, gboolean scroll);
@@ -745,8 +798,6 @@ GtkWidget *dp_gtk_grid_new(guint rows, guint columns, gboolean homogeneous);
 void dp_gtk_grid_attach(GtkGrid *grid, GtkWidget *child,
                         gint left, gint top,
                         gint width, gint height, gboolean expand);
-
-void set_label_alignment(GtkWidget *widget, gfloat xalign, gfloat yalign);
 
 /* Make a new GtkLabel, with the text possibly bold */
 GtkWidget *make_bold_label(const char *text, gboolean bold);

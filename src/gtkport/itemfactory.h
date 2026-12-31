@@ -49,7 +49,7 @@
 #define DPGtkItemFactory GtkItemFactory
 
 GtkItemFactory *dp_gtk_item_factory_new(const gchar *path,
-                                        GtkAccelGroup *accel_group);
+                                        GtkShortcutController *accel_group);
 
 #define dp_gtk_item_factory_create_items gtk_item_factory_create_items
 #define dp_gtk_item_factory_create_item gtk_item_factory_create_item
@@ -75,7 +75,7 @@ struct _DPGtkItemFactoryEntry {
 struct _DPGtkItemFactory {
   GSList *children;
   gchar *path;
-  GtkAccelGroup *accel_group;
+  GtkShortcutController *accel_group;
   GtkWidget *top_widget;
   DPGtkTranslateFunc translate_func;
   gpointer translate_data;
@@ -88,7 +88,7 @@ struct _DPGtkItemFactory {
 };
 
 DPGtkItemFactory *dp_gtk_item_factory_new(const gchar *path,
-                                          GtkAccelGroup *accel_group);
+                                          GtkShortcutController *accel_group);
 void dp_gtk_item_factory_create_item(DPGtkItemFactory *ifactory,
                                      DPGtkItemFactoryEntry *entry,
                                      gpointer callback_data,
