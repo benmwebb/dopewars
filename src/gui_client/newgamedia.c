@@ -827,10 +827,7 @@ static void SocksAuthDialog(NetworkBuffer *netbuf, gpointer data)
   gtk_widget_set_name(entry, "socks-password");
   g_object_set_data(G_OBJECT(window), "password", (gpointer)entry);
 
-#ifdef HAVE_FIXED_GTK
-  /* GTK+ versions earlier than 1.2.10 do bad things with this */
   gtk_entry_set_visibility(GTK_ENTRY(entry), FALSE);
-#endif
 
   dp_gtk_grid_attach(GTK_GRID(grid), entry, 1, 1, 1, 1, TRUE);
 
